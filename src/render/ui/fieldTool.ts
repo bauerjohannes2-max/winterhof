@@ -17,6 +17,7 @@ export interface FieldToolCallbacks {
   getNow(): number;
   onHarvest(field: FieldObject): boolean;
   onPlant(field: FieldObject, cropId: string): boolean;
+  onMove?(field: FieldObject): void;
 }
 
 const CROP_TINTS: Record<string, string> = {
@@ -45,6 +46,12 @@ function seedSvg(cropId: string, size = 24): string {
   return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
     <circle cx="14" cy="14" r="10.5" fill="${col}" stroke="#16294a" stroke-width="2"/>
     <circle cx="11" cy="10.5" r="3" fill="#ffffff" opacity="0.55"/>
+  </svg>`;
+}
+
+function moveFieldSvg(): string {
+  return `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 2l3 3h-2v5h5V8l3 3-3 3v-2h-5v5h2l-3 3-3-3h2v-5H6v2l-3-3 3-3v2h5V5H9l3-3z" fill="currentColor"/>
   </svg>`;
 }
 
@@ -152,6 +159,10 @@ export class FieldTool {
     this.progressBar = null;
     this.timeLabel = null;
 
+    const moveBtn = this.cb.onMove
+      ? `<button type="button" class="fw-btn fw-move" data-tool="verschieben" aria-label="Feld verschieben">${moveFieldSvg()}<span class="fw-meta">Schieben</span></button>`
+      : '';
+
     if (growth?.ready) {
       this.mode = 'sichel';
       this.root.dataset['feldWerkzeug'] = 'sichel';
@@ -160,6 +171,7 @@ export class FieldTool {
           ${sickleSvg(30)}
           <span>Ernten</span>
         </button>
+        ${moveBtn}
       </div>`;
       const btn = this.root.querySelector<HTMLButtonElement>('[data-tool="sichel"]');
       if (btn) this.attachToolSwipe(btn, 'sichel');
@@ -181,7 +193,7 @@ export class FieldTool {
           <span class="fw-meta">${formatDuration((c.growTime ?? 0) * 1000)}</span>
         </button>`;
       }).join('');
-      this.root.innerHTML = `<div class="fw-karte">${buttons}</div>`;
+      this.root.innerHTML = `<div class="fw-karte">${buttons}${moveBtn}</div>`;
       for (const btn of Array.from(this.root.querySelectorAll<HTMLButtonElement>('[data-tool="saat"]'))) {
         const cropId = btn.dataset['crop'];
         if (cropId) this.attachToolSwipe(btn, 'saat', cropId);
@@ -190,15 +202,26 @@ export class FieldTool {
       this.mode = 'wachstum';
       this.root.dataset['feldWerkzeug'] = 'wachstum';
       const name = CONTENT.items[growth.crop]?.name ?? growth.crop;
-      this.root.innerHTML = `<div class="fw-info">
+      this.root.innerHTML = `<div class="fw-karte fw-wachstum-karte"><div class="fw-info">
         <div class="fw-info-kopf">
           <span>${name}</span>
           <span data-zeit>${formatDuration(growth.remainingMs)}</span>
         </div>
         <div class="fw-balken-spur"><div class="fw-balken" style="width:${Math.round(growth.progress * 100)}%"></div></div>
-      </div>`;
+      </div>${moveBtn}</div>`;
       this.timeLabel = this.root.querySelector('[data-zeit]');
       this.progressBar = this.root.querySelector('.fw-balken');
+    }
+
+    const mv = this.root.querySelector<HTMLButtonElement>('[data-tool="verschieben"]');
+    if (mv) {
+      mv.addEventListener('pointerdown', (e) => e.stopPropagation());
+      mv.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cur = this.currentField();
+        this.close();
+        if (cur) this.cb.onMove?.(cur);
+      });
     }
 
     this.positionAt(f);

@@ -1,7 +1,8 @@
 // ============================================================================
 // Winterhof – neue Darstellung (Neustart, docs/NEUSTART_PLAN.md), Einstieg
 // Baustein 3: Technik-Gerüst · Baustein 4: Kamera · Baustein 5/6: Boden & Wege ·
-// Baustein 7/7b: Kontaktschatten & Boden-Deko · Baustein 9: Felder · Baustein 10: Alle Objekte & Tiefe.
+// Baustein 7/7b: Kontaktschatten & Boden-Deko · Baustein 9: Felder · Baustein 10: Alle Objekte & Tiefe ·
+// Baustein 11: Tiere im Gehege · Baustein 12: Antippen, Platzieren, Verschieben.
 // Liest den Kern nur über ../core, ändert den Spielstand nur über Befehle.
 // ============================================================================
 import { Application, Assets, type Container, type Texture, type WebGLRenderer } from 'pixi.js';
@@ -14,18 +15,24 @@ import { cameraConfig, startView } from './camera/mapView';
 import { AnimalView } from './scene/animals';
 import { boxesForObjects, computeDepthOrder } from './scene/depth';
 import { FieldEffects } from './scene/fieldEffects';
-import { fieldAtWorld, FieldView } from './scene/fields';
+import { FieldView } from './scene/fields';
 import { GridOverlay } from './scene/grid';
 import { Ground } from './scene/ground';
 import { GroundDecoView } from './scene/groundDeco';
+import { createAtlasAlphaSampler, pickObjectAtWorld } from './scene/hitTest';
 import { ObjectView } from './scene/objects';
+import { PlacementPreview } from './scene/placement';
 
 import { loadStartAssets } from './boot/assets';
 import { ATLAS_MAX, chooseQuality, renderResolution, SLOW_FPS, type Quality } from './boot/quality';
 import { createWorld, layerOrder } from './scene/layers';
+import { BuildDrawer } from './ui/buildDrawer';
 import { FieldTool } from './ui/fieldTool';
 import { openLoadingScreen } from './ui/loading';
+import { ObjectBar } from './ui/objectBar';
 import { watchOrientation } from './ui/orientation';
+import { PlaceControls } from './ui/placeControls';
+import { PlacementController } from './ui/placementController';
 
 const SLOW_KEY = 'winterhof_grafik_leicht';
 /** Hintergrund der leeren Welt (Schnee, STIL_REGELN) */
@@ -172,8 +179,35 @@ async function start(): Promise<void> {
     fieldView.cull(viewRect);
     animalView.cull(viewRect);
   };
-  const grid = new GridOverlay(map, params.get('raster') !== '0');
+  // Globales Hilfsraster ab Baustein 12 standardmäßig AUS (Entsch. 22); G / 3-Finger bleibt zum Prüfen erhalten.
+  const grid = new GridOverlay(map, params.get('raster') === '1');
   world.layer.auswahl.addChild(grid.view);
+
+  const placementPreview = new PlacementPreview();
+  world.layer.auswahl.addChild(placementPreview.view);
+
+  let buildDrawerRef: BuildDrawer | null = null;
+  let placementCtrlRef: PlacementController | null = null;
+
+  const placeControls = new PlaceControls(camera, {
+    onConfirm: () => placementCtrlRef?.confirm(),
+    onCancel: () => placementCtrlRef?.cancel(),
+    onStore: () => placementCtrlRef?.storeCurrentDeco()
+  });
+
+  const placementCtrl = new PlacementController({
+    root,
+    session,
+    camera,
+    preview: placementPreview,
+    controls: placeControls,
+    objectView,
+    fieldView,
+    animalView,
+    effects: fieldEffects,
+    onModeChange: (active) => buildDrawerRef?.setSuppressed(active)
+  });
+  placementCtrlRef = placementCtrl;
 
   const fieldTool = new FieldTool(app.canvas, camera, {
     getState: () => session.state,
@@ -203,8 +237,128 @@ async function start(): Promise<void> {
       fieldView.triggerPop(field.id);
       fieldEffects.spawnPlant(field);
       return true;
+    },
+    onMove(field: FieldObject): void {
+      placementCtrl.startMove(field);
     }
   });
+
+  const objectBar = new ObjectBar(camera, {
+    getState: () => session.state,
+    getNow: () => Date.now(),
+    onFeedPen(pen): void {
+      const res = session.dispatch({ type: 'feedPen', penId: pen.id });
+      if (!res.ok) {
+        objectView.triggerShake(pen.id);
+        fieldEffects.spawnObjectWarning(pen.id, pen, res.error.message);
+        return;
+      }
+      objectView.triggerPop(pen.id);
+      animalView.triggerPenHop(pen.id);
+      const ev = res.events.find((x) => x.type === 'animalsFed');
+      const n = ev && ev.type === 'animalsFed' ? ev.animalIds.length : 1;
+      fieldEffects.spawnBurst(pen, 0x8be063, `${n}× Gefüttert`);
+    },
+    onCollectPen(pen): void {
+      const res = session.dispatch({ type: 'collectPen', penId: pen.id });
+      if (!res.ok) {
+        objectView.triggerShake(pen.id);
+        fieldEffects.spawnObjectWarning(pen.id, pen, res.error.message);
+        return;
+      }
+      objectView.triggerPop(pen.id);
+      animalView.triggerPenHop(pen.id);
+      const ev = res.events.find((x) => x.type === 'animalsCollected');
+      const xp = res.events.find((x) => x.type === 'xpGained');
+      if (ev && ev.type === 'animalsCollected') {
+        const name = CONTENT.items[ev.item]?.name ?? ev.item;
+        const xpTxt = xp && xp.type === 'xpGained' ? `  +${xp.amount} XP` : '';
+        fieldEffects.spawnBurst(pen, 0xffd76a, `+${ev.qty} ${name}${xpTxt}`);
+      }
+    },
+    onUnwrapStation(station): void {
+      const res = session.dispatch({ type: 'unwrapStation', stationId: station.id });
+      if (!res.ok) {
+        objectView.triggerShake(station.id);
+        fieldEffects.spawnObjectWarning(station.id, station, res.error.message);
+        return;
+      }
+      objectView.triggerPop(station.id);
+      fieldEffects.spawnBurst(station, 0xffd76a, 'Ausgepackt! +20 XP');
+    },
+    onCollectStation(station): void {
+      const res = session.dispatch({ type: 'collectProduct', stationId: station.id });
+      if (!res.ok) {
+        objectView.triggerShake(station.id);
+        fieldEffects.spawnObjectWarning(station.id, station, res.error.message);
+        return;
+      }
+      objectView.triggerPop(station.id);
+      const ev = res.events.find((x) => x.type === 'productCollected');
+      const xp = res.events.find((x) => x.type === 'xpGained');
+      if (ev && ev.type === 'productCollected') {
+        const name = CONTENT.items[ev.item]?.name ?? ev.item;
+        const xpTxt = xp && xp.type === 'xpGained' ? `  +${xp.amount} XP` : '';
+        fieldEffects.spawnBurst(station, 0xffd76a, `+1 ${name}${xpTxt}`);
+      }
+    },
+    onClaimDaily(): void {
+      const chest = session.state.objects.find((o) => o.type === 'dailyChest');
+      const res = session.dispatch({ type: 'claimDaily' });
+      if (!res.ok) {
+        if (chest) {
+          objectView.triggerShake(chest.id);
+          fieldEffects.spawnObjectWarning(chest.id, chest, res.error.message);
+        }
+        return;
+      }
+      const ev = res.events.find((x) => x.type === 'dailyClaimed');
+      if (chest && ev && ev.type === 'dailyClaimed') {
+        objectView.triggerPop(chest.id);
+        fieldEffects.spawnBurst(chest, 0xffd76a, `+${ev.coins} Münzen`);
+      }
+    },
+    onClearObstacle(obj, buyMissing): void {
+      const res = session.dispatch({ type: 'clearObstacle', obstacleId: obj.id, buyMissing });
+      if (!res.ok) {
+        objectView.triggerShake(obj.id);
+        fieldEffects.spawnObjectWarning(obj.id, obj, res.error.message);
+        return;
+      }
+      objectBar.close();
+      const ev = res.events.find((x) => x.type === 'obstacleCleared');
+      const xp = res.events.find((x) => x.type === 'xpGained');
+      const xpTxt = xp && xp.type === 'xpGained' ? `+${xp.amount} XP` : 'Geräumt!';
+      const msg = ev && ev.type === 'obstacleCleared' && ev.deco ? `Tanne gelagert · ${xpTxt}` : xpTxt;
+      fieldEffects.spawnBurst(obj, 0xa8e8ff, msg);
+    },
+    onMove(obj): void {
+      objectBar.close();
+      placementCtrl.startMove(obj);
+    },
+    onStoreDeco(obj): void {
+      const res = session.dispatch({ type: 'storeDeco', decoId: obj.id });
+      if (!res.ok) {
+        objectView.triggerShake(obj.id);
+        fieldEffects.spawnObjectWarning(obj.id, obj, res.error.message);
+        return;
+      }
+      objectBar.close();
+      fieldEffects.spawnBurst(obj, 0xffd76a, 'Eingelagert');
+    }
+  });
+
+  const buildDrawer = new BuildDrawer({
+    getState: () => session.state,
+    onBeforeOpen: () => {
+      fieldTool.close();
+      objectBar.close();
+    },
+    onSelect: (target) => placementCtrl.startPlace(target)
+  });
+  buildDrawerRef = buildDrawer;
+
+  const atlasHit = createAtlasAlphaSampler();
 
   session.subscribe((_, state) => {
     const sig = objectSig(state.objects);
@@ -224,16 +378,68 @@ async function start(): Promise<void> {
     fieldView.sync(state.objects, Date.now(), currentDepths);
     animalView.sync(state.objects, currentDepths);
     fieldTool.refresh();
+    objectBar.refresh();
+    buildDrawer.refresh();
+    placementCtrl.refresh();
   });
 
   app.renderer.on('resize', (w: number, h: number) => camera.resize(w, h));
   attachCameraInput(app.canvas, camera, {
     toggleGrid: () => { grid.setShown(!grid.shown); root.dataset['raster'] = grid.shown ? '1' : '0'; },
-    onPanStart: () => fieldTool.close(),
-    onTap: (sx: number, sy: number) => {
+    onPanStart: () => {
+      fieldTool.close();
+      objectBar.close();
+      buildDrawer.close();
+    },
+    onPointerDown: (sx, sy) => placementCtrl.beginDragAtScreen(sx, sy),
+    onCapturedMove: (sx, sy) => placementCtrl.moveDragToScreen(sx, sy),
+    onCapturedUp: () => placementCtrl.endDrag(),
+    onHoldProgress: (sx, sy, progress) => {
+      if (placementCtrl.isActive) {
+        placeControls.setHoldRing(0, 0, 0);
+        return;
+      }
+      placeControls.setHoldRing(sx, sy, progress);
+    },
+    onLongPress: (sx, sy) => {
+      if (placementCtrl.isActive) return;
       const w = camera.screenToWorld(sx, sy);
-      const f = fieldAtWorld(session.state.objects, w.x, w.y);
-      if (f) fieldTool.open(f); else fieldTool.close();
+      const hit = pickObjectAtWorld(w.x, w.y, session.state.objects, currentDepths, atlasHit.sample, atlasHit.aspect);
+      if (!hit) return;
+      fieldTool.close();
+      objectBar.close();
+      buildDrawer.close();
+      placementCtrl.startMove(hit);
+    },
+    onTap: (sx, sy) => {
+      const w = camera.screenToWorld(sx, sy);
+      if (placementCtrl.isActive) {
+        placementCtrl.jumpToWorld(w.x, w.y);
+        return;
+      }
+      buildDrawer.close();
+      const hit = pickObjectAtWorld(w.x, w.y, session.state.objects, currentDepths, atlasHit.sample, atlasHit.aspect);
+      if (!hit) {
+        fieldTool.close();
+        objectBar.close();
+        return;
+      }
+      if (hit.kind === 'field') {
+        objectBar.close();
+        fieldTool.open(hit);
+        return;
+      }
+      fieldTool.close();
+      objectView.triggerPop(hit.id);
+      objectBar.open(hit);
+    },
+    onEscape: () => {
+      if (placementCtrl.isActive) placementCtrl.cancel();
+      else {
+        fieldTool.close();
+        objectBar.close();
+        buildDrawer.close();
+      }
     }
   });
   root.dataset['raster'] = grid.shown ? '1' : '0';
@@ -259,11 +465,15 @@ async function start(): Promise<void> {
     const now = Date.now();
     camera.update(dt);
     grid.update(dt);
+    objectView.update(dt);
+    placementPreview.update(dt);
     fieldView.sync(session.state.objects, now, currentDepths);
     fieldView.update(dt);
     animalView.update(dt);
     fieldEffects.update(dt);
     fieldTool.tick(now);
+    objectBar.tick(now);
+    placeControls.tick();
     applyCamera(world.root, camera, app.renderer.resolution, app.screen.width, app.screen.height);
     coverView();
     if (root.dataset['kamera'] !== camera.state) root.dataset['kamera'] = camera.state;

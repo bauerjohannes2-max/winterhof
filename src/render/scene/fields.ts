@@ -90,6 +90,7 @@ interface FieldVisual {
   pop: number;
   shake: number;
   phase: number;
+  culled: boolean;
 }
 
 const FURROW_GRID = [0.16, 0.39, 0.61, 0.84] as const;
@@ -112,11 +113,21 @@ export class FieldView {
   private ambientDelay = 0.25;
   private ambientWeight = 0;
   private clock = 0;
+  private hiddenId: string | null = null;
 
   constructor(bedsParent: Container, cropsParent: Container, objects: readonly MapObject[], now: number, depths?: ReadonlyMap<string, number>) {
     this.cropsParent = cropsParent;
     bedsParent.addChild(this.beds);
     this.sync(objects, now, depths);
+  }
+
+  setHiddenId(id: string | null): void {
+    if (this.hiddenId === id) return;
+    const prev = this.hiddenId ? this.items.get(this.hiddenId) : undefined;
+    this.hiddenId = id;
+    if (prev) this.applyVisibility(prev);
+    const next = id ? this.items.get(id) : undefined;
+    if (next) this.applyVisibility(next);
   }
 
   /** Sanftes Wind-Wiegen erst nach dem Ladebild weich anlaufen lassen (deterministischer Start-Screenshot). */
@@ -175,10 +186,15 @@ export class FieldView {
     for (const v of this.items.values()) {
       const fp = footprintOf({ type: 'field' });
       const b = gridAreaBounds(v.gx, v.gy, v.gx + fp.w - 1, v.gy + fp.h - 1);
-      const vis = isVisibleInView({ x0: b.x0, y0: b.y0 - TILE_W, x1: b.x1, y1: b.y1 }, view, pad);
-      if (v.bed.visible !== vis) v.bed.visible = vis;
-      if (v.cropWrap.visible !== vis) v.cropWrap.visible = vis;
+      v.culled = !isVisibleInView({ x0: b.x0, y0: b.y0 - TILE_W, x1: b.x1, y1: b.y1 }, view, pad);
+      this.applyVisibility(v);
     }
+  }
+
+  private applyVisibility(v: FieldVisual): void {
+    const vis = !v.culled && this.hiddenId !== v.id;
+    if (v.bed.visible !== vis) v.bed.visible = vis;
+    if (v.cropWrap.visible !== vis) v.cropWrap.visible = vis;
   }
 
   update(dt: number): void {
@@ -235,9 +251,11 @@ export class FieldView {
       id: f.id, bed, cropWrap, tufts: [],
       gx: f.gx, gy: f.gy, crop: null, stage: -1,
       baseX: 0, baseY: 0, pop: 0, shake: 0,
-      phase: hash2(f.gx, f.gy) * Math.PI * 2
+      phase: hash2(f.gx, f.gy) * Math.PI * 2,
+      culled: false
     };
     this.positionVisual(v, f);
+    this.applyVisibility(v);
     return v;
   }
 

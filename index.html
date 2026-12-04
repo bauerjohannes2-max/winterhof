@@ -148,6 +148,115 @@
     }
     #feld-zieher.aktiv { display: flex; }
     #feld-zieher.schwung { transform: rotate(-28deg) scale(1.18); }
+    .fw-btn.fw-move { min-width: 50px; padding: 6px 8px; }
+    .fw-wachstum-karte { gap: 10px; }
+    .fw-wachstum-karte .fw-info { padding: 4px 6px; background: none; border: none; box-shadow: none; min-width: 126px; }
+
+    /* Objekt-Aktionsleiste, Platzier-Steuerung, Halte-Ring & Bau-Schublade (Baustein 12) */
+    #objekt-leiste, #platzier-leiste {
+      position: fixed; z-index: 6; font-family: var(--schrift); color: #fff;
+      transition: opacity 0.14s ease;
+    }
+    #objekt-leiste[hidden], #platzier-leiste[hidden], #bau-knopf[hidden], #bau-schublade[hidden], #halte-ring[hidden], .pl-btn[hidden] { display: none; }
+    .bd-coin { vertical-align: -2px; display: inline-block; }
+    #platzier-leiste.ziehen { opacity: 0.2; pointer-events: none; }
+    .ob-karte {
+      display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 18px;
+      background: linear-gradient(to bottom, rgba(28, 49, 84, 0.96), rgba(16, 33, 60, 0.97));
+      border: 2px solid rgba(255, 224, 140, 0.72);
+      box-shadow: 0 8px 22px rgba(10, 20, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      max-width: min(460px, calc(100vw - 24px));
+    }
+    .ob-kopf { min-width: 96px; }
+    .ob-titel { font-size: 13px; font-weight: 900; line-height: 1.15; color: #fff7dc; }
+    .ob-status { font-size: 11px; font-weight: 700; opacity: 0.88; margin-top: 2px; }
+    .ob-fortschritt { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; font-size: 11px; font-weight: 800; }
+    .ob-tasten { display: flex; align-items: center; gap: 6px; }
+    .ob-btn {
+      min-width: 52px; min-height: 48px; padding: 6px 10px; border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.26);
+      background: linear-gradient(to bottom, rgba(54, 86, 134, 0.94), rgba(33, 57, 94, 0.96));
+      color: #fff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; touch-action: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      box-shadow: 0 3px 0 rgba(10, 20, 38, 0.52);
+    }
+    .ob-btn:active { transform: scale(0.95); }
+    .ob-btn.gold { background: linear-gradient(to bottom, #ffd86f, #e5a324); border-color: #fff3c4; color: #3a1f05; }
+    .ob-btn.gruen { background: linear-gradient(to bottom, #84db5c, #49a530); border-color: #d7ffbf; color: #0f2c07; }
+    .ob-btn.knapp { opacity: 0.65; }
+    .ob-sub { font-size: 10px; font-weight: 700; opacity: 0.92; white-space: nowrap; }
+
+    #platzier-leiste { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .pl-status {
+      padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap;
+      border: 1.5px solid rgba(255, 255, 255, 0.4); box-shadow: 0 4px 12px rgba(10, 20, 38, 0.4);
+    }
+    .pl-status.frei { background: rgba(24, 108, 46, 0.94); color: #ecffdf; border-color: #9ef59b; }
+    .pl-status.gesperrt { background: rgba(154, 30, 30, 0.95); color: #ffecec; border-color: #ffaaaa; }
+    .pl-tasten { display: flex; align-items: center; gap: 10px; }
+    .pl-btn {
+      min-width: 54px; min-height: 52px; border-radius: 16px; border: 2px solid #fff;
+      font: inherit; font-size: 22px; font-weight: 900; color: #fff; cursor: pointer; touch-action: none;
+      box-shadow: 0 4px 0 rgba(10, 20, 38, 0.55), 0 8px 16px rgba(0, 0, 0, 0.35);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pl-btn:active:not(:disabled) { transform: scale(0.94); }
+    .pl-btn.ok { background: linear-gradient(to bottom, #6ce04f, #399e24); border-color: #ddffd1; }
+    .pl-btn.ok:disabled { background: #5b6878; border-color: #9aa7b5; opacity: 0.65; cursor: not-allowed; }
+    .pl-btn.abbrechen { background: linear-gradient(to bottom, #f06565, #bf2b2b); border-color: #ffd1d1; }
+    .pl-btn.lager { background: linear-gradient(to bottom, #ffd86f, #d9931c); border-color: #fff2c2; color: #3a1f05; font-size: 19px; }
+
+    #halte-ring { position: fixed; z-index: 8; pointer-events: none; width: 56px; height: 56px; }
+
+    #bau-knopf {
+      position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 5; min-width: 62px; min-height: 56px; padding: 8px 12px; border-radius: 18px;
+      border: 2px solid #fff0ba;
+      background: linear-gradient(to bottom, #ffd86f, #e59e20);
+      color: #3a1f05; font-family: var(--schrift); font-size: 11px; font-weight: 900;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      box-shadow: 0 4px 0 #8d5509, 0 8px 20px rgba(10, 20, 38, 0.38); cursor: pointer; touch-action: none;
+    }
+    #bau-knopf:active { transform: scale(0.95); }
+
+    #bau-schublade {
+      position: fixed; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
+      bottom: max(12px, env(safe-area-inset-bottom)); z-index: 7;
+      max-width: 780px; margin: 0 auto; padding: 10px 12px; border-radius: 20px;
+      background: linear-gradient(to bottom, rgba(24, 43, 74, 0.97), rgba(14, 28, 52, 0.98));
+      border: 2px solid rgba(255, 224, 140, 0.78);
+      box-shadow: 0 12px 30px rgba(8, 16, 32, 0.55);
+      font-family: var(--schrift); color: #fff;
+    }
+    .bd-kopf { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .bd-tabs { display: flex; gap: 6px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+    .bd-tabs::-webkit-scrollbar { display: none; }
+    .bd-tab {
+      min-height: 40px; padding: 6px 12px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, 0.22);
+      background: rgba(50, 78, 122, 0.72); color: #e2ecf8; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .bd-tab.aktiv { background: linear-gradient(to bottom, #ffd86f, #e5a324); border-color: #fff3c4; color: #3a1f05; }
+    .bd-muenzen { font-size: 12px; font-weight: 900; color: #ffe388; white-space: nowrap; padding: 0 4px; }
+    .bd-zu {
+      min-width: 44px; min-height: 44px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(180, 46, 46, 0.85); color: #fff; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer;
+    }
+    .bd-liste { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .bd-liste::-webkit-scrollbar { display: none; }
+    .bd-karte {
+      position: relative; flex: 0 0 auto; min-width: 96px; min-height: 64px; padding: 8px 10px; border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      background: linear-gradient(to bottom, rgba(56, 89, 138, 0.92), rgba(34, 58, 96, 0.96));
+      color: #fff; font: inherit; text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+    }
+    .bd-karte.knapp { opacity: 0.55; cursor: not-allowed; }
+    .bd-badge { align-self: flex-end; font-size: 11px; font-weight: 900; color: #ffe388; }
+    .bd-name { font-size: 12px; font-weight: 800; line-height: 1.15; }
+    .bd-sub { font-size: 10px; font-weight: 700; opacity: 0.85; }
+    .bd-leer { padding: 14px 8px; font-size: 12px; font-weight: 700; opacity: 0.8; }
+
+    @media (prefers-reduced-motion: reduce) { #objekt-leiste, #platzier-leiste { transition: none; } }
   </style>
 </head>
 <body>

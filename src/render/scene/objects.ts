@@ -84,6 +84,17 @@ interface ObjVisual {
   gy: number;
   wrapped: boolean;
   bounds: Rect;
+  baseX: number;
+  baseY: number;
+  baseScaleX: number;
+  baseScaleY: number;
+  pop: number;
+  shake: number;
+  culled: boolean;
+}
+
+function reducedMotion(): boolean {
+  return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 }
 
 /** Objekte + Schatten einer Objektliste. Synchronisiert inkrementell und blendet Unsichtbares per Culling aus. */
@@ -91,6 +102,8 @@ export class ObjectView {
   readonly objects: Container;
   readonly shadows: Container;
   private readonly items = new Map<string, ObjVisual>();
+  private hiddenId: string | null = null;
+  private clock = 0;
 
   constructor(
     objects: readonly MapObject[],
@@ -100,6 +113,53 @@ export class ObjectView {
     this.objects = targets?.objects ?? new Container({ label: 'objekt-bilder', sortableChildren: true });
     this.shadows = targets?.shadows ?? new Container({ label: 'schatten-bilder' });
     this.sync(objects, depths);
+  }
+
+  setHiddenId(id: string | null): void {
+    if (this.hiddenId === id) return;
+    const prev = this.hiddenId ? this.items.get(this.hiddenId) : undefined;
+    this.hiddenId = id;
+    if (prev) this.applyVisibility(prev);
+    const next = id ? this.items.get(id) : undefined;
+    if (next) this.applyVisibility(next);
+  }
+
+  triggerPop(id: string): void {
+    const v = this.items.get(id);
+    if (v) v.pop = 1;
+  }
+
+  triggerShake(id: string): void {
+    const v = this.items.get(id);
+    if (v) v.shake = 1;
+  }
+
+  update(dt: number): void {
+    if (dt <= 0) return;
+    const step = Math.min(dt, 0.05);
+    this.clock += step;
+    const noMotion = reducedMotion();
+
+    for (const v of this.items.values()) {
+      if (v.pop <= 0 && v.shake <= 0) continue;
+      let sx = 1;
+      let sy = 1;
+      let ox = 0;
+      if (v.pop > 0) {
+        v.pop = Math.max(0, v.pop - step / 0.26);
+        if (!noMotion) {
+          const s = Math.sin(v.pop * Math.PI);
+          sx = 1 + s * 0.08;
+          sy = 1 - s * 0.06;
+        }
+      }
+      if (v.shake > 0) {
+        v.shake = Math.max(0, v.shake - step / 0.32);
+        if (!noMotion) ox = Math.sin(this.clock * 48) * 6 * v.shake;
+      }
+      v.sprite.scale.set(v.baseScaleX * sx, v.baseScaleY * sy);
+      v.sprite.position.set(v.baseX + ox, v.baseY);
+    }
   }
 
   /** Baut Änderungen inkrementell ein (behält unveränderte Sprites, aktualisiert Tiefe, Position und wrapped-Schleife). */
@@ -153,11 +213,16 @@ export class ObjectView {
   /** Blendet Objekte außerhalb des sichtbaren Kamera-Bereichs aus (Draw Calls & GPU-Füllrate). */
   cull(view: Rect, pad = TILE_W * 2): void {
     for (const v of this.items.values()) {
-      const vis = isVisibleInView(v.bounds, view, pad);
-      if (v.sprite.visible !== vis) v.sprite.visible = vis;
-      if (v.shadow && v.shadow.visible !== vis) v.shadow.visible = vis;
-      if (v.ribbon && v.ribbon.visible !== vis) v.ribbon.visible = vis;
+      v.culled = !isVisibleInView(v.bounds, view, pad);
+      this.applyVisibility(v);
     }
+  }
+
+  private applyVisibility(v: ObjVisual): void {
+    const vis = !v.culled && this.hiddenId !== v.id;
+    if (v.sprite.visible !== vis) v.sprite.visible = vis;
+    if (v.shadow && v.shadow.visible !== vis) v.shadow.visible = vis;
+    if (v.ribbon && v.ribbon.visible !== vis) v.ribbon.visible = vis;
   }
 
   private createVisual(obj: MapObject, key: string, def: SpriteDef, depth: number, wrapped: boolean): ObjVisual {
@@ -175,11 +240,14 @@ export class ObjectView {
     const v: ObjVisual = {
       id: obj.id, key, def, sprite, shadow, ribbon: null,
       type: obj.type, gx: obj.gx, gy: obj.gy, wrapped,
-      bounds: { x0: 0, y0: 0, x1: 0, y1: 0 }
+      bounds: { x0: 0, y0: 0, x1: 0, y1: 0 },
+      baseX: 0, baseY: 0, baseScaleX: 1, baseScaleY: 1,
+      pop: 0, shake: 0, culled: false
     };
     this.positionVisual(v, obj);
     sprite.zIndex = depth;
     this.updateRibbon(v, obj, depth);
+    this.applyVisibility(v);
     return v;
   }
 
@@ -189,6 +257,10 @@ export class ObjectView {
     v.sprite.height = p.height;
     v.sprite.width = (tex.orig.width / tex.orig.height) * p.height;          // nie verzerren
     v.sprite.position.set(p.ground.x, p.ground.y);
+    v.baseX = p.ground.x;
+    v.baseY = p.ground.y;
+    v.baseScaleX = v.sprite.scale.x;
+    v.baseScaleY = v.sprite.scale.y;
 
     let x0 = p.ground.x - v.sprite.width / 2;
     let x1 = p.ground.x + v.sprite.width / 2;

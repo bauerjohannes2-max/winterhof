@@ -35,6 +35,8 @@ interface AnimalVisual {
   penDepth: number;
   state: PenAnimal['state'];
   visible: boolean;
+  culled: boolean;
+  extraHop: number;
 }
 
 const BADGE_HEIGHT = TILE_W * 0.38;
@@ -50,6 +52,7 @@ export class AnimalView {
   private readonly penGroups = new Map<string, AnimalVisual[]>();
   private ambientActive = false;
   private clock = 0;
+  private hiddenPenId: string | null = null;
 
   constructor(
     objectsLayer: Container,
@@ -60,6 +63,21 @@ export class AnimalView {
     this.objectsLayer = objectsLayer;
     this.effectsLayer = effectsLayer;
     this.sync(objects, depths);
+  }
+
+  setHiddenPenId(penId: string | null): void {
+    if (this.hiddenPenId === penId) return;
+    const prev = this.hiddenPenId ? this.penGroups.get(this.hiddenPenId) : undefined;
+    this.hiddenPenId = penId;
+    if (prev) for (const v of prev) this.applyVisibility(v);
+    const next = penId ? this.penGroups.get(penId) : undefined;
+    if (next) for (const v of next) this.applyVisibility(v);
+  }
+
+  triggerPenHop(penId: string): void {
+    const group = this.penGroups.get(penId);
+    if (!group) return;
+    for (const v of group) v.extraHop = 1;
   }
 
   /** Aktiviert die Tier-Animation weich nach dem Ausblenden des Ladebilds. */
@@ -129,16 +147,22 @@ export class AnimalView {
       const first = group[0];
       if (!first) continue;
       const b = gridAreaBounds(first.penGx, first.penGy, first.penGx + first.penW - 1, first.penGy + first.penH - 1);
-      const vis = isVisibleInView({ x0: b.x0, y0: b.y0 - TILE_W, x1: b.x1, y1: b.y1 }, view, pad);
+      const culled = !isVisibleInView({ x0: b.x0, y0: b.y0 - TILE_W, x1: b.x1, y1: b.y1 }, view, pad);
       for (const v of group) {
-        v.visible = vis;
-        if (v.sprite.visible !== vis) v.sprite.visible = vis;
-        if (v.shadow && v.shadow.visible !== vis) v.shadow.visible = vis;
-        if (v.badge) {
-          const showBadge = vis && v.state === 'ready';
-          if (v.badge.visible !== showBadge) v.badge.visible = showBadge;
-        }
+        v.culled = culled;
+        this.applyVisibility(v);
       }
+    }
+  }
+
+  private applyVisibility(v: AnimalVisual): void {
+    const vis = !v.culled && this.hiddenPenId !== v.penId;
+    v.visible = vis;
+    if (v.sprite.visible !== vis) v.sprite.visible = vis;
+    if (v.shadow && v.shadow.visible !== vis) v.shadow.visible = vis;
+    if (v.badge) {
+      const showBadge = vis && v.state === 'ready';
+      if (v.badge.visible !== showBadge) v.badge.visible = showBadge;
     }
   }
 
@@ -162,6 +186,10 @@ export class AnimalView {
           const step = stepAnimalSim(v.sim, v.state, v.penW, v.penH, dt, peers, v.species);
           hop = step.hop;
           squash = step.squash;
+        }
+        if (v.extraHop > 0) {
+          v.extraHop = Math.max(0, v.extraHop - Math.min(dt, 0.05) / 0.32);
+          if (animate) hop = Math.max(hop, Math.sin(v.extraHop * Math.PI) * 1.4);
         }
         this.applyTransform(v, hop, squash);
       }
@@ -233,7 +261,9 @@ export class AnimalView {
       penH,
       penDepth,
       state: animal.state,
-      visible: true
+      visible: true,
+      culled: false,
+      extraHop: 0
     };
   }
 

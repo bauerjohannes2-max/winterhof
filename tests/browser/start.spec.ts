@@ -140,11 +140,11 @@ test('Kamera: Wischen verschiebt, kommt zur Ruhe; Hilfsraster mit G aus- und ein
   await ziehen(page, info.project.name === 'handy-quer', [500, 200], [300, 220], 10, 150);
   await expect(root).toHaveAttribute('data-kamera', 'idle');
   expect((await page.screenshot()).equals(vorher)).toBe(false);          // Bild hat sich bewegt
-  await expect(root).toHaveAttribute('data-raster', '1');
-  await page.keyboard.press('g');
   await expect(root).toHaveAttribute('data-raster', '0');
   await page.keyboard.press('g');
   await expect(root).toHaveAttribute('data-raster', '1');
+  await page.keyboard.press('g');
+  await expect(root).toHaveAttribute('data-raster', '0');
   expect(fehler).toEqual([]);
 });
 

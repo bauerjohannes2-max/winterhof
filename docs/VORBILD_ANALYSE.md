@@ -114,3 +114,8 @@ Quellen angesehen: Hay-Day-Wiki (Farm-Karte, Gebäude-Einzelbilder), Clash-Wiki 
 ## 16. Tiere im Gehege (28.11., Baustein 11)
 - **Hay Day (Bewegung & Weide-Freizone):** Tiere bleiben im offenen Weidebereich ihres Geheges und halten Abstand zum Stall und Vorderzaun, sodass nichts in Wände oder Latten clippt.
 - **Hay Day (Zustände auf einen Blick):** Hungrige Tiere stehen ruhig und warten auf Futter; gefütterte/produzierende Tiere spazieren gemütlich mit Pausen und passender Blickrichtung; fertige Tiere wippen fröhlich und zeigen über eine kleine, klare Produkt-Blase sofort, was abholbereit ist.
+
+## 17. Antippen, Platzieren & Verschieben (04.12., Baustein 12)
+- **Hay Day & Clash of Clans (Exaktes Antippen):** Hohe Gebäude und Bäume werden auf ihrer sichtbaren Bildform (Silhouette) getroffen, während transparente Bildecken auf dahinterliegende Felder oder Objekte durchfallen; für sehr dünne Objekte (Laternenmast) gibt es eine schmale Touch-Toleranz, für flache Wegplatten und Gehege-Weiden zählt die Grundflächen-Raute.
+- **Hay Day & Clash of Clans (Platzier- & Verschiebemodus):** Das globale Raster ist im Spiel aus und blendet beim Bauen oder Verschieben nur weich rund um das Objekt auf. Das Objekt schwebt leicht mit Kontaktschatten über einer klar lesbaren Grün/Rot-Grundfläche samt 4 isometrischen Richtungspfeilen und Teilkachel-Rotfärbung bei Blockaden. Ziehen auf dem Objekt verschiebt kachelgenau, Ziehen daneben schiebt weiterhin die Kamera, Tippen daneben springt direkt dorthin.
+- **Bedienung am Handy quer:** Langes Drücken (~0,4 s mit sichtbarem Halte-Ring) hebt bewegliche Objekte direkt an; daumengroße Bestätigungs-/Abbruch-Tasten (≥ 48 dp) und kontextbezogene Objekt-Leisten halten die Oberfläche sauber und selbsterklärend.

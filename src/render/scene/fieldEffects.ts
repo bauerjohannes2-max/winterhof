@@ -5,7 +5,7 @@
 //   - Warnung (z. B. Silo voll): gedrosselter Schwebe-Hinweis
 // ============================================================================
 import { Container, Graphics, Text } from 'pixi.js';
-import { CONTENT, type FieldObject } from '../../core';
+import { CONTENT, type FieldObject, type MapObject } from '../../core';
 import { placement } from './objects';
 
 const CROP_COLORS: Record<string, number> = {
@@ -90,10 +90,58 @@ export class FieldEffects {
   }
 
   spawnWarning(field: FieldObject, text: string, nowMs = Date.now()): void {
-    const prev = this.lastWarnAt.get(field.id) ?? 0;
+    this.spawnObjectWarning(field.id, field, text, nowMs);
+  }
+
+  /** Festlicher Partikel-Ausbruch + aufsteigender Hinweistext für Gehege, Werkstätten, Truhe & Räumen. */
+  spawnBurst(obj: Pick<MapObject, 'type' | 'gx' | 'gy'>, color: number, label: string, labelColor = 0xfff5c0): void {
+    const p = placement(obj);
+    if (!reducedMotion()) {
+      for (let i = 0; i < 9; i++) {
+        const ang = (-Math.PI * 0.85) + (i / 8) * (Math.PI * 0.70);
+        const speed = 72 + (i % 3) * 32;
+        const g = new Graphics();
+        g.circle(0, 0, i % 2 === 0 ? 4.4 : 3.0).fill({ color });
+        g.position.set(p.ground.x + ((i % 3) - 1) * 18, p.ground.y - 20);
+        this.view.addChild(g);
+        this.particles.push({
+          node: g,
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed - 22,
+          life: 0.52,
+          maxLife: 0.52
+        });
+      }
+    }
+    this.addLabel(p.ground.x, p.ground.y - 38, label, labelColor);
+  }
+
+  /** Sanfte Schnee-/Graskrümel beim Platzieren oder Absetzen eines Objekts. */
+  spawnPlaceDust(obj: Pick<MapObject, 'type' | 'gx' | 'gy'>): void {
+    if (reducedMotion()) return;
+    const p = placement(obj);
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * Math.PI * 2;
+      const g = new Graphics();
+      g.circle(0, 0, i % 2 === 0 ? 3.4 : 2.5).fill({ color: i % 2 === 0 ? 0xf5fbff : 0xa5d87a });
+      g.position.set(p.ground.x + Math.cos(ang) * 18, p.ground.y + Math.sin(ang) * 8);
+      this.view.addChild(g);
+      this.particles.push({
+        node: g,
+        vx: Math.cos(ang) * 44,
+        vy: Math.sin(ang) * 20 - 18,
+        life: 0.34,
+        maxLife: 0.34
+      });
+    }
+  }
+
+  /** Gedrosselter Schwebe-Hinweis für beliebige Objekte. */
+  spawnObjectWarning(objId: string, obj: Pick<MapObject, 'type' | 'gx' | 'gy'>, text: string, nowMs = Date.now()): void {
+    const prev = this.lastWarnAt.get(objId) ?? 0;
     if (nowMs - prev < 800) return;
-    this.lastWarnAt.set(field.id, nowMs);
-    const p = placement(field);
+    this.lastWarnAt.set(objId, nowMs);
+    const p = placement(obj);
     this.addLabel(p.ground.x, p.ground.y - 42, text, 0xff9b8a);
   }
 
