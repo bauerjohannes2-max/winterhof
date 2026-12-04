@@ -3750,7 +3750,7 @@
       "winter_chalet": {
         "file": "winter_chalet.png",
         "size": "chalet",
-        "anchorY": 0.86,
+        "anchorY": 0.73,
         "shadow": "kontakt"
       },
       "christmas_bakery": {
