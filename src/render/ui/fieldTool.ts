@@ -11,6 +11,7 @@ import {
 import type { Camera } from '../camera/camera';
 import { fieldsAlongSegment } from '../scene/fields';
 import { placement } from '../scene/objects';
+import { hollyCornerSvg, moveIconSvg, sickleIconSvg, snowCapSvg } from './uiIcons';
 
 export interface FieldToolCallbacks {
   getState(): Readonly<GameState>;
@@ -33,25 +34,11 @@ const CROP_TINTS: Record<string, string> = {
   walnuts: '#b28249'
 };
 
-function sickleSvg(size = 30): string {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
-    <path d="M9 28 L15 21" stroke="#7d4a1d" stroke-width="5" stroke-linecap="round"/>
-    <path d="M14 22 C10 13, 18 5, 29 7 C24 11, 22 17, 17 22 Z" fill="#eef4fa" stroke="#31475e" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M16 19 C15 13, 20 8, 27 8" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
-  </svg>`;
-}
-
 function seedSvg(cropId: string, size = 24): string {
   const col = CROP_TINTS[cropId] ?? '#ffd76a';
   return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
-    <circle cx="14" cy="14" r="10.5" fill="${col}" stroke="#16294a" stroke-width="2"/>
-    <circle cx="11" cy="10.5" r="3" fill="#ffffff" opacity="0.55"/>
-  </svg>`;
-}
-
-function moveFieldSvg(): string {
-  return `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 2l3 3h-2v5h5V8l3 3-3 3v-2h-5v5h2l-3 3-3-3h2v-5H6v2l-3-3 3-3v2h5V5H9l3-3z" fill="currentColor"/>
+    <circle cx="14" cy="14" r="10.5" fill="${col}" stroke="#3a1906" stroke-width="2.2"/>
+    <circle cx="11" cy="10.5" r="3" fill="#ffffff" opacity="0.65"/>
   </svg>`;
 }
 
@@ -160,15 +147,15 @@ export class FieldTool {
     this.timeLabel = null;
 
     const moveBtn = this.cb.onMove
-      ? `<button type="button" class="fw-btn fw-move" data-tool="verschieben" aria-label="Feld verschieben">${moveFieldSvg()}<span class="fw-meta">Schieben</span></button>`
+      ? `<button type="button" class="fw-btn fw-move" data-tool="verschieben" aria-label="Feld verschieben">${moveIconSvg(20)}<span class="fw-meta">Schieben</span></button>`
       : '';
 
     if (growth?.ready) {
       this.mode = 'sichel';
       this.root.dataset['feldWerkzeug'] = 'sichel';
-      this.root.innerHTML = `<div class="fw-karte">
+      this.root.innerHTML = `<div class="fw-karte">${snowCapSvg()}${hollyCornerSvg()}
         <button type="button" class="fw-btn" data-tool="sichel" aria-label="Feld ernten – wischen für weitere Felder">
-          ${sickleSvg(30)}
+          ${sickleIconSvg(30)}
           <span>Ernten</span>
         </button>
         ${moveBtn}
@@ -193,7 +180,7 @@ export class FieldTool {
           <span class="fw-meta">${formatDuration((c.growTime ?? 0) * 1000)}</span>
         </button>`;
       }).join('');
-      this.root.innerHTML = `<div class="fw-karte">${buttons}${moveBtn}</div>`;
+      this.root.innerHTML = `<div class="fw-karte">${snowCapSvg()}${hollyCornerSvg()}${buttons}${moveBtn}</div>`;
       for (const btn of Array.from(this.root.querySelectorAll<HTMLButtonElement>('[data-tool="saat"]'))) {
         const cropId = btn.dataset['crop'];
         if (cropId) this.attachToolSwipe(btn, 'saat', cropId);
@@ -202,7 +189,7 @@ export class FieldTool {
       this.mode = 'wachstum';
       this.root.dataset['feldWerkzeug'] = 'wachstum';
       const name = CONTENT.items[growth.crop]?.name ?? growth.crop;
-      this.root.innerHTML = `<div class="fw-karte fw-wachstum-karte"><div class="fw-info">
+      this.root.innerHTML = `<div class="fw-karte fw-wachstum-karte">${snowCapSvg()}${hollyCornerSvg()}<div class="fw-info">
         <div class="fw-info-kopf">
           <span>${name}</span>
           <span data-zeit>${formatDuration(growth.remainingMs)}</span>
@@ -261,7 +248,7 @@ export class FieldTool {
       const swiped = new Set<string>();
       const touchOffset = e.pointerType === 'touch' ? { x: -16, y: -34 } : { x: 0, y: 0 };
 
-      this.dragger.innerHTML = kind === 'sichel' ? sickleSvg(42) : seedSvg(cropId ?? 'wheat', 36);
+      this.dragger.innerHTML = kind === 'sichel' ? sickleIconSvg(42) : seedSvg(cropId ?? 'wheat', 36);
       this.dragger.classList.add('aktiv');
       this.dragger.style.left = `${e.clientX + touchOffset.x}px`;
       this.dragger.style.top = `${e.clientY + touchOffset.y}px`;

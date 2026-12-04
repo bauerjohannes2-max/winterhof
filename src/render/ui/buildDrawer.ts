@@ -1,10 +1,13 @@
 // ============================================================================
-// Bau-Schublade & Bauen-Knopf (Baustein 12, Vorbild Hay Day / Clash)
-// Fester, daumengroßer Knopf unten rechts öffnet die Bau-Schublade mit
-// eingelagerter Deko, Hof-Objekten (Felder, Gehege, Werkstätten) und Deko/Wegen.
+// Bau-Schublade & Signatur-Werkstatt-Medaillon „Bauen“ (Baustein 12, Entsch. 79)
+// - Geschnitztes Holz-&-Pergament-Design mit Schneehaube & Stechpalme
+// - Jede Baukarte zeigt ihr echtes Spiel-Sprite-Thumbnail aus dem Atlas
 // ============================================================================
 import { CONTENT, countObjects, decoPrice, nextPen, type GameState } from '../../core';
 import type { PlaceTarget } from './placementController';
+import {
+  buildMedallionIconSvg, coinIconSvg, crossIconSvg, hollyCornerSvg, pathTileIconSvg, snowCapSvg, spriteThumbnailUrl
+} from './uiIcons';
 
 export interface BuildDrawerCallbacks {
   getState(): Readonly<GameState>;
@@ -20,13 +23,6 @@ interface DrawerCard {
   readonly sub: string;
   readonly badge: string;
   readonly locked: boolean;
-}
-
-function coinSvg(size = 13): string {
-  return `<svg class="bd-coin" width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true">
-    <circle cx="8" cy="8" r="6.5" fill="#ffd84d" stroke="#8a5605" stroke-width="1.5"/>
-    <circle cx="6.2" cy="6.2" r="1.8" fill="#fff7c2" opacity="0.8"/>
-  </svg>`;
 }
 
 export class BuildDrawer {
@@ -45,9 +41,7 @@ export class BuildDrawer {
     this.fab.type = 'button';
     this.fab.id = 'bau-knopf';
     this.fab.setAttribute('aria-label', 'Bauen und Platzieren öffnen');
-    this.fab.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="currentColor"/>
-    </svg><span>Bauen</span>`;
+    this.fab.innerHTML = `<span class="bau-schnee" aria-hidden="true"></span>${buildMedallionIconSvg()}<span class="bau-band">Bauen</span>`;
     document.body.appendChild(this.fab);
 
     this.drawer = document.createElement('div');
@@ -124,7 +118,7 @@ export class BuildDrawer {
         target: { action: 'buyField', type: 'field' },
         title: `Ackerfeld (${fCount}/${fCfg.maxCount})`,
         sub: fMax ? 'Maximum' : state.level < fCfg.unlockLevel ? `Ab Stufe ${fCfg.unlockLevel}` : '2×2 Acker',
-        badge: fMax ? 'Voll' : `${fCost} ${coinSvg()}`,
+        badge: fMax ? 'Voll' : `${fCost} ${coinIconSvg(13)}`,
         locked: fMax || state.level < fCfg.unlockLevel || state.coins < fCost
       });
 
@@ -135,7 +129,7 @@ export class BuildDrawer {
           target: { action: 'buyPen', type: pen.id },
           title: pen.name,
           sub: !nxt ? 'Alle gebaut' : state.level < nxt.level ? `Ab Stufe ${nxt.level}` : `${pen.capacity} Plätze`,
-          badge: !nxt ? 'Voll' : `${nxt.cost} ${coinSvg()}`,
+          badge: !nxt ? 'Voll' : `${nxt.cost} ${coinIconSvg(13)}`,
           locked
         });
       }
@@ -146,14 +140,13 @@ export class BuildDrawer {
           target: { action: 'buyStation', type: st.id },
           title: st.name,
           sub: state.level < st.unlockLevel ? `Ab Stufe ${st.unlockLevel}` : 'Werkstatt',
-          badge: `${st.cost} ${coinSvg()}`,
+          badge: `${st.cost} ${coinIconSvg(13)}`,
           locked: state.level < st.unlockLevel || state.coins < st.cost
         });
       }
       return cards;
     }
 
-    // Tab 'deco': Dekoration & Wegplatten sortiert nach Freischaltstufe
     return Object.values(CONTENT.decorations)
       .slice()
       .sort((a, b) => a.unlockLevel - b.unlockLevel || a.cost - b.cost)
@@ -164,10 +157,19 @@ export class BuildDrawer {
           target: { action: 'buyDeco' as const, type: d.id },
           title: d.name,
           sub: state.level < d.unlockLevel ? `Ab Stufe ${d.unlockLevel}` : d.group === 'path' ? 'Wegplatte' : 'Deko',
-          badge: `${price} ${coinSvg()}`,
+          badge: `${price} ${coinIconSvg(13)}`,
           locked
         };
       });
+  }
+
+  private thumbHtml(type: string): string {
+    if (CONTENT.decorations[type]?.group === 'path') {
+      return pathTileIconSvg(type);
+    }
+    const url = spriteThumbnailUrl(type);
+    if (url) return `<img src="${url}" alt="" />`;
+    return pathTileIconSvg(type);
   }
 
   private render(): void {
@@ -176,22 +178,23 @@ export class BuildDrawer {
     const cards = this.cardsForTab(this.tab, state);
 
     this.drawer.hidden = false;
-    this.drawer.innerHTML = `<div class="bd-kopf">
+    this.drawer.innerHTML = `${snowCapSvg()}${hollyCornerSvg()}<div class="bd-kopf">
       <div class="bd-tabs">
         <button type="button" class="bd-tab${this.tab === 'stored' ? ' aktiv' : ''}" data-bd-tab="stored">Gelagert (${storedCount})</button>
         <button type="button" class="bd-tab${this.tab === 'hof' ? ' aktiv' : ''}" data-bd-tab="hof">Hof</button>
         <button type="button" class="bd-tab${this.tab === 'deco' ? ' aktiv' : ''}" data-bd-tab="deco">Deko &amp; Wege</button>
       </div>
-      <div class="bd-muenzen">${state.coins} ${coinSvg(14)}</div>
-      <button type="button" class="bd-zu" data-bd-zu aria-label="Bau-Schublade schließen">✕</button>
+      <div class="bd-muenzen">${state.coins} ${coinIconSvg(15)}</div>
+      <button type="button" class="bd-zu" data-bd-zu aria-label="Bau-Schublade schließen">${crossIconSvg(18)}</button>
     </div>
     <div class="bd-liste">
       ${cards.length === 0
         ? '<div class="bd-leer">Noch keine Deko im Lager.</div>'
         : cards.map((c, idx) => `<button type="button" class="bd-karte${c.locked ? ' knapp' : ''}" data-bd-idx="${idx}" ${c.locked ? 'disabled' : ''}>
-          <span class="bd-badge">${c.badge}</span>
+          <span class="bd-thumb">${this.thumbHtml(c.target.type)}</span>
           <span class="bd-name">${c.title}</span>
           <span class="bd-sub">${c.sub}</span>
+          <span class="bd-badge">${c.badge}</span>
         </button>`).join('')}
     </div>`;
 

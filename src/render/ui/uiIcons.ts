@@ -1,0 +1,221 @@
+// ============================================================================
+// Illustrierte Spiel-Icons & echte Atlas-Thumbnails (Entscheidung 79, Anti-Vibe-Coding)
+// - Mehrfarbige, konturierte Vektor-Icons im Alpen-Weihnachts-Stil (kein Strich-CSS!)
+// - Echte Spiel-Sprite-Thumbnails aus dem geladenen PixiJS-Atlas (inkl. Trim & rotate=2)
+// ============================================================================
+import { Texture } from 'pixi.js';
+import { spriteFor } from '../scene/objects';
+
+const THUMB_CACHE = new Map<string, string | null>();
+const THUMB_SIZE = 64;
+const THUMB_PAD = 4;
+
+/** Gekreuzter Hammer & Pinsel/Schraubenschlüssel in warmem Holz/Gold fürs Bauen-Medaillon. */
+export function buildMedallionIconSvg(): string {
+  return `<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+    <defs>
+      <linearGradient id="whWood" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#e39d52"/>
+        <stop offset="100%" stop-color="#8b4618"/>
+      </linearGradient>
+      <linearGradient id="whSteel" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="55%" stop-color="#d2e1ef"/>
+        <stop offset="100%" stop-color="#8fa8c2"/>
+      </linearGradient>
+    </defs>
+    <!-- Holzstiel -->
+    <g transform="rotate(-42 20 20)">
+      <rect x="17" y="13" width="6.5" height="22" rx="3" fill="url(#whWood)" stroke="#3a1906" stroke-width="2.2"/>
+      <rect x="18.6" y="15" width="1.6" height="17" rx="0.8" fill="#ffd9a0" opacity="0.55"/>
+      <!-- Hammerkopf -->
+      <path d="M9 8.5 Q20 5.5 31 8.5 L30 15.5 Q20 14 10 15.5 Z" fill="url(#whSteel)" stroke="#3a1906" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M12 9.8 Q20 8 28 9.8" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+      <!-- Goldbeschlag -->
+      <rect x="16.2" y="13.5" width="8" height="3.2" rx="1.4" fill="#ffd754" stroke="#3a1906" stroke-width="1.6"/>
+    </g>
+    <!-- Kleines goldenes Funkeln -->
+    <path d="M31 6 L32.2 9.2 L35.4 10.4 L32.2 11.6 L31 14.8 L29.8 11.6 L26.6 10.4 L29.8 9.2 Z" fill="#fff3a1" stroke="#6f3605" stroke-width="1.2"/>
+  </svg>`;
+}
+
+/** Geprägte Goldmünze mit warmem Rand und Glanzreflex. */
+export function coinIconSvg(size = 16): string {
+  return `<svg class="wh-coin" width="${size}" height="${size}" viewBox="0 0 20 20" aria-hidden="true">
+    <circle cx="10" cy="10" r="8.2" fill="#f7b31a" stroke="#3a1906" stroke-width="2"/>
+    <circle cx="10" cy="10" r="5.6" fill="#ffe46b" stroke="#b86b04" stroke-width="1.1"/>
+    <path d="M10 6.2 L11 8.7 L13.6 8.9 L11.6 10.6 L12.2 13.1 L10 11.7 L7.8 13.1 L8.4 10.6 L6.4 8.9 L9 8.7 Z" fill="#fff7c7" stroke="#9e5902" stroke-width="0.7"/>
+    <ellipse cx="7.4" cy="6.2" rx="2.2" ry="1.1" transform="rotate(-25 7.4 6.2)" fill="#ffffff" opacity="0.75"/>
+  </svg>`;
+}
+
+/** Kräftige goldene 4-Wege-Pfeile mit dunklem Comic-Umriss. */
+export function moveIconSvg(size = 22): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
+    <path d="M14 2.5 L19 7.5 H16 V12 H20.5 V9 L25.5 14 L20.5 19 V16 H16 V20.5 H19 L14 25.5 L9 20.5 H12 V16 H7.5 V19 L2.5 14 L7.5 9 V12 H12 V7.5 H9 Z"
+      fill="#ffe169" stroke="#3a1906" stroke-width="2.1" stroke-linejoin="round"/>
+    <circle cx="14" cy="14" r="2.2" fill="#fff7cf"/>
+  </svg>`;
+}
+
+/** Handbemalte Holzkiste mit Latten und Messingecken fürs Einlagern. */
+export function storeCrateIconSvg(size = 22): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
+    <rect x="4" y="6" width="20" height="17" rx="3" fill="#c97d3b" stroke="#3a1906" stroke-width="2.1"/>
+    <path d="M4 11.5 H24 M4 17.5 H24" stroke="#6e3610" stroke-width="1.6"/>
+    <path d="M7.5 7 L20.5 22" stroke="#e49d56" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M7.5 7 L20.5 22" stroke="#3a1906" stroke-width="1.1" stroke-linecap="round" opacity="0.45"/>
+    <rect x="4" y="6" width="20" height="4.2" rx="1.8" fill="#e8a762" stroke="#3a1906" stroke-width="1.8"/>
+    <circle cx="7" cy="8.1" r="1" fill="#ffe680"/>
+    <circle cx="21" cy="8.1" r="1" fill="#ffe680"/>
+  </svg>`;
+}
+
+/** Fetter runder Bestätigen-Haken mit dunklem Umriss. */
+export function checkIconSvg(size = 24): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
+    <path d="M5.5 14.8 L11.2 20.4 L22.8 8.2" fill="none" stroke="#184c08" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M5.5 14.8 L11.2 20.4 L22.8 8.2" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+/** Fettes rundes Abbrechen-Kreuz mit dunklem Umriss. */
+export function crossIconSvg(size = 22): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
+    <path d="M7.5 7.5 L20.5 20.5 M20.5 7.5 L7.5 20.5" fill="none" stroke="#5d0909" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M7.5 7.5 L20.5 20.5 M20.5 7.5 L7.5 20.5" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/** Geschwungene glänzende Ernte-Sichel mit gedrechseltem Holzgriff. */
+export function sickleIconSvg(size = 30): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
+    <path d="M7.5 29.5 L14.5 21.5" stroke="#3a1906" stroke-width="7.5" stroke-linecap="round"/>
+    <path d="M7.5 29.5 L14.5 21.5" stroke="#b96d32" stroke-width="4.2" stroke-linecap="round"/>
+    <circle cx="14.5" cy="21.5" r="2.6" fill="#ffd859" stroke="#3a1906" stroke-width="1.6"/>
+    <path d="M14 21 C9.5 12, 18 4.5, 30 6.5 C24.5 10.8, 22.5 17, 17 21.5 Z"
+      fill="#eef5fc" stroke="#3a1906" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M16 18 C14.5 12.2, 20.2 7.5, 27.5 7.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/** Kleines weihnachtliches Stechpalmen-Paar mit zwei roten Beeren als Eck-Akzent. */
+export function hollyCornerSvg(): string {
+  return `<svg class="wh-holly" width="28" height="22" viewBox="0 0 32 24" aria-hidden="true">
+    <path d="M15 12 C11 5, 4 5, 2 10 C6 11, 7 15, 4 18 C9 18, 12 16, 15 12 Z" fill="#3a9d23" stroke="#1e4d0e" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M16 11 C20 4, 27 4, 30 9 C26 10, 25 14, 28 17 C23 17, 19 15, 16 11 Z" fill="#4bb82f" stroke="#1e4d0e" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="13.5" cy="13.5" r="3.4" fill="#e52d27" stroke="#5c0a08" stroke-width="1.4"/>
+    <circle cx="18.2" cy="14.2" r="3.1" fill="#f03e38" stroke="#5c0a08" stroke-width="1.4"/>
+    <circle cx="12.5" cy="12.3" r="1" fill="#ffffff" opacity="0.85"/>
+    <circle cx="17.3" cy="13.0" r="0.9" fill="#ffffff" opacity="0.85"/>
+  </svg>`;
+}
+
+/** Weiche Schneehaube für die obere Kante von Tafeln und Medaillons. */
+export function snowCapSvg(): string {
+  return `<svg class="wh-snow" viewBox="0 0 120 18" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 10 Q14 1, 28 8 Q44 16, 62 7 Q80 0, 96 8 Q108 14, 120 7 L120 0 L0 0 Z"
+      fill="#f8fcff" stroke="#9ec0df" stroke-width="1.4"/>
+  </svg>`;
+}
+
+const PATH_PALETTES: Record<string, { top: string; edge: string; speck: string }> = {
+  path_snow: { top: '#f2f8ff', edge: '#b8d3eb', speck: '#ffffff' },
+  path_gravel: { top: '#d2c2aa', edge: '#968268', speck: '#efe4d2' },
+  path_planks: { top: '#b8723a', edge: '#743f18', speck: '#deb07a' },
+  path_cobble: { top: '#9da9b8', edge: '#606c7a', speck: '#d5dfeb' },
+  path_flagstone: { top: '#b5b8aa', edge: '#73776a', speck: '#e5e7db' },
+  path_star: { top: '#ffd863', edge: '#b5740a', speck: '#fff8cf' }
+};
+
+/** Gemalte isometrische Wegplatten-Kachel für Bau-Karten ohne separates Sprite. */
+export function pathTileIconSvg(decoType: string): string {
+  const pal = PATH_PALETTES[decoType] ?? { top: '#c9884f', edge: '#7d481e', speck: '#f2c799' };
+  return `<svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true">
+    <polygon points="22,12 40,22 22,32 4,22" fill="${pal.edge}" stroke="#3a1906" stroke-width="2.2" stroke-linejoin="round" transform="translate(0,4)"/>
+    <polygon points="22,10 40,20 22,30 4,20" fill="${pal.top}" stroke="#3a1906" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="17" cy="19" r="2.2" fill="${pal.speck}" opacity="0.85"/>
+    <circle cx="26" cy="22" r="1.7" fill="${pal.speck}" opacity="0.8"/>
+    <circle cx="22" cy="16" r="1.4" fill="${pal.speck}" opacity="0.75"/>
+  </svg>`;
+}
+
+/**
+ * Schneidet einmalig ein scharfes 64×64-Vorschaubild direkt aus dem geladenen PixiJS-Atlas aus.
+ * Berücksichtigt `frame`, `source.resolution` und `rotate === 2` (90°-Atlas-Drehung).
+ */
+export function spriteThumbnailUrl(type: string): string | null {
+  if (THUMB_CACHE.has(type)) return THUMB_CACHE.get(type) ?? null;
+
+  const key = type === 'field' ? 'snow_field_plot' : spriteFor(type);
+  if (!key || typeof document === 'undefined') {
+    THUMB_CACHE.set(type, null);
+    return null;
+  }
+
+  try {
+    const tex = Texture.from(key);
+    const src = tex.source as unknown as { resource?: unknown; resolution?: number };
+    const res = src?.resource;
+    if (!res) {
+      THUMB_CACHE.set(type, null);
+      return null;
+    }
+
+    const r = src.resolution || 1;
+    const fw = tex.frame.width * r;
+    const fh = tex.frame.height * r;
+    const fx = tex.frame.x * r;
+    const fy = tex.frame.y * r;
+    const rotated = tex.rotate === 2;
+    const visW = tex.orig.width;
+    const visH = tex.orig.height;
+    if (!(fw > 0) || !(fh > 0) || !(visW > 0) || !(visH > 0)) {
+      THUMB_CACHE.set(type, null);
+      return null;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = THUMB_SIZE;
+    canvas.height = THUMB_SIZE;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      THUMB_CACHE.set(type, null);
+      return null;
+    }
+
+    const avail = THUMB_SIZE - THUMB_PAD * 2;
+    const scale = Math.min(avail / visW, avail / visH);
+    const drawW = visW * scale;
+    const drawH = visH * scale;
+    const offX = (THUMB_SIZE - drawW) / 2;
+    const offY = (THUMB_SIZE - drawH) / 2;
+
+    const trim = tex.trim;
+    const tx = trim ? trim.x * scale : 0;
+    const ty = trim ? trim.y * scale : 0;
+    const tw = trim ? trim.width * scale : drawW;
+    const th = trim ? trim.height * scale : drawH;
+    const dx = offX + tx;
+    const dy = offY + ty;
+
+    if (rotated) {
+      // PixiJS v8 setzt tex.frame bereits auf (rect.h × rect.w) im Atlas:
+      // Atlas +X läuft Sprite Unten→Oben, Atlas +Y läuft Sprite Links→Rechts → -90° richtet exakt auf.
+      ctx.save();
+      ctx.translate(dx + tw / 2, dy + th / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.drawImage(res as CanvasImageSource, fx, fy, fw, fh, -th / 2, -tw / 2, th, tw);
+      ctx.restore();
+    } else {
+      ctx.drawImage(res as CanvasImageSource, fx, fy, fw, fh, dx, dy, tw, th);
+    }
+
+    const url = canvas.toDataURL('image/png');
+    THUMB_CACHE.set(type, url);
+    return url;
+  } catch {
+    THUMB_CACHE.set(type, null);
+    return null;
+  }
+}

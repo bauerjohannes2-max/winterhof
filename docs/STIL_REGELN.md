@@ -70,3 +70,9 @@ Gleich bleibt nur die **Handschrift** (Kamera, Licht, Linienstärke, Farbwelt, M
 3. Claude trägt es in `art.sprites` ein (Verweis auf den Katalog-Eintrag) und startet `pruefe_assets.py`.
 4. Das Aufstellungsbild geht an Hannes. Er entscheidet, wie es aussieht.
 5. Erst dann wird eingebaut und veröffentlicht.
+
+## 8. Oberfläche & Buttons (Alpen-Holz & Pergament, kein Vibe-Coding, Entsch. 79)
+- Verbindliche Arbeitsanweisung: `.agents/skills/winterhof-ui-craft/SKILL.md` (und Prüfprotokoll `.agents/skills/winterhof-aaa-gate/SKILL.md`).
+- **Strikte Verbote:** Keine dunkelblauen/schwarzen SaaS-Glasboxen, keine flachen CSS-Rechtecke ohne Tiefe, keine dünnen Strich-Icons, keine rohen Unicode-Emojis.
+- **Materialwelt:** Geschnitztes Alpen-Holz (`#8e4d1e` / `#3a1906`) mit weicher Schneehaube und Stechpalmen-Akzent, innen warmes Pergament (`#fff8e7 → #f6e4bc`) mit dunkelbrauner Tinte (`#3d1d08`).
+- **Buttons:** Glänzende 3D-Spielbuttons mit oberem Lichtbogen, kräftigem Umriss, 3D-Sockel und fühlbarem Eindrücken in 4 Farbfamilien (Lebkuchen-Gold, Tannen-Grün, Beeren-Rot, Alpen-Holz); illustrierte Mehrfarb-Icons und echte Atlas-Sprite-Thumbnails (`src/render/ui/uiIcons.ts`).

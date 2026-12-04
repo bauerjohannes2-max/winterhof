@@ -13,6 +13,29 @@
       --nacht: #16294a;
       --gold: #ffd76a;
       --gruen: #7fd35a;
+      --holz-hell: #c88342;
+      --holz-mitte: #8e4d1e;
+      --holz-dunkel: #54280d;
+      --holz-rand: #3a1906;
+      --pergament-hell: #fff8e7;
+      --pergament-mitte: #f6e4bc;
+      --pergament-rand: #d9b678;
+      --tinte: #3d1d08;
+      --tinte-sanft: #6f4320;
+      --gold-hell: #ffeb7a;
+      --gold-mitte: #f5a61a;
+      --gold-tief: #c76f05;
+      --gold-sockel: #7e3d03;
+      --tannen-hell: #96ec54;
+      --tannen-mitte: #49b827;
+      --tannen-tief: #2a7f14;
+      --tannen-sockel: #184c08;
+      --beere-hell: #ff7c72;
+      --beere-mitte: #df3530;
+      --beere-tief: #a81818;
+      --beere-sockel: #660b0b;
+      --schnee-kappe: #f6fbff;
+      --schnee-schatten: #c7dcf0;
       --schrift: ui-rounded, "SF Pro Rounded", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
     }
     html, body { margin: 0; height: 100%; background: #dfe9f3; overflow: hidden; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -88,58 +111,99 @@
     @media (prefers-reduced-motion: reduce) { #hochkant-handy { animation: none; transform: rotate(-90deg); } #laden, #laden-bild, #laden-inhalt, #laden-balken { transition: none; } }
     @media (orientation: portrait) { #hochkant { display: flex; } }
 
-    /* Feld-Werkzeug (Baustein 9, Hay-Day-Sichel / Saat-Leiste / Wachstums-Info) */
-    #feld-werkzeug {
-      position: fixed; z-index: 5; pointer-events: none;
-      font-family: var(--schrift); color: #fff;
+    /* ============================================================================
+       Alpen-Weihnachts-Holz & Pergament (Entscheidung 79, Anti-Vibe-Coding)
+       Geschnitzte Holztafeln mit Schneehaube, Stechpalme & 3D-Glanzbuttons.
+       ============================================================================ */
+    #feld-werkzeug, #objekt-leiste, #platzier-leiste {
+      position: fixed; z-index: 6; font-family: var(--schrift); color: var(--tinte);
       transition: opacity 0.14s ease, transform 0.14s ease;
     }
-    #feld-werkzeug[hidden] { display: none; }
-    #feld-werkzeug.ziehen { opacity: 0.15; }
+    #feld-werkzeug { z-index: 5; pointer-events: none; }
+    #feld-werkzeug[hidden], #objekt-leiste[hidden], #platzier-leiste[hidden], #bau-knopf[hidden], #bau-schublade[hidden], #halte-ring[hidden], .pl-btn[hidden] { display: none; }
+    #feld-werkzeug.ziehen, #platzier-leiste.ziehen { opacity: 0.16; pointer-events: none; }
+
+    /* Gemeinsames Geschnitztes-Holz-&-Pergament-Brett */
+    .fw-karte, .ob-karte, #bau-schublade {
+      position: relative;
+      background: linear-gradient(180deg, var(--pergament-hell) 0%, var(--pergament-mitte) 100%);
+      border: 4px solid var(--holz-mitte);
+      box-shadow:
+        inset 0 0 0 2px #d89b5a,
+        inset 0 -3px 6px rgba(122, 67, 27, 0.22),
+        0 0 0 2.5px var(--holz-rand),
+        0 5px 0 var(--holz-dunkel),
+        0 12px 24px rgba(24, 10, 2, 0.48);
+    }
+    /* Schneehaube + Stechpalmen-Akzent oben am Panel */
+    .wh-snow {
+      position: absolute; top: -8px; left: 10px; right: 10px; width: calc(100% - 20px); height: 14px;
+      pointer-events: none; filter: drop-shadow(0 2px 1px rgba(28, 52, 78, 0.22));
+    }
+    .wh-holly {
+      position: absolute; top: -12px; right: -10px; pointer-events: none;
+      filter: drop-shadow(0 2px 2px rgba(28, 12, 2, 0.4));
+    }
+    .wh-coin { vertical-align: -3px; display: inline-block; flex: 0 0 auto; }
+
+    /* Gemeinsamer 3D-Spielbutton mit gebogenem Glanzlicht oben */
+    .fw-btn, .ob-btn, .pl-btn, .bd-tab, .bd-zu {
+      position: relative; overflow: hidden; cursor: pointer; touch-action: none;
+      font-family: var(--schrift);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .fw-btn::before, .ob-btn::before, .pl-btn::before, .bd-tab::before, .bd-zu::before {
+      content: ""; position: absolute; left: 4px; right: 4px; top: 3px; height: 42%;
+      border-radius: 999px; pointer-events: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.08) 100%);
+    }
+    .fw-btn:active:not(:disabled), .ob-btn:active:not(:disabled), .pl-btn:active:not(:disabled), .bd-tab:active, .bd-zu:active {
+      transform: translateY(3px);
+    }
+
+    /* Feld-Werkzeug (Baustein 9 + Alpen-Look) */
     .fw-karte {
       pointer-events: auto; display: flex; align-items: center; gap: 8px;
-      padding: 8px 10px; border-radius: 18px;
-      background: linear-gradient(to bottom, rgba(28, 49, 84, 0.95), rgba(16, 33, 60, 0.96));
-      border: 2px solid rgba(255, 224, 140, 0.72);
-      box-shadow: 0 8px 22px rgba(10, 20, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      max-width: min(460px, calc(100vw - 24px)); overflow-x: auto; scrollbar-width: none;
+      padding: 10px 12px; border-radius: 20px;
+      max-width: min(490px, calc(100vw - 24px)); overflow-x: auto; scrollbar-width: none;
       touch-action: none;
     }
     .fw-karte::-webkit-scrollbar { display: none; }
     .fw-btn {
-      position: relative; flex: 0 0 auto; min-width: 56px; min-height: 56px;
-      padding: 6px 10px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, 0.24);
-      background: linear-gradient(to bottom, rgba(54, 86, 134, 0.92), rgba(33, 57, 94, 0.95));
-      color: #fff; font: inherit; cursor: pointer; touch-action: none;
+      flex: 0 0 auto; min-width: 58px; min-height: 58px;
+      padding: 6px 10px; border-radius: 15px;
+      border: 2.5px solid var(--holz-rand);
+      background: linear-gradient(180deg, #b87338 0%, var(--holz-mitte) 58%, #6d3712 100%);
+      color: #fff8e7; font-weight: 900; text-shadow: 0 1.5px 0 var(--holz-rand);
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-      box-shadow: 0 3px 0 rgba(10, 20, 38, 0.55);
-      transition: transform 0.1s ease;
+      box-shadow: 0 4px 0 var(--holz-dunkel), 0 6px 10px rgba(24, 10, 2, 0.32);
     }
-    .fw-btn:active { transform: scale(0.95); }
     .fw-btn[data-tool="sichel"] {
-      flex-direction: row; gap: 8px; padding: 8px 14px;
-      background: linear-gradient(to bottom, #ffd86f, #e5a324);
-      border-color: #fff3c4; color: #3a1f05; font-weight: 900;
+      flex-direction: row; gap: 8px; padding: 8px 15px;
+      background: linear-gradient(180deg, var(--gold-hell) 0%, var(--gold-mitte) 62%, var(--gold-tief) 100%);
+      color: var(--tinte); text-shadow: 0 1px 0 rgba(255, 250, 210, 0.7);
+      box-shadow: 0 4px 0 var(--gold-sockel), 0 6px 12px rgba(58, 25, 6, 0.35);
     }
     .fw-btn.knapp { opacity: 0.62; }
-    .fw-name { font-size: 11px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
-    .fw-meta { font-size: 10px; font-weight: 700; opacity: 0.9; white-space: nowrap; }
+    .fw-name { font-size: 11px; font-weight: 900; line-height: 1.1; white-space: nowrap; }
+    .fw-meta { font-size: 10px; font-weight: 800; opacity: 0.94; white-space: nowrap; }
     .fw-badge {
-      position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px;
-      border-radius: 10px; background: #ffd76a; color: #2b1803; font-size: 11px; font-weight: 900;
-      display: flex; align-items: center; justify-content: center; border: 1.5px solid #16294a;
-      box-sizing: border-box;
+      position: absolute; top: 3px; right: 4px; min-width: 20px; height: 20px; padding: 0 5px; z-index: 2;
+      border-radius: 10px; background: var(--gold-hell); color: var(--tinte); font-size: 11px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; border: 2px solid var(--holz-rand);
+      box-sizing: border-box; text-shadow: none; box-shadow: 0 2px 0 rgba(58, 25, 6, 0.4);
     }
     .fw-badge.preis { background: #ffe48f; }
     .fw-info {
-      pointer-events: auto; min-width: 158px; padding: 10px 14px; border-radius: 16px;
-      background: linear-gradient(to bottom, rgba(28, 49, 84, 0.95), rgba(16, 33, 60, 0.96));
-      border: 2px solid rgba(255, 224, 140, 0.65);
-      box-shadow: 0 8px 20px rgba(10, 20, 38, 0.42);
+      pointer-events: auto; min-width: 158px; padding: 8px 12px; border-radius: 14px;
+      background: rgba(255, 248, 231, 0.96); border: 2px solid var(--pergament-rand); color: var(--tinte);
     }
-    .fw-info-kopf { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; font-weight: 800; margin-bottom: 6px; }
-    .fw-balken-spur { height: 10px; border-radius: 5px; background: rgba(10, 20, 38, 0.72); overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.25); }
-    .fw-balken { height: 100%; background: linear-gradient(to right, #84db5c, #ffd76a); transition: width 0.25s linear; }
+    .fw-info-kopf { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; font-weight: 900; margin-bottom: 6px; color: var(--tinte); }
+    .fw-balken-spur {
+      height: 11px; border-radius: 6px; background: #5a2c0e; overflow: hidden;
+      border: 2px solid var(--holz-rand); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.45);
+    }
+    .fw-balken { height: 100%; background: linear-gradient(180deg, var(--tannen-hell) 0%, var(--tannen-mitte) 100%); transition: width 0.25s linear; }
     #feld-zieher {
       position: fixed; z-index: 6; pointer-events: none; width: 52px; height: 52px;
       margin: -26px 0 0 -26px; display: none; align-items: center; justify-content: center;
@@ -148,115 +212,181 @@
     }
     #feld-zieher.aktiv { display: flex; }
     #feld-zieher.schwung { transform: rotate(-28deg) scale(1.18); }
-    .fw-btn.fw-move { min-width: 50px; padding: 6px 8px; }
+    .fw-btn.fw-move { min-width: 52px; padding: 6px 8px; }
     .fw-wachstum-karte { gap: 10px; }
     .fw-wachstum-karte .fw-info { padding: 4px 6px; background: none; border: none; box-shadow: none; min-width: 126px; }
 
-    /* Objekt-Aktionsleiste, Platzier-Steuerung, Halte-Ring & Bau-Schublade (Baustein 12) */
-    #objekt-leiste, #platzier-leiste {
-      position: fixed; z-index: 6; font-family: var(--schrift); color: #fff;
-      transition: opacity 0.14s ease;
-    }
-    #objekt-leiste[hidden], #platzier-leiste[hidden], #bau-knopf[hidden], #bau-schublade[hidden], #halte-ring[hidden], .pl-btn[hidden] { display: none; }
-    .bd-coin { vertical-align: -2px; display: inline-block; }
-    #platzier-leiste.ziehen { opacity: 0.2; pointer-events: none; }
+    /* Objekt-Aktionsleiste (Alpen-Pergament + 3D-Tasten) */
     .ob-karte {
-      display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 18px;
-      background: linear-gradient(to bottom, rgba(28, 49, 84, 0.96), rgba(16, 33, 60, 0.97));
-      border: 2px solid rgba(255, 224, 140, 0.72);
-      box-shadow: 0 8px 22px rgba(10, 20, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      max-width: min(460px, calc(100vw - 24px));
+      display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 20px;
+      max-width: min(470px, calc(100vw - 24px)); color: var(--tinte);
     }
-    .ob-kopf { min-width: 96px; }
-    .ob-titel { font-size: 13px; font-weight: 900; line-height: 1.15; color: #fff7dc; }
-    .ob-status { font-size: 11px; font-weight: 700; opacity: 0.88; margin-top: 2px; }
-    .ob-fortschritt { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; font-size: 11px; font-weight: 800; }
-    .ob-tasten { display: flex; align-items: center; gap: 6px; }
+    .ob-kopf { min-width: 98px; }
+    .ob-titel { font-size: 14px; font-weight: 900; line-height: 1.15; color: var(--tinte); }
+    .ob-status { font-size: 11px; font-weight: 800; color: var(--tinte-sanft); margin-top: 2px; }
+    .ob-fortschritt { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; font-size: 11px; font-weight: 900; color: var(--tinte); }
+    .ob-tasten { display: flex; align-items: center; gap: 7px; }
     .ob-btn {
-      min-width: 52px; min-height: 48px; padding: 6px 10px; border-radius: 14px;
-      border: 2px solid rgba(255, 255, 255, 0.26);
-      background: linear-gradient(to bottom, rgba(54, 86, 134, 0.94), rgba(33, 57, 94, 0.96));
-      color: #fff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; touch-action: none;
+      min-width: 56px; min-height: 50px; padding: 6px 11px; border-radius: 15px;
+      border: 2.5px solid var(--holz-rand);
+      background: linear-gradient(180deg, #b87338 0%, var(--holz-mitte) 58%, #6d3712 100%);
+      color: #fff8e7; font-size: 12px; font-weight: 900; text-shadow: 0 1.5px 0 var(--holz-rand);
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-      box-shadow: 0 3px 0 rgba(10, 20, 38, 0.52);
+      box-shadow: 0 4px 0 var(--holz-dunkel), 0 6px 10px rgba(24, 10, 2, 0.35);
     }
-    .ob-btn:active { transform: scale(0.95); }
-    .ob-btn.gold { background: linear-gradient(to bottom, #ffd86f, #e5a324); border-color: #fff3c4; color: #3a1f05; }
-    .ob-btn.gruen { background: linear-gradient(to bottom, #84db5c, #49a530); border-color: #d7ffbf; color: #0f2c07; }
+    .ob-btn.gold {
+      background: linear-gradient(180deg, var(--gold-hell) 0%, var(--gold-mitte) 62%, var(--gold-tief) 100%);
+      color: var(--tinte); text-shadow: 0 1px 0 rgba(255, 250, 210, 0.72);
+      box-shadow: 0 4px 0 var(--gold-sockel), 0 6px 12px rgba(58, 25, 6, 0.36);
+    }
+    .ob-btn.gruen {
+      background: linear-gradient(180deg, var(--tannen-hell) 0%, var(--tannen-mitte) 62%, var(--tannen-tief) 100%);
+      color: #fff; text-shadow: 0 1.5px 0 var(--tannen-sockel);
+      box-shadow: 0 4px 0 var(--tannen-sockel), 0 6px 12px rgba(24, 76, 8, 0.36);
+    }
     .ob-btn.knapp { opacity: 0.65; }
-    .ob-sub { font-size: 10px; font-weight: 700; opacity: 0.92; white-space: nowrap; }
+    .ob-sub { font-size: 10px; font-weight: 800; opacity: 0.95; white-space: nowrap; }
 
-    #platzier-leiste { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    /* Platzier-Leiste (Holzschildchen + Emaille-3D-Buttons) */
+    #platzier-leiste { display: flex; flex-direction: column; align-items: center; gap: 7px; }
     .pl-status {
-      padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap;
-      border: 1.5px solid rgba(255, 255, 255, 0.4); box-shadow: 0 4px 12px rgba(10, 20, 38, 0.4);
+      padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 900; white-space: nowrap;
+      border: 2.5px solid var(--holz-rand);
+      box-shadow: 0 3px 0 rgba(28, 12, 2, 0.55), 0 6px 12px rgba(20, 8, 2, 0.35);
+      text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.55);
     }
-    .pl-status.frei { background: rgba(24, 108, 46, 0.94); color: #ecffdf; border-color: #9ef59b; }
-    .pl-status.gesperrt { background: rgba(154, 30, 30, 0.95); color: #ffecec; border-color: #ffaaaa; }
-    .pl-tasten { display: flex; align-items: center; gap: 10px; }
+    .pl-status.frei {
+      background: linear-gradient(180deg, var(--tannen-mitte) 0%, var(--tannen-tief) 100%);
+      color: #f6ffed;
+    }
+    .pl-status.gesperrt {
+      background: linear-gradient(180deg, var(--beere-mitte) 0%, var(--beere-tief) 100%);
+      color: #fff2f2;
+    }
+    .pl-tasten { display: flex; align-items: center; gap: 11px; }
     .pl-btn {
-      min-width: 54px; min-height: 52px; border-radius: 16px; border: 2px solid #fff;
-      font: inherit; font-size: 22px; font-weight: 900; color: #fff; cursor: pointer; touch-action: none;
-      box-shadow: 0 4px 0 rgba(10, 20, 38, 0.55), 0 8px 16px rgba(0, 0, 0, 0.35);
-      display: flex; align-items: center; justify-content: center;
+      min-width: 58px; min-height: 54px; border-radius: 17px; border: 2.5px solid var(--holz-rand);
+      color: #fff; display: flex; align-items: center; justify-content: center;
     }
-    .pl-btn:active:not(:disabled) { transform: scale(0.94); }
-    .pl-btn.ok { background: linear-gradient(to bottom, #6ce04f, #399e24); border-color: #ddffd1; }
-    .pl-btn.ok:disabled { background: #5b6878; border-color: #9aa7b5; opacity: 0.65; cursor: not-allowed; }
-    .pl-btn.abbrechen { background: linear-gradient(to bottom, #f06565, #bf2b2b); border-color: #ffd1d1; }
-    .pl-btn.lager { background: linear-gradient(to bottom, #ffd86f, #d9931c); border-color: #fff2c2; color: #3a1f05; font-size: 19px; }
+    .pl-btn.ok {
+      background: linear-gradient(180deg, var(--tannen-hell) 0%, var(--tannen-mitte) 60%, var(--tannen-tief) 100%);
+      box-shadow: 0 5px 0 var(--tannen-sockel), 0 8px 16px rgba(18, 42, 8, 0.42);
+    }
+    .pl-btn.ok:disabled {
+      background: linear-gradient(180deg, #9aa4ad 0%, #6d7780 100%);
+      box-shadow: 0 3px 0 #3f464d; opacity: 0.72; cursor: not-allowed;
+    }
+    .pl-btn.abbrechen {
+      background: linear-gradient(180deg, var(--beere-hell) 0%, var(--beere-mitte) 60%, var(--beere-tief) 100%);
+      box-shadow: 0 5px 0 var(--beere-sockel), 0 8px 16px rgba(64, 10, 10, 0.42);
+    }
+    .pl-btn.lager {
+      background: linear-gradient(180deg, var(--gold-hell) 0%, var(--gold-mitte) 60%, var(--gold-tief) 100%);
+      box-shadow: 0 5px 0 var(--gold-sockel), 0 8px 16px rgba(72, 36, 4, 0.42);
+    }
 
     #halte-ring { position: fixed; z-index: 8; pointer-events: none; width: 56px; height: 56px; }
 
+    /* Signatur-Element: Geschnitztes Werkstatt-Medaillon „Bauen“ unten rechts */
     #bau-knopf {
       position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
-      z-index: 5; min-width: 62px; min-height: 56px; padding: 8px 12px; border-radius: 18px;
-      border: 2px solid #fff0ba;
-      background: linear-gradient(to bottom, #ffd86f, #e59e20);
-      color: #3a1f05; font-family: var(--schrift); font-size: 11px; font-weight: 900;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-      box-shadow: 0 4px 0 #8d5509, 0 8px 20px rgba(10, 20, 38, 0.38); cursor: pointer; touch-action: none;
+      z-index: 5; width: 70px; height: 70px; padding: 0; border-radius: 50%;
+      border: 3.5px solid var(--holz-mitte);
+      background: radial-gradient(circle at 35% 28%, #fff6d2 0%, #ffd564 46%, #e08d16 100%);
+      font-family: var(--schrift); cursor: pointer; touch-action: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.85),
+        inset 0 -3px 5px rgba(126, 61, 3, 0.45),
+        0 0 0 2.5px var(--holz-rand),
+        0 5px 0 var(--holz-dunkel),
+        0 10px 20px rgba(28, 12, 2, 0.45);
+      transition: transform 0.08s ease;
     }
-    #bau-knopf:active { transform: scale(0.95); }
+    #bau-knopf:active { transform: translateY(3px); }
+    #bau-knopf svg { margin-top: -5px; filter: drop-shadow(0 2px 1px rgba(58, 25, 6, 0.3)); }
+    .bau-schnee {
+      position: absolute; top: -5px; left: 7px; width: 32px; height: 11px; border-radius: 10px;
+      background: linear-gradient(180deg, #ffffff 0%, #d9ebfa 100%);
+      border: 1.5px solid #96badb; transform: rotate(-14deg); pointer-events: none;
+    }
+    .bau-band {
+      position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%);
+      padding: 2px 10px; border-radius: 999px;
+      background: linear-gradient(180deg, var(--beere-hell) 0%, var(--beere-mitte) 58%, var(--beere-tief) 100%);
+      border: 2px solid var(--holz-rand); box-shadow: 0 2px 0 var(--beere-sockel);
+      color: #fff; font-size: 11px; font-weight: 900; letter-spacing: 0.02em; line-height: 1.15;
+      text-shadow: 0 1.5px 0 var(--beere-sockel); white-space: nowrap;
+    }
 
+    /* Bau-Schublade (Geschnitzte Holz-Werkbank + Pergamentkarten mit echten Sprite-Thumbnails) */
     #bau-schublade {
       position: fixed; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
       bottom: max(12px, env(safe-area-inset-bottom)); z-index: 7;
-      max-width: 780px; margin: 0 auto; padding: 10px 12px; border-radius: 20px;
-      background: linear-gradient(to bottom, rgba(24, 43, 74, 0.97), rgba(14, 28, 52, 0.98));
-      border: 2px solid rgba(255, 224, 140, 0.78);
-      box-shadow: 0 12px 30px rgba(8, 16, 32, 0.55);
-      font-family: var(--schrift); color: #fff;
+      max-width: 790px; margin: 0 auto; padding: 12px 14px 10px; border-radius: 22px;
+      font-family: var(--schrift); color: var(--tinte);
     }
-    .bd-kopf { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .bd-tabs { display: flex; gap: 6px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+    .bd-kopf { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .bd-tabs { display: flex; gap: 6px; flex: 1; overflow-x: auto; scrollbar-width: none; padding-bottom: 3px; }
     .bd-tabs::-webkit-scrollbar { display: none; }
     .bd-tab {
-      min-height: 40px; padding: 6px 12px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, 0.22);
-      background: rgba(50, 78, 122, 0.72); color: #e2ecf8; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+      min-height: 40px; padding: 6px 13px; border-radius: 13px; border: 2px solid var(--holz-rand);
+      background: linear-gradient(180deg, #b87338 0%, var(--holz-mitte) 100%);
+      color: #fff6df; font-size: 12px; font-weight: 900; white-space: nowrap;
+      text-shadow: 0 1.5px 0 var(--holz-rand); box-shadow: 0 3px 0 var(--holz-dunkel);
     }
-    .bd-tab.aktiv { background: linear-gradient(to bottom, #ffd86f, #e5a324); border-color: #fff3c4; color: #3a1f05; }
-    .bd-muenzen { font-size: 12px; font-weight: 900; color: #ffe388; white-space: nowrap; padding: 0 4px; }
+    .bd-tab.aktiv {
+      background: linear-gradient(180deg, var(--gold-hell) 0%, var(--gold-mitte) 65%, var(--gold-tief) 100%);
+      color: var(--tinte); text-shadow: 0 1px 0 rgba(255, 250, 210, 0.7);
+      box-shadow: 0 3px 0 var(--gold-sockel);
+    }
+    .bd-muenzen {
+      display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px;
+      background: linear-gradient(180deg, #6d3a15 0%, #4b2309 100%); border: 2px solid var(--holz-rand);
+      color: #ffea88; font-size: 13px; font-weight: 900; white-space: nowrap;
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35);
+    }
     .bd-zu {
-      min-width: 44px; min-height: 44px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, 0.25);
-      background: rgba(180, 46, 46, 0.85); color: #fff; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer;
+      min-width: 44px; min-height: 44px; border-radius: 14px; border: 2.5px solid var(--holz-rand);
+      background: linear-gradient(180deg, var(--beere-hell) 0%, var(--beere-mitte) 62%, var(--beere-tief) 100%);
+      color: #fff; font-size: 16px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 0 var(--beere-sockel);
     }
-    .bd-liste { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .bd-liste { display: flex; gap: 9px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; }
     .bd-liste::-webkit-scrollbar { display: none; }
     .bd-karte {
-      position: relative; flex: 0 0 auto; min-width: 96px; min-height: 64px; padding: 8px 10px; border-radius: 14px;
-      border: 2px solid rgba(255, 255, 255, 0.24);
-      background: linear-gradient(to bottom, rgba(56, 89, 138, 0.92), rgba(34, 58, 96, 0.96));
-      color: #fff; font: inherit; text-align: left; cursor: pointer;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+      position: relative; flex: 0 0 auto; width: 102px; min-height: 106px; padding: 6px 6px 8px; border-radius: 16px;
+      border: 2.5px solid var(--holz-mitte);
+      background: linear-gradient(180deg, #fffdf5 0%, #f5e1b6 100%);
+      color: var(--tinte); font: inherit; text-align: center; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 3px;
+      box-shadow: inset 0 1px 0 #ffffff, 0 3px 0 #b98245, 0 5px 10px rgba(48, 22, 4, 0.22);
+      transition: transform 0.08s ease;
     }
-    .bd-karte.knapp { opacity: 0.55; cursor: not-allowed; }
-    .bd-badge { align-self: flex-end; font-size: 11px; font-weight: 900; color: #ffe388; }
-    .bd-name { font-size: 12px; font-weight: 800; line-height: 1.15; }
-    .bd-sub { font-size: 10px; font-weight: 700; opacity: 0.85; }
-    .bd-leer { padding: 14px 8px; font-size: 12px; font-weight: 700; opacity: 0.8; }
+    .bd-karte:active:not(:disabled) { transform: translateY(2px); }
+    .bd-karte.knapp { cursor: not-allowed; background: linear-gradient(180deg, #f3ead4 0%, #e4d1aa 100%); }
+    .bd-karte.knapp .bd-name, .bd-karte.knapp .bd-sub { opacity: 0.72; }
+    .bd-karte.knapp .bd-badge { background: linear-gradient(180deg, #d7ceb8 0%, #b5aa92 100%); box-shadow: 0 1.5px 0 #7b7260; }
+    .bd-thumb {
+      width: 52px; height: 48px; border-radius: 12px;
+      background: radial-gradient(circle, #ffffff 10%, #eed7a8 100%);
+      border: 1.5px solid #dfbe84;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .bd-thumb img { width: 46px; height: 46px; object-fit: contain; display: block; }
+    .bd-name { font-size: 11px; font-weight: 900; line-height: 1.1; color: var(--tinte); }
+    .bd-sub { font-size: 9.5px; font-weight: 800; color: var(--tinte-sanft); line-height: 1.1; }
+    .bd-badge {
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      padding: 2px 8px; border-radius: 999px;
+      background: linear-gradient(180deg, var(--gold-hell) 0%, var(--gold-mitte) 100%);
+      border: 1.5px solid var(--holz-rand); color: var(--tinte);
+      font-size: 10.5px; font-weight: 900; box-shadow: 0 1.5px 0 var(--gold-sockel);
+    }
+    .bd-leer { padding: 16px 10px; font-size: 13px; font-weight: 800; color: var(--tinte-sanft); }
 
-    @media (prefers-reduced-motion: reduce) { #objekt-leiste, #platzier-leiste { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { #objekt-leiste, #platzier-leiste, #feld-werkzeug { transition: none; } }
   </style>
 </head>
 <body>

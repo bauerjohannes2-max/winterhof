@@ -10,6 +10,7 @@ import {
 import type { Camera } from '../camera/camera';
 import { placement } from '../scene/objects';
 import { isMovableObject } from '../scene/placement';
+import { hollyCornerSvg, moveIconSvg, snowCapSvg, storeCrateIconSvg } from './uiIcons';
 
 export interface ObjectBarCallbacks {
   getState(): Readonly<GameState>;
@@ -49,18 +50,6 @@ function formatDuration(ms: number): string {
   const m = Math.floor(s / 60);
   const rest = s % 60;
   return rest === 0 ? `${m}m` : `${m}m ${rest}s`;
-}
-
-function moveSvg(): string {
-  return `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 2l3 3h-2v5h5V8l3 3-3 3v-2h-5v5h2l-3 3-3-3h2v-5H6v2l-3-3 3-3v2h5V5H9l3-3z" fill="currentColor"/>
-  </svg>`;
-}
-
-function storeSvg(): string {
-  return `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M4 7l8-4 8 4v10l-8 4-8-4V7zm8 2l5.5-2.7L12 3.8 6.5 6.3 12 9zm-6 .8v5.9l5 2.5v-5.9l-5-2.5zm12 0l-5 2.5v5.9l5-2.5V9.8z" fill="currentColor"/>
-  </svg>`;
 }
 
 export class ObjectBar {
@@ -235,13 +224,13 @@ export class ObjectBar {
     }
 
     if (isMovableObject(obj)) {
-      buttons.push(`<button type="button" class="ob-btn" data-aktion="verschieben" aria-label="Verschieben">${moveSvg()}<span class="ob-sub">Schieben</span></button>`);
+      buttons.push(`<button type="button" class="ob-btn" data-aktion="verschieben" aria-label="Verschieben">${moveIconSvg(20)}<span class="ob-sub">Schieben</span></button>`);
     }
     if (obj.kind === 'deco') {
-      buttons.push(`<button type="button" class="ob-btn" data-aktion="einlagern" aria-label="Einlagern">${storeSvg()}<span class="ob-sub">Lager</span></button>`);
+      buttons.push(`<button type="button" class="ob-btn" data-aktion="einlagern" aria-label="Einlagern">${storeCrateIconSvg(20)}<span class="ob-sub">Lager</span></button>`);
     }
 
-    this.root.innerHTML = `<div class="ob-karte">
+    this.root.innerHTML = `<div class="ob-karte">${snowCapSvg()}${hollyCornerSvg()}
       <div class="ob-kopf">
         <div class="ob-titel">${objectLabel(obj)}</div>
         ${sub ? `<div class="ob-status">${sub}</div>` : ''}

@@ -9,6 +9,7 @@ import type { Camera } from '../camera/camera';
 import { gridToWorld } from '../scene/iso';
 import { placementReasonText, type FootprintValidation } from '../scene/placement';
 import { objectLabel } from './objectBar';
+import { checkIconSvg, crossIconSvg, storeCrateIconSvg } from './uiIcons';
 
 export interface PlaceControlsCallbacks {
   onConfirm(): void;
@@ -17,12 +18,6 @@ export interface PlaceControlsCallbacks {
 }
 
 const RING_CIRC = 2 * Math.PI * 22;
-
-function storeBoxSvg(): string {
-  return `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M4 7l8-4 8 4v10l-8 4-8-4V7zm8 2l5.5-2.7L12 3.8 6.5 6.3 12 9zm-6 .8v5.9l5 2.5v-5.9l-5-2.5zm12 0l-5 2.5v5.9l5-2.5V9.8z" fill="currentColor"/>
-  </svg>`;
-}
 
 export class PlaceControls {
   private readonly root: HTMLElement;
@@ -47,9 +42,9 @@ export class PlaceControls {
     this.root.hidden = true;
     this.root.innerHTML = `<div class="pl-status" data-pl-status></div>
       <div class="pl-tasten">
-        <button type="button" class="pl-btn abbrechen" data-platz="abbrechen" aria-label="Abbrechen">✕</button>
-        <button type="button" class="pl-btn lager" data-platz="einlagern" aria-label="Einlagern" hidden>${storeBoxSvg()}</button>
-        <button type="button" class="pl-btn ok" data-platz="ok" aria-label="Platzieren bestätigen">✓</button>
+        <button type="button" class="pl-btn abbrechen" data-platz="abbrechen" aria-label="Abbrechen">${crossIconSvg(24)}</button>
+        <button type="button" class="pl-btn lager" data-platz="einlagern" aria-label="Einlagern" hidden>${storeCrateIconSvg(24)}</button>
+        <button type="button" class="pl-btn ok" data-platz="ok" aria-label="Platzieren bestätigen">${checkIconSvg(26)}</button>
       </div>`;
     document.body.appendChild(this.root);
 
