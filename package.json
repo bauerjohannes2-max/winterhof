@@ -12,7 +12,7 @@
     "typecheck": "node ./node_modules/typescript/bin/tsc -p tsconfig.json",
     "lint": "node ./node_modules/eslint/bin/eslint.js src/core src/render tests playwright.config.ts",
     "test:browser": "node ./node_modules/@playwright/test/cli.js test",
-    "test:browser:ci": "node ./node_modules/@playwright/test/cli.js test tests/browser/fields.spec.ts tests/browser/interact.spec.ts tests/browser/hud.spec.ts tests/browser/offline.spec.ts",
+    "test:browser:ci": "node ./node_modules/@playwright/test/cli.js test tests/browser/fields.spec.ts tests/browser/interact.spec.ts tests/browser/hud.spec.ts tests/browser/gameplay.spec.ts tests/browser/offline.spec.ts",
     "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run test:browser",
     "vorschau": "node ./scripts/vorschau.mjs"
   },

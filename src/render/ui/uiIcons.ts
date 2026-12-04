@@ -58,6 +58,51 @@ export function moveIconSvg(size = 22): string {
   </svg>`;
 }
 
+/** Warme Alpen-Backstube / Ofen-Medaillon für Werkstätten. */
+export function bakeryIconSvg(size = 24): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
+    <path d="M5 14 C5 7.5, 23 7.5, 23 14 V22.5 H5 Z" fill="#c95b2b" stroke="#3a1906" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M9 22.5 V16 C9 12.2, 19 12.2, 19 16 V22.5 Z" fill="#ffb838" stroke="#3a1906" stroke-width="1.8"/>
+    <path d="M11.5 22.5 V17 C11.5 15, 16.5 15, 16.5 17 V22.5 Z" fill="#ffe896"/>
+    <path d="M11 6.8 Q12.5 4.2 14 5.8 Q15.5 4.2 17 6.8" fill="none" stroke="#fff6df" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/** Rot-weiß gestreifter Hofladen-Stand mit Holztheke. */
+export function standIconSvg(size = 24): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
+    <rect x="6" y="13" width="16" height="10" rx="1.5" fill="#b86b31" stroke="#3a1906" stroke-width="2"/>
+    <path d="M4.5 12 L7.5 5.5 H20.5 L23.5 12 Z" fill="#df3530" stroke="#3a1906" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M9.5 6 L8.5 12 M14 6 V12 M18.5 6 L19.5 12" stroke="#fff8e7" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="7.5" y="14.5" width="13" height="3.2" rx="1" fill="#ffd968" stroke="#3a1906" stroke-width="1.3"/>
+  </svg>`;
+}
+
+/** Hölzerner Grenzpflock & Land-Schild für die Hof-Erweiterung. */
+export function landPlotIconSvg(size = 24): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
+    <polygon points="14,13 25,18.5 14,24 3,18.5" fill="#7fd35a" stroke="#3a1906" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="12.2" y="6" width="3.6" height="12.5" rx="1.2" fill="#a8602a" stroke="#3a1906" stroke-width="1.8"/>
+    <path d="M15.8 6.5 L22.5 9.2 L15.8 12 Z" fill="#ffd754" stroke="#3a1906" stroke-width="1.6" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+/** Grünes 3D-Plus mit weißem Kern für Tierkauf & Hinzufügen. */
+export function plusBadgeIconSvg(size = 20): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" fill="#49b827" stroke="#3a1906" stroke-width="2"/>
+    <path d="M12 7.2 V16.8 M7.2 12 H16.8" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/** Kleine goldene Uhr für Produktions- und Verkaufsdauer. */
+export function clockIconSvg(size = 14): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 20 20" aria-hidden="true">
+    <circle cx="10" cy="10" r="7.8" fill="#ffe68c" stroke="#3a1906" stroke-width="1.8"/>
+    <path d="M10 5.5 V10 L13.2 11.8" fill="none" stroke="#3a1906" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+
 /** Handbemalte Holzkiste mit Latten und Messingecken fürs Einlagern. */
 export function storeCrateIconSvg(size = 22): string {
   return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">

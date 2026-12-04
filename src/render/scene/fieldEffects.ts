@@ -96,13 +96,18 @@ export class FieldEffects {
   /** Festlicher Partikel-Ausbruch + aufsteigender Hinweistext für Gehege, Werkstätten, Truhe & Räumen. */
   spawnBurst(obj: Pick<MapObject, 'type' | 'gx' | 'gy'>, color: number, label: string, labelColor = 0xfff5c0): void {
     const p = placement(obj);
+    this.spawnBurstAt(p.ground.x, p.ground.y, color, label, labelColor);
+  }
+
+  /** Festlicher Partikel-Ausbruch an beliebigen Welt-Koordinaten (z. B. Landkauf-Mitte). */
+  spawnBurstAt(x: number, y: number, color: number, label: string, labelColor = 0xfff5c0): void {
     if (!reducedMotion()) {
       for (let i = 0; i < 9; i++) {
         const ang = (-Math.PI * 0.85) + (i / 8) * (Math.PI * 0.70);
         const speed = 72 + (i % 3) * 32;
         const g = new Graphics();
         g.circle(0, 0, i % 2 === 0 ? 4.4 : 3.0).fill({ color });
-        g.position.set(p.ground.x + ((i % 3) - 1) * 18, p.ground.y - 20);
+        g.position.set(x + ((i % 3) - 1) * 18, y - 20);
         this.view.addChild(g);
         this.particles.push({
           node: g,
@@ -113,7 +118,7 @@ export class FieldEffects {
         });
       }
     }
-    this.addLabel(p.ground.x, p.ground.y - 38, label, labelColor);
+    this.addLabel(x, y - 38, label, labelColor);
   }
 
   /** Sanfte Schnee-/Graskrümel beim Platzieren oder Absetzen eines Objekts. */

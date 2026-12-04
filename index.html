@@ -127,11 +127,11 @@
       transition: opacity 0.14s ease, transform 0.14s ease;
     }
     #feld-werkzeug { z-index: 5; pointer-events: none; }
-    #feld-werkzeug[hidden], #objekt-leiste[hidden], #platzier-leiste[hidden], #bau-knopf[hidden], #bau-schublade[hidden], #halte-ring[hidden], .pl-btn[hidden], #hud[hidden], #hud-modal-hintergrund[hidden], #hud-levelup[hidden], .hud-badge[hidden] { display: none; }
+    #feld-werkzeug[hidden], #objekt-leiste[hidden], #platzier-leiste[hidden], #bau-knopf[hidden], #bau-schublade[hidden], #halte-ring[hidden], .pl-btn[hidden], #hud[hidden], #hud-modal-hintergrund[hidden], #hud-levelup[hidden], .hud-badge[hidden], #werkstatt-panel[hidden], #hofladen-hintergrund[hidden], #land-leiste[hidden] { display: none; }
     #feld-werkzeug.ziehen, #platzier-leiste.ziehen { opacity: 0.16; pointer-events: none; }
 
     /* Ruhiges, hochwertiges Holz-&-Pergament-Brett */
-    .fw-karte, .ob-karte, #bau-schublade, #hud-modal {
+    .fw-karte, .ob-karte, #bau-schublade, #hud-modal, #werkstatt-panel, #hofladen-modal {
       position: relative;
       background: linear-gradient(180deg, #fff9ec 0%, #f5e2ba 100%);
       border: 3px solid #7d441b;
@@ -509,6 +509,73 @@
       font-size: 10.5px; font-weight: 900; box-shadow: 0 1.5px 0 var(--gold-sockel);
     }
     .bd-leer { padding: 16px 10px; font-size: 13px; font-weight: 800; color: var(--tinte-sanft); }
+
+    /* Werkstatt-Produktions-Panel, Hofladen-Modal & Landkauf-Leiste (Baustein 15) */
+    #werkstatt-panel {
+      position: fixed; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
+      bottom: max(12px, env(safe-area-inset-bottom)); z-index: 7;
+      max-width: 780px; margin: 0 auto; padding: 8px 12px; border-radius: 20px;
+      font-family: var(--schrift); color: var(--tinte);
+      display: flex; flex-direction: column; gap: 6px; max-height: calc(100vh - 70px); box-sizing: border-box;
+    }
+    .st-kopf { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .st-titel-wrap { display: flex; align-items: center; gap: 8px; margin-right: auto; }
+    .st-thumb {
+      width: 36px; height: 36px; object-fit: contain; border-radius: 10px;
+      background: radial-gradient(circle, #ffffff 10%, #eed7a8 100%); border: 1.5px solid #dfbe84; padding: 2px;
+    }
+    .st-schlange { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .st-schlange::-webkit-scrollbar, .st-rezepte::-webkit-scrollbar, .hl-waren-liste::-webkit-scrollbar { display: none; }
+    .st-slot {
+      flex: 1 0 100px; min-height: 36px; padding: 4px 8px; border-radius: 11px;
+      background: rgba(255, 253, 246, 0.85); border: 2px solid #dfbe84;
+      display: flex; flex-direction: column; justify-content: center; gap: 2px; font-size: 11px;
+    }
+    .st-slot.aktiv { background: #fff8d6; border-color: #d99b1e; }
+    .st-slot.leer { text-align: center; color: var(--tinte-sanft); font-weight: 800; border-style: dashed; }
+    .st-slot-name { font-weight: 900; line-height: 1.1; }
+    .st-slot-zeit { font-size: 10px; font-weight: 800; color: var(--tinte-sanft); }
+    .st-rezepte { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .st-rezept {
+      flex: 0 0 auto; min-width: 146px; max-width: 184px; padding: 6px 8px; border-radius: 14px;
+      background: rgba(255, 253, 246, 0.92); border: 2px solid #d4a45e;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+    }
+    .st-rezept .hm-ware { padding: 2px 6px; font-size: 10.5px; }
+    .st-rezept .ob-btn { min-height: 44px; padding: 4px 8px; }
+    .st-rezept.gesperrt { opacity: 0.72; }
+    .st-r-kopf { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11.5px; }
+    .st-r-zeit { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 800; color: var(--tinte-sanft); white-space: nowrap; }
+
+    #hofladen-hintergrund {
+      position: fixed; inset: 0; z-index: 9; background: rgba(16, 10, 4, 0.48);
+      display: flex; align-items: center; justify-content: center;
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      box-sizing: border-box; font-family: var(--schrift); color: var(--tinte);
+    }
+    #hofladen-modal {
+      width: min(620px, 100%); max-height: calc(100vh - 24px);
+      border-radius: 22px; padding: 12px 14px; box-sizing: border-box;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .hl-gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; overflow-y: auto; max-height: 60vh; }
+    .hl-kiste {
+      padding: 9px; border-radius: 15px; background: rgba(255, 253, 246, 0.9); border: 2px solid #dfbe84;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; text-align: center;
+    }
+    .hl-kiste.verkauft { background: #fff8d6; border-color: #d99b1e; }
+    .hl-k-name { font-size: 12.5px; font-weight: 900; line-height: 1.15; }
+    .hl-k-preis { font-size: 12px; font-weight: 900; color: #7a431b; display: inline-flex; align-items: center; gap: 4px; }
+    .hl-waren-liste { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+    .hl-optionen { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .hl-opt-gruppe { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    #land-leiste {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: max(12px, env(safe-area-inset-bottom)); z-index: 7;
+      max-width: calc(100vw - 24px); font-family: var(--schrift); color: var(--tinte);
+    }
+    .land-info { display: flex; flex-direction: column; gap: 5px; min-width: 150px; }
 
     @media (prefers-reduced-motion: reduce) { #objekt-leiste, #platzier-leiste, #feld-werkzeug { transition: none; } }
   </style>

@@ -7,7 +7,8 @@
 // ============================================================================
 import { Application, Assets, type Container, type Texture, type WebGLRenderer } from 'pixi.js';
 import {
-  buildPathField, CONTENT, GameSession, meadow, pathTiles, terrainMap, type FieldObject, type MapObject
+  buildPathField, CONTENT, GameSession, isPlotOwned, meadow, pathTiles, plotIdAt, plotStatus, terrainMap,
+  type FieldObject, type MapObject
 } from '../core';
 import { Camera, maxZoomForWidth } from './camera/camera';
 import { attachCameraInput } from './camera/input';
@@ -20,8 +21,11 @@ import { GridOverlay } from './scene/grid';
 import { Ground } from './scene/ground';
 import { GroundDecoView } from './scene/groundDeco';
 import { createAtlasAlphaSampler, pickObjectAtWorld } from './scene/hitTest';
+import { gridToWorld, worldToGrid } from './scene/iso';
 import { ObjectView } from './scene/objects';
 import { PlacementPreview } from './scene/placement';
+import { PlotOverlay } from './scene/plotOverlay';
+import { StationBadgeView } from './scene/stationBadges';
 
 import { loadStartAssets } from './boot/assets';
 import { attachMobileFullscreen } from './boot/fullscreen';
@@ -37,6 +41,9 @@ import { ObjectBar } from './ui/objectBar';
 import { watchOrientation } from './ui/orientation';
 import { PlaceControls } from './ui/placeControls';
 import { PlacementController } from './ui/placementController';
+import { PlotBar } from './ui/plotBar';
+import { StandModal } from './ui/standModal';
+import { StationPanel } from './ui/stationPanel';
 
 const SLOW_KEY = 'winterhof_grafik_leicht';
 /** Hintergrund der leeren Welt (Schnee, STIL_REGELN) */
@@ -175,6 +182,8 @@ async function start(): Promise<void> {
   const animalView = new AnimalView(world.layer.objekte, world.layer.effekte, startObjects, currentDepths);
   const fieldEffects = new FieldEffects();
   world.layer.effekte.addChild(fieldEffects.view);
+  const stationBadges = new StationBadgeView(startObjects);
+  world.layer.effekte.addChild(stationBadges.view);
 
   const coverView = (): void => {
     const a = camera.screenToWorld(0, 0), e = camera.screenToWorld(app.screen.width, app.screen.height);
@@ -190,11 +199,23 @@ async function start(): Promise<void> {
 
   const placementPreview = new PlacementPreview();
   world.layer.auswahl.addChild(placementPreview.view);
+  const plotOverlay = new PlotOverlay();
+  world.layer.auswahl.addChild(plotOverlay.view);
 
   let buildDrawerRef: BuildDrawer | null = null;
   let hudRef: HudView | null = null;
   let hudMenusRef: HudMenus | null = null;
   let placementCtrlRef: PlacementController | null = null;
+  let stationPanelRef: StationPanel | null = null;
+  let standModalRef: StandModal | null = null;
+  let plotBarRef: PlotBar | null = null;
+
+  const closeGameplayOverlays = (): void => {
+    stationPanelRef?.close();
+    standModalRef?.close();
+    plotBarRef?.close(true);
+    plotOverlay.clear();
+  };
 
   const placeControls = new PlaceControls(camera, {
     onConfirm: () => placementCtrlRef?.confirm(),
@@ -215,7 +236,10 @@ async function start(): Promise<void> {
     onModeChange: (active) => {
       buildDrawerRef?.setSuppressed(active);
       hudRef?.setSuppressed(active);
-      if (active) hudMenusRef?.close();
+      if (active) {
+        hudMenusRef?.close();
+        closeGameplayOverlays();
+      }
     }
   });
   placementCtrlRef = placementCtrl;
@@ -287,6 +311,19 @@ async function start(): Promise<void> {
         fieldEffects.spawnBurst(pen, 0xffd76a, `+${ev.qty} ${name}${xpTxt}`);
       }
     },
+    onBuyAnimal(pen): void {
+      const res = session.dispatch({ type: 'buyAnimal', penId: pen.id });
+      if (!res.ok) {
+        objectView.triggerShake(pen.id);
+        fieldEffects.spawnObjectWarning(pen.id, pen, res.error.message);
+        return;
+      }
+      objectView.triggerPop(pen.id);
+      animalView.triggerPenHop(pen.id);
+      const pdef = CONTENT.pens[pen.type];
+      const adef = pdef ? CONTENT.animals[pdef.animal] : undefined;
+      fieldEffects.spawnBurst(pen, 0xffd76a, `+1 ${adef?.name ?? 'Tier'}`);
+    },
     onUnwrapStation(station): void {
       const res = session.dispatch({ type: 'unwrapStation', stationId: station.id });
       if (!res.ok) {
@@ -343,6 +380,15 @@ async function start(): Promise<void> {
       const msg = ev && ev.type === 'obstacleCleared' && ev.deco ? `Tanne gelagert · ${xpTxt}` : xpTxt;
       fieldEffects.spawnBurst(obj, 0xa8e8ff, msg);
     },
+    onInspectPlot(pid): void {
+      const plot = map.plotById(pid);
+      if (!plot) return;
+      fieldTool.close();
+      buildDrawer.close();
+      hudMenusRef?.close();
+      plotBarRef?.open(plot);
+      plotOverlay.show(plot, plotStatus(session.state, plot));
+    },
     onMove(obj): void {
       objectBar.close();
       placementCtrl.startMove(obj);
@@ -362,12 +408,110 @@ async function start(): Promise<void> {
     }
   });
 
+  const stationPanel = new StationPanel({
+    getState: () => session.state,
+    getNow: () => Date.now(),
+    onBeforeOpen: () => {
+      fieldTool.close();
+      objectBar.close();
+      buildDrawer.close();
+      hudMenusRef?.close();
+      standModalRef?.close();
+      plotBarRef?.close(true);
+    },
+    onSyncNeeded: () => session.tick(),
+    onStartCraft: (station, itemId) => {
+      const res = session.dispatch({ type: 'startProduction', stationId: station.id, item: itemId });
+      if (!res.ok) {
+        objectView.triggerShake(station.id);
+        return { ok: false, message: res.error.message };
+      }
+      objectView.triggerPop(station.id);
+      const name = CONTENT.items[itemId]?.name ?? itemId;
+      fieldEffects.spawnBurst(station, 0x8be063, `${name} gestartet`);
+      return { ok: true };
+    },
+    onCollect: (station) => {
+      const res = session.dispatch({ type: 'collectProduct', stationId: station.id });
+      if (!res.ok) {
+        objectView.triggerShake(station.id);
+        return { ok: false, message: res.error.message };
+      }
+      objectView.triggerPop(station.id);
+      const ev = res.events.find((x) => x.type === 'productCollected');
+      const xp = res.events.find((x) => x.type === 'xpGained');
+      if (ev && ev.type === 'productCollected') {
+        const name = CONTENT.items[ev.item]?.name ?? ev.item;
+        const xpTxt = xp && xp.type === 'xpGained' ? `  +${xp.amount} XP` : '';
+        fieldEffects.spawnBurst(station, 0xffd76a, `+1 ${name}${xpTxt}`);
+      }
+      return { ok: true };
+    },
+    onMove: (station) => placementCtrl.startMove(station)
+  });
+  stationPanelRef = stationPanel;
+
+  const standModal = new StandModal({
+    getState: () => session.state,
+    getNow: () => Date.now(),
+    onBeforeOpen: () => {
+      fieldTool.close();
+      objectBar.close();
+      buildDrawer.close();
+      hudMenusRef?.close();
+      stationPanel.close();
+      plotBarRef?.close(true);
+    },
+    onSyncNeeded: () => session.tick(),
+    onList: (slot, item, qty, price) => {
+      const res = session.dispatch({ type: 'listOnStand', slot, item, qty, price });
+      if (!res.ok) return { ok: false, message: res.error.message };
+      const standProp = session.state.objects.find((o) => o.type === 'farmStand');
+      if (standProp) objectView.triggerPop(standProp.id);
+      return { ok: true };
+    },
+    onCollect: (slot) => {
+      const res = session.dispatch({ type: 'collectStand', slot });
+      if (!res.ok) return { ok: false, message: res.error.message };
+      const ev = res.events.find((x) => x.type === 'standCollected');
+      const standProp = session.state.objects.find((o) => o.type === 'farmStand');
+      if (standProp && ev && ev.type === 'standCollected') {
+        objectView.triggerPop(standProp.id);
+        fieldEffects.spawnBurst(standProp, 0xffd76a, `+${ev.coins} Münzen`);
+      }
+      return { ok: true };
+    }
+  });
+  standModalRef = standModal;
+
+  const plotBar = new PlotBar({
+    getState: () => session.state,
+    onBeforeOpen: () => {
+      fieldTool.close();
+      objectBar.close();
+      buildDrawer.close();
+      hudMenusRef?.close();
+      stationPanel.close();
+      standModal.close();
+    },
+    onClose: () => plotOverlay.clear(),
+    onBuy: (plot) => {
+      const res = session.dispatch({ type: 'unlockPlot', plotId: plot.id });
+      if (!res.ok) return { ok: false, message: res.error.message };
+      const center = gridToWorld((plot.x0 + plot.x1 + 1) / 2, (plot.y0 + plot.y1 + 1) / 2);
+      fieldEffects.spawnBurstAt(center.x, center.y, 0x8be063, 'Neues Land! +40 XP');
+      return { ok: true };
+    }
+  });
+  plotBarRef = plotBar;
+
   const buildDrawer = new BuildDrawer({
     getState: () => session.state,
     onBeforeOpen: () => {
       fieldTool.close();
       objectBar.close();
       hudMenusRef?.close();
+      closeGameplayOverlays();
     },
     onSelect: (target) => placementCtrl.startPlace(target)
   });
@@ -383,6 +527,7 @@ async function start(): Promise<void> {
       fieldTool.close();
       objectBar.close();
       buildDrawer.close();
+      closeGameplayOverlays();
     }
   });
   hudMenusRef = hudMenus;
@@ -411,8 +556,12 @@ async function start(): Promise<void> {
     }
     fieldView.sync(state.objects, Date.now(), currentDepths);
     animalView.sync(state.objects, currentDepths);
+    stationBadges.sync(state.objects);
     fieldTool.refresh();
     objectBar.refresh();
+    stationPanel.refresh();
+    standModal.refresh();
+    plotBar.refresh();
     buildDrawer.refresh();
     hud.update(state, Date.now());
     hudMenus.refresh();
@@ -429,6 +578,7 @@ async function start(): Promise<void> {
       fieldTool.close();
       objectBar.close();
       buildDrawer.close();
+      closeGameplayOverlays();
     },
     onPointerDown: (sx, sy) => placementCtrl.beginDragAtScreen(sx, sy),
     onCapturedMove: (sx, sy) => placementCtrl.moveDragToScreen(sx, sy),
@@ -461,24 +611,53 @@ async function start(): Promise<void> {
       if (!hit) {
         fieldTool.close();
         objectBar.close();
+        const g = worldToGrid(w.x, w.y);
+        const pid = plotIdAt(Math.floor(g.gx), Math.floor(g.gy));
+        if (pid && !isPlotOwned(pid, session.state)) {
+          const plot = map.plotById(pid);
+          if (plot) {
+            plotBar.open(plot);
+            plotOverlay.show(plot, plotStatus(session.state, plot));
+            return;
+          }
+        }
+        closeGameplayOverlays();
         return;
       }
       if (hit.kind === 'field') {
         objectBar.close();
+        closeGameplayOverlays();
         fieldTool.open(hit);
         return;
       }
+      if (hit.kind === 'station' && !hit.wrapped) {
+        fieldTool.close();
+        objectBar.close();
+        objectView.triggerPop(hit.id);
+        stationPanel.open(hit);
+        return;
+      }
+      if (hit.kind === 'prop' && hit.type === 'farmStand') {
+        fieldTool.close();
+        objectBar.close();
+        objectView.triggerPop(hit.id);
+        standModal.open();
+        return;
+      }
       fieldTool.close();
+      closeGameplayOverlays();
       objectView.triggerPop(hit.id);
       objectBar.open(hit);
     },
     onEscape: () => {
-      if (hudMenus.isOpen) hudMenus.close();
+      if (standModal.isOpen) standModal.close();
+      else if (hudMenus.isOpen) hudMenus.close();
       else if (placementCtrl.isActive) placementCtrl.cancel();
       else {
         fieldTool.close();
         objectBar.close();
         buildDrawer.close();
+        closeGameplayOverlays();
       }
     }
   });
@@ -510,9 +689,12 @@ async function start(): Promise<void> {
     fieldView.sync(session.state.objects, now, currentDepths);
     fieldView.update(dt);
     animalView.update(dt);
+    stationBadges.update(dt);
     fieldEffects.update(dt);
     fieldTool.tick(now);
     objectBar.tick(now);
+    stationPanel.tick(now);
+    standModal.tick(now);
     placeControls.tick();
     applyCamera(world.root, camera, app.renderer.resolution, app.screen.width, app.screen.height);
     coverView();
@@ -540,6 +722,7 @@ async function start(): Promise<void> {
   await loading.close();
   fieldView.enableAmbient();
   animalView.enableAmbient();
+  stationBadges.enableAmbient();
   root.dataset['bereit'] = '1';
   void registerServiceWorker(q, () => { root.dataset['sw'] = 'bereit'; });
 }

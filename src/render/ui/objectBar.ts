@@ -4,23 +4,25 @@
 // Alle Tippziele ≥ 48×48 px, Viewport-geklemmt, automatische Status-Aktualisierung.
 // ============================================================================
 import {
-  clearCost, CONTENT, dayKey, isPlotOwned, obstacleDef, terrainMap,
+  animalPrice, clearCost, CONTENT, dayKey, isPlotOwned, obstacleDef, plotIdAt, terrainMap,
   type GameState, type MapObject, type PenObject, type StationObject
 } from '../../core';
 import type { Camera } from '../camera/camera';
 import { placement } from '../scene/objects';
 import { isMovableObject } from '../scene/placement';
-import { moveIconSvg, storeCrateIconSvg } from './uiIcons';
+import { coinIconSvg, landPlotIconSvg, moveIconSvg, plusBadgeIconSvg, storeCrateIconSvg } from './uiIcons';
 
 export interface ObjectBarCallbacks {
   getState(): Readonly<GameState>;
   getNow(): number;
   onFeedPen(pen: PenObject): void;
   onCollectPen(pen: PenObject): void;
+  onBuyAnimal?(pen: PenObject): void;
   onUnwrapStation(station: StationObject): void;
   onCollectStation(station: StationObject): void;
   onClaimDaily(): void;
   onClearObstacle(obj: MapObject, buyMissing: boolean): void;
+  onInspectPlot?(plotId: string): void;
   onMove(obj: MapObject): void;
   onStoreDeco(obj: MapObject): void;
   onOpenOrders?(): void;
@@ -175,6 +177,13 @@ export class ObjectBar {
       } else if (obj.animals.length === 0) {
         sub = 'Gehege leer';
       }
+      if (adef && pdef && obj.animals.length < pdef.capacity && state.level >= adef.unlockLevel && this.cb.onBuyAnimal) {
+        const price = animalPrice(state, adef.id);
+        const cls = obj.animals.length === 0 && state.coins >= price
+          ? 'ob-btn gold'
+          : `ob-btn${state.coins < price ? ' knapp' : ''}`;
+        buttons.push(`<button type="button" class="${cls}" data-aktion="tier-kaufen">${plusBadgeIconSvg(16)}<span>${adef.name}</span><span class="ob-sub">${price} ${coinIconSvg(11)}</span></button>`);
+      }
     } else if (obj.kind === 'station') {
       const def = CONTENT.stations[obj.type];
       if (obj.wrapped) {
@@ -217,6 +226,10 @@ export class ObjectBar {
       const owned = isPlotOwned(zone, state);
       if (!owned) {
         sub = 'Erst das Land kaufen';
+        const pid = plotIdAt(obj.gx, obj.gy);
+        if (pid && this.cb.onInspectPlot) {
+          buttons.push(`<button type="button" class="ob-btn gold" data-aktion="land-ansehen" data-plot-id="${pid}">${landPlotIconSvg(18)}<span class="ob-sub">Land</span></button>`);
+        }
       } else if (def) {
         const cost = clearCost(state, def);
         const toolName = CONTENT.items[def.tool]?.name ?? def.tool;
@@ -255,11 +268,16 @@ export class ObjectBar {
         const act = btn.dataset['aktion'];
         if (act === 'abholen' && cur.kind === 'pen') this.cb.onCollectPen(cur);
         else if (act === 'fuettern' && cur.kind === 'pen') this.cb.onFeedPen(cur);
+        else if (act === 'tier-kaufen' && cur.kind === 'pen') this.cb.onBuyAnimal?.(cur);
         else if (act === 'auspacken' && cur.kind === 'station') this.cb.onUnwrapStation(cur);
         else if (act === 'station-abholen' && cur.kind === 'station') this.cb.onCollectStation(cur);
         else if (act === 'oeffnen') this.cb.onClaimDaily();
         else if (act === 'auftraege') { this.close(); this.cb.onOpenOrders?.(); }
         else if (act === 'raeumen') this.cb.onClearObstacle(cur, btn.dataset['buy'] === '1');
+        else if (act === 'land-ansehen') {
+          const pid = btn.dataset['plotId'];
+          if (pid) { this.close(); this.cb.onInspectPlot?.(pid); }
+        }
         else if (act === 'verschieben') this.cb.onMove(cur);
         else if (act === 'einlagern') this.cb.onStoreDeco(cur);
       });
