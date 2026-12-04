@@ -5,7 +5,7 @@
 //  - Gummirand: über die Grenze hinaus nur gebremst (Apple-Formel, c = 0,55), beim Loslassen federt es zurück
 //  - Zwei Finger: Zoom + Verschieben aus demselben Gestenstand, der Punkt zwischen den Fingern bleibt unter den Fingern
 //  - Mausrad/Touchpad: weich zum Mauszeiger, harte Grenzen
-//  - Zoom-Grenzen in Kacheln (bildschirmunabhängig): ganz raus = ganzes Tal, ganz rein = 8 Kacheln breit
+//  - Zoom-Grenzen in Kacheln (bildschirmunabhängig): ganz raus = ganzes Tal, ganz rein = 4,5 Kacheln breit
 // Einheiten: Bildschirm in CSS-Pixeln, Welt in Weltpunkten (iso.ts), Zoom = CSS-Pixel je Weltpunkt, Zeit in Sekunden.
 // ============================================================================
 import { TILE_W, type Point, type Rect } from '../scene/iso';
@@ -28,8 +28,8 @@ const STOP_SPEED = 8;
 const VELOCITY_WINDOW = 0.1;
 /** Liegt die letzte Fingerbewegung länger zurück, hat der Spieler angehalten → kein Nachlauf */
 const HOLD_STILL = 0.08;
-/** Ganz rein: so viele Kacheln passen in die Bildschirmbreite */
-export const MAX_ZOOM_TILES = 8;
+/** Ganz rein: so viele Kacheln passen in die Bildschirmbreite (Hay-Day-Nahansicht) */
+export const MAX_ZOOM_TILES = 4.5;
 
 export interface CameraConfig {
   /** Bis hierhin darf der Bildschirm zeigen (Tal + Kulissenstreifen), Welt */
@@ -40,7 +40,7 @@ export interface CameraConfig {
   readonly maxSharpZoom?: number;
 }
 
-/** Ganz rein laut Kachel-Regel (8 Kacheln breit) für eine Bildschirmbreite in CSS-Pixeln */
+/** Ganz rein laut Kachel-Regel (4,5 Kacheln breit) für eine Bildschirmbreite in CSS-Pixeln */
 export function maxZoomForWidth(vw: number): number {
   return vw / (MAX_ZOOM_TILES * TILE_W);
 }

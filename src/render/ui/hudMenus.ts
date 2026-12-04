@@ -1,0 +1,332 @@
+// ============================================================================
+// HUD-Menüs (Baustein 13, Entsch. 80):
+// - Silo & Scheune: Füllstand, gelagerte Waren inkl. Sofortverkauf & Lagerausbau
+// - Aufträge & Ziele: Lieferschlitten-Aufträge liefern/ablehnen + Kapitel-/Hof-Ziele abholen
+// - Einstellungen: Hof umbenennen, Ton/Musik-Schalter, Hilfsraster & Hofstatistik
+// ============================================================================
+import {
+  allGoals, CONTENT, goalReady, storageFree, storageOf,
+  storageUpgradeCost, storageUpgradeMaterials, storageUsed,
+  type Command, type CommandResult, type GameState, type StorageKind
+} from '../../core';
+import type { HudMenuKind } from './hud';
+import { barnIconSvg, coinIconSvg, crossIconSvg, ordersIconSvg, settingsIconSvg, siloIconSvg, starLevelIconSvg } from './uiIcons';
+
+export interface HudMenusDeps {
+  getState(): Readonly<GameState>;
+  getNow(): number;
+  isGridShown(): boolean;
+  toggleGrid(): void;
+  dispatch(cmd: Command): CommandResult;
+  onBeforeOpen?(): void;
+}
+
+function formatDuration(ms: number): string {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  const rest = s % 60;
+  return rest === 0 ? `${m}m` : `${m}m ${rest}s`;
+}
+
+export class HudMenus {
+  private readonly backdrop: HTMLElement;
+  private readonly modal: HTMLElement;
+  private openKind: HudMenuKind | null = null;
+  private feedbackMsg = '';
+
+  constructor(private readonly deps: HudMenusDeps) {
+    this.backdrop = document.createElement('div');
+    this.backdrop.id = 'hud-modal-hintergrund';
+    this.backdrop.hidden = true;
+    this.backdrop.innerHTML = '<div id="hud-modal" role="dialog" aria-modal="true"></div>';
+    document.body.appendChild(this.backdrop);
+    this.modal = this.backdrop.querySelector('#hud-modal') as HTMLElement;
+
+    this.backdrop.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.backdrop.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (e.target === this.backdrop) this.close();
+    });
+  }
+
+  get isOpen(): boolean {
+    return this.openKind !== null;
+  }
+
+  open(kind: HudMenuKind): void {
+    this.deps.onBeforeOpen?.();
+    this.feedbackMsg = '';
+    this.openKind = kind;
+    this.render();
+  }
+
+  close(): void {
+    this.openKind = null;
+    this.feedbackMsg = '';
+    this.backdrop.hidden = true;
+    this.modal.innerHTML = '';
+    delete this.backdrop.dataset['hudMenu'];
+  }
+
+  refresh(): void {
+    if (!this.openKind) return;
+    this.render();
+  }
+
+  destroy(): void {
+    this.backdrop.remove();
+  }
+
+  private run(cmd: Command, okText?: string): void {
+    const res = this.deps.dispatch(cmd);
+    this.feedbackMsg = res.ok ? (okText ?? '') : res.error.message;
+    this.render();
+  }
+
+  private render(): void {
+    if (!this.openKind) return;
+    const state = this.deps.getState();
+    const now = this.deps.getNow();
+    const kind = this.openKind;
+
+    this.backdrop.hidden = false;
+    this.backdrop.dataset['hudMenu'] = kind;
+
+    if (kind === 'silo' || kind === 'scheune') {
+      this.renderStorage(kind === 'silo' ? 'silo' : 'barn', state);
+      return;
+    }
+    if (kind === 'auftraege' || kind === 'ziele') {
+      this.renderOrdersOrGoals(kind, state, now);
+      return;
+    }
+    this.renderSettings(state);
+  }
+
+  private headerHtml(iconHtml: string, title: string, tabsHtml = ''): string {
+    return `<div class="hm-kopf">
+      <div class="hm-titel">${iconHtml}<span>${title}</span></div>
+      ${tabsHtml}
+      <button type="button" class="hm-zu" data-hm-zu aria-label="Menü schließen">${crossIconSvg(20)}</button>
+    </div>
+    ${this.feedbackMsg ? `<div class="hm-meldung">${this.feedbackMsg}</div>` : ''}`;
+  }
+
+  private renderStorage(storage: StorageKind, state: Readonly<GameState>): void {
+    const used = storageUsed(state, storage);
+    const cap = state.storage[storage];
+    const free = storageFree(state, storage);
+    const pct = cap > 0 ? Math.min(100, Math.round((used / cap) * 100)) : 100;
+    const icon = storage === 'silo' ? siloIconSvg(24) : barnIconSvg(24);
+    const title = storage === 'silo' ? 'Ernte-Silo' : 'Hof-Scheune';
+
+    const tabs = `<div class="hm-tabs">
+      <button type="button" class="bd-tab${storage === 'silo' ? ' aktiv' : ''}" data-hm-open="silo">Silo</button>
+      <button type="button" class="bd-tab${storage === 'barn' ? ' aktiv' : ''}" data-hm-open="scheune">Scheune</button>
+    </div>`;
+
+    const entries = Object.entries(state.inventory)
+      .filter(([id, q]) => q > 0 && storageOf(id) === storage)
+      .sort(([a], [b]) => (CONTENT.items[a]?.name ?? a).localeCompare(CONTENT.items[b]?.name ?? b));
+
+    const rowsHtml = entries.length === 0
+      ? '<div class="hm-leer">Noch nichts eingelagert.</div>'
+      : entries.map(([id, q]) => {
+        const it = CONTENT.items[id];
+        const sellOne = Math.max(1, Math.floor((it?.sellPrice ?? 1) * CONTENT.market.sellFactor));
+        return `<div class="hm-zeile">
+          <div class="hm-z-info">
+            <strong>${it?.name ?? id}</strong>
+            <span>Bestand: ${q}×</span>
+          </div>
+          <button type="button" class="ob-btn" data-sell="${id}">
+            <span>Verkaufen</span>
+            <span class="ob-sub">+${sellOne} ${coinIconSvg(12)}</span>
+          </button>
+        </div>`;
+      }).join('');
+
+    const upCost = storageUpgradeCost(state, storage);
+    const mats = storageUpgradeMaterials(state, storage);
+    const matList = Object.entries(mats);
+    const matOk = matList.every(([id, q]) => (state.inventory[id] ?? 0) >= q);
+    const canUpgrade = upCost !== null && state.coins >= upCost && matOk;
+    const matTxt = matList.length > 0
+      ? ` · ${matList.map(([id, q]) => `${CONTENT.items[id]?.name ?? id} ${state.inventory[id] ?? 0}/${q}`).join(', ')}`
+      : '';
+
+    const upHtml = upCost === null
+      ? '<div class="hm-ausbau-voll">Maximale Größe erreicht</div>'
+      : `<div class="hm-ausbau">
+          <div>
+            <strong>Nächste Größe (+${CONTENT.storage[storage].stepCapacity} Plätze)</strong>
+            <div class="hm-sub">Frei: ${free}${matTxt}</div>
+          </div>
+          <button type="button" class="ob-btn gruen${canUpgrade ? '' : ' knapp'}" data-upgrade="${storage}">
+            <span>Ausbauen</span>
+            <span class="ob-sub">${upCost} ${coinIconSvg(12)}</span>
+          </button>
+        </div>`;
+
+    this.modal.innerHTML = `${this.headerHtml(icon, title, tabs)}
+      <div class="hm-kapazitaet">
+        <span>Belegt: ${used} / ${cap}</span>
+        <div class="fw-balken-spur"><div class="fw-balken" style="width:${pct}%"></div></div>
+      </div>
+      <div class="hm-inhalt">${rowsHtml}</div>
+      ${upHtml}`;
+
+    this.wireCommon();
+    for (const btn of Array.from(this.modal.querySelectorAll<HTMLButtonElement>('[data-sell]'))) {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset['sell'];
+        if (id) this.run({ type: 'sellItem', item: id, qty: 1 }, 'Verkauft');
+      });
+    }
+    this.modal.querySelector('[data-upgrade]')?.addEventListener('click', () => {
+      this.run({ type: 'upgradeStorage', storage }, 'Lager ausgebaut!');
+    });
+  }
+
+  private renderOrdersOrGoals(tab: 'auftraege' | 'ziele', state: Readonly<GameState>, now: number): void {
+    const tabs = `<div class="hm-tabs">
+      <button type="button" class="bd-tab${tab === 'auftraege' ? ' aktiv' : ''}" data-hm-open="auftraege">Aufträge</button>
+      <button type="button" class="bd-tab${tab === 'ziele' ? ' aktiv' : ''}" data-hm-open="ziele">Ziele</button>
+    </div>`;
+
+    if (tab === 'auftraege') {
+      const cards = state.orders.map((ord) => {
+        const npcName = CONTENT.npcs.find((n) => n.id === ord.npc)?.name ?? ord.npc;
+        if (now < ord.availableAt) {
+          return `<div class="hm-karte warten">
+            <strong>${npcName}</strong>
+            <span class="hm-sub">Neuer Auftrag in ${formatDuration(ord.availableAt - now)}</span>
+          </div>`;
+        }
+        const canDeliver = ord.lines.every((l) => (state.inventory[l.item] ?? 0) >= l.qty);
+        const linesHtml = ord.lines.map((l) => {
+          const have = state.inventory[l.item] ?? 0;
+          const name = CONTENT.items[l.item]?.name ?? l.item;
+          return `<span class="hm-ware ${have >= l.qty ? 'da' : 'fehlt'}">${name}: ${have}/${l.qty}</span>`;
+        }).join('');
+        return `<div class="hm-karte">
+          <div class="hm-k-kopf">
+            <strong>${npcName}</strong>
+            <span class="hm-belohnung">${ord.coins} ${coinIconSvg(13)} · +${ord.xp} XP</span>
+          </div>
+          <div class="hm-waren">${linesHtml}</div>
+          <div class="hm-k-tasten">
+            <button type="button" class="ob-btn" data-skip="${ord.id}"><span>Wegwerfen</span></button>
+            <button type="button" class="ob-btn gruen${canDeliver ? '' : ' knapp'}" data-fulfill="${ord.id}"><span>Liefern</span></button>
+          </div>
+        </div>`;
+      }).join('');
+
+      this.modal.innerHTML = `${this.headerHtml(ordersIconSvg(24), 'Wunschtafel', tabs)}
+        <div class="hm-inhalt">${cards || '<div class="hm-leer">Keine offenen Aufträge.</div>'}</div>`;
+
+      this.wireCommon();
+      for (const b of Array.from(this.modal.querySelectorAll<HTMLButtonElement>('[data-fulfill]'))) {
+        b.addEventListener('click', () => {
+          const id = b.dataset['fulfill'];
+          if (id) this.run({ type: 'fulfillOrder', orderId: id }, 'Auftrag geliefert!');
+        });
+      }
+      for (const b of Array.from(this.modal.querySelectorAll<HTMLButtonElement>('[data-skip]'))) {
+        b.addEventListener('click', () => {
+          const id = b.dataset['skip'];
+          if (id) this.run({ type: 'skipOrder', orderId: id }, 'Neuer Auftrag kommt bald');
+        });
+      }
+      return;
+    }
+
+    // Tab: Ziele
+    const goals = allGoals().filter((g) => !state.claimedGoals.includes(g.id)).slice(0, 8);
+    const listHtml = goals.map((g) => {
+      const ready = goalReady(state, g);
+      return `<div class="hm-karte${ready ? ' bereit' : ''}">
+        <div class="hm-k-kopf">
+          <strong>${g.title}</strong>
+          <span class="hm-belohnung">${g.coins} ${coinIconSvg(13)} · +${g.xp} XP</span>
+        </div>
+        <div class="hm-k-tasten">
+          ${ready
+            ? `<button type="button" class="ob-btn gold" data-claim="${g.id}"><span>Abholen</span></button>`
+            : '<span class="hm-sub">Noch in Arbeit</span>'}
+        </div>
+      </div>`;
+    }).join('');
+
+    this.modal.innerHTML = `${this.headerHtml(starLevelIconSvg(state.level, 26), 'Hof-Ziele', tabs)}
+      <div class="hm-inhalt">${listHtml || '<div class="hm-leer">Alle Ziele geschafft!</div>'}</div>`;
+
+    this.wireCommon();
+    for (const b of Array.from(this.modal.querySelectorAll<HTMLButtonElement>('[data-claim]'))) {
+      b.addEventListener('click', () => {
+        const id = b.dataset['claim'];
+        if (id) this.run({ type: 'claimGoal', goalId: id }, 'Belohnung abgeholt!');
+      });
+    }
+  }
+
+  private renderSettings(state: Readonly<GameState>): void {
+    const gridOn = this.deps.isGridShown();
+    this.modal.innerHTML = `${this.headerHtml(settingsIconSvg(24), 'Hof & Einstellungen')}
+      <div class="hm-inhalt">
+        <div class="hm-zeile">
+          <div class="hm-z-info">
+            <strong>Hofname</strong>
+            <span>${state.villageName}</span>
+          </div>
+          <div class="hm-name-form">
+            <input type="text" class="hm-input" maxlength="24" value="${state.villageName.replace(/"/g, '&quot;')}" aria-label="Hofname" />
+            <button type="button" class="ob-btn gold" data-rename><span>Speichern</span></button>
+          </div>
+        </div>
+        <div class="hm-zeile">
+          <div class="hm-z-info"><strong>Ton-Effekte</strong><span>Rückmeldung beim Spielen</span></div>
+          <button type="button" class="ob-btn ${state.settings.sfx ? 'gruen' : ''}" data-setting="sfx">${state.settings.sfx ? 'An' : 'Aus'}</button>
+        </div>
+        <div class="hm-zeile">
+          <div class="hm-z-info"><strong>Winter-Musik</strong><span>Gemütliche Hof-Melodie</span></div>
+          <button type="button" class="ob-btn ${state.settings.music ? 'gruen' : ''}" data-setting="music">${state.settings.music ? 'An' : 'Aus'}</button>
+        </div>
+        <div class="hm-zeile">
+          <div class="hm-z-info"><strong>Hilfsraster</strong><span>Kacheln dauerhaft einblenden</span></div>
+          <button type="button" class="ob-btn ${gridOn ? 'gruen' : ''}" data-toggle-grid>${gridOn ? 'An' : 'Aus'}</button>
+        </div>
+        <div class="hm-stats">
+          <span>Stufe ${state.level}</span> · <span>Landstücke: ${state.ownedPlots.length}</span> · <span>Objekte: ${state.objects.length}</span>
+        </div>
+      </div>`;
+
+    this.wireCommon();
+    const input = this.modal.querySelector<HTMLInputElement>('.hm-input');
+    this.modal.querySelector('[data-rename]')?.addEventListener('click', () => {
+      if (input) this.run({ type: 'rename', villageName: input.value }, 'Hofname gespeichert');
+    });
+    for (const b of Array.from(this.modal.querySelectorAll<HTMLButtonElement>('[data-setting]'))) {
+      b.addEventListener('click', () => {
+        const key = b.dataset['setting'] as 'sfx' | 'music';
+        const cur = this.deps.getState().settings[key];
+        this.run({ type: 'setSetting', key, value: !cur });
+      });
+    }
+    this.modal.querySelector('[data-toggle-grid]')?.addEventListener('click', () => {
+      this.deps.toggleGrid();
+      this.render();
+    });
+  }
+
+  private wireCommon(): void {
+    this.modal.querySelector('[data-hm-zu]')?.addEventListener('click', () => this.close());
+    for (const t of Array.from(this.modal.querySelectorAll<HTMLButtonElement>('[data-hm-open]'))) {
+      t.addEventListener('click', () => {
+        const next = t.dataset['hmOpen'] as HudMenuKind | undefined;
+        if (next) this.open(next);
+      });
+    }
+  }
+}

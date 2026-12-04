@@ -6,7 +6,7 @@
 import { CONTENT, countObjects, decoPrice, nextPen, type GameState } from '../../core';
 import type { PlaceTarget } from './placementController';
 import {
-  buildMedallionIconSvg, coinIconSvg, crossIconSvg, hollyCornerSvg, pathTileIconSvg, snowCapSvg, spriteThumbnailUrl
+  buildMedallionIconSvg, coinIconSvg, crossIconSvg, pathTileIconSvg, spriteThumbnailUrl
 } from './uiIcons';
 
 export interface BuildDrawerCallbacks {
@@ -41,7 +41,7 @@ export class BuildDrawer {
     this.fab.type = 'button';
     this.fab.id = 'bau-knopf';
     this.fab.setAttribute('aria-label', 'Bauen und Platzieren öffnen');
-    this.fab.innerHTML = `<span class="bau-schnee" aria-hidden="true"></span>${buildMedallionIconSvg()}<span class="bau-band">Bauen</span>`;
+    this.fab.innerHTML = `${buildMedallionIconSvg()}<span class="bau-band">Bauen</span>`;
     document.body.appendChild(this.fab);
 
     this.drawer = document.createElement('div');
@@ -178,7 +178,7 @@ export class BuildDrawer {
     const cards = this.cardsForTab(this.tab, state);
 
     this.drawer.hidden = false;
-    this.drawer.innerHTML = `${snowCapSvg()}${hollyCornerSvg()}<div class="bd-kopf">
+    this.drawer.innerHTML = `<div class="bd-kopf">
       <div class="bd-tabs">
         <button type="button" class="bd-tab${this.tab === 'stored' ? ' aktiv' : ''}" data-bd-tab="stored">Gelagert (${storedCount})</button>
         <button type="button" class="bd-tab${this.tab === 'hof' ? ' aktiv' : ''}" data-bd-tab="hof">Hof</button>

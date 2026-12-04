@@ -28,6 +28,8 @@ import { ATLAS_MAX, chooseQuality, renderResolution, SLOW_FPS, type Quality } fr
 import { createWorld, layerOrder } from './scene/layers';
 import { BuildDrawer } from './ui/buildDrawer';
 import { FieldTool } from './ui/fieldTool';
+import { HudView } from './ui/hud';
+import { HudMenus } from './ui/hudMenus';
 import { openLoadingScreen } from './ui/loading';
 import { ObjectBar } from './ui/objectBar';
 import { watchOrientation } from './ui/orientation';
@@ -140,7 +142,8 @@ async function start(): Promise<void> {
   const world = createWorld();
   app.stage.addChild(world.root);
 
-  const camera = new Camera({ ...cameraConfig(map), maxSharpZoom: q / app.renderer.resolution });
+  const maxSharp = (q === 2 ? 1.65 : 1) * (q / app.renderer.resolution);
+  const camera = new Camera({ ...cameraConfig(map), maxSharpZoom: maxSharp });
   camera.resize(app.screen.width, app.screen.height);
   const sv = startView(map, app.screen.width, app.screen.height);
   camera.setView(sv.cx, sv.cy, sv.zoom);
@@ -187,6 +190,8 @@ async function start(): Promise<void> {
   world.layer.auswahl.addChild(placementPreview.view);
 
   let buildDrawerRef: BuildDrawer | null = null;
+  let hudRef: HudView | null = null;
+  let hudMenusRef: HudMenus | null = null;
   let placementCtrlRef: PlacementController | null = null;
 
   const placeControls = new PlaceControls(camera, {
@@ -205,7 +210,11 @@ async function start(): Promise<void> {
     fieldView,
     animalView,
     effects: fieldEffects,
-    onModeChange: (active) => buildDrawerRef?.setSuppressed(active)
+    onModeChange: (active) => {
+      buildDrawerRef?.setSuppressed(active);
+      hudRef?.setSuppressed(active);
+      if (active) hudMenusRef?.close();
+    }
   });
   placementCtrlRef = placementCtrl;
 
@@ -336,6 +345,9 @@ async function start(): Promise<void> {
       objectBar.close();
       placementCtrl.startMove(obj);
     },
+    onOpenOrders(): void {
+      hudMenusRef?.open('auftraege');
+    },
     onStoreDeco(obj): void {
       const res = session.dispatch({ type: 'storeDeco', decoId: obj.id });
       if (!res.ok) {
@@ -353,14 +365,34 @@ async function start(): Promise<void> {
     onBeforeOpen: () => {
       fieldTool.close();
       objectBar.close();
+      hudMenusRef?.close();
     },
     onSelect: (target) => placementCtrl.startPlace(target)
   });
   buildDrawerRef = buildDrawer;
 
+  const hudMenus = new HudMenus({
+    getState: () => session.state,
+    getNow: () => Date.now(),
+    isGridShown: () => grid.shown,
+    toggleGrid: () => { grid.setShown(!grid.shown); root.dataset['raster'] = grid.shown ? '1' : '0'; },
+    dispatch: (cmd) => session.dispatch(cmd),
+    onBeforeOpen: () => {
+      fieldTool.close();
+      objectBar.close();
+      buildDrawer.close();
+    }
+  });
+  hudMenusRef = hudMenus;
+
+  const hud = new HudView(session.state, Date.now(), {
+    onOpenMenu: (kind) => hudMenus.open(kind)
+  });
+  hudRef = hud;
+
   const atlasHit = createAtlasAlphaSampler();
 
-  session.subscribe((_, state) => {
+  session.subscribe((events, state) => {
     const sig = objectSig(state.objects);
     if (sig !== lastObjectSig) {
       lastObjectSig = sig;
@@ -380,6 +412,11 @@ async function start(): Promise<void> {
     fieldTool.refresh();
     objectBar.refresh();
     buildDrawer.refresh();
+    hud.update(state, Date.now());
+    hudMenus.refresh();
+    for (const ev of events) {
+      if (ev.type === 'levelUp') hud.showLevelUp(ev.level, ev.coinBonus);
+    }
     placementCtrl.refresh();
   });
 
@@ -434,7 +471,8 @@ async function start(): Promise<void> {
       objectBar.open(hit);
     },
     onEscape: () => {
-      if (placementCtrl.isActive) placementCtrl.cancel();
+      if (hudMenus.isOpen) hudMenus.close();
+      else if (placementCtrl.isActive) placementCtrl.cancel();
       else {
         fieldTool.close();
         objectBar.close();

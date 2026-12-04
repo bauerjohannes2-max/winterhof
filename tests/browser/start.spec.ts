@@ -87,6 +87,11 @@ test('startet sauber, Ebenen in fester Reihenfolge, Start unter 3 s', async ({ p
   const fehler = collectErrors(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await attachGpuBenchmark(page);
+  await page.addInitScript(() => {
+    const realNow = Date.now.bind(Date);
+    const t0 = realNow();
+    Date.now = () => 1733300000000 + Math.floor((realNow() - t0) / 10000) * 10000;
+  });
   await page.goto('/');
   const root = page.locator('#neu-root');
   await expect(root).toHaveAttribute('data-bereit', '1');
@@ -157,10 +162,11 @@ test('Kamera: über den Rand gezogen federt sie zurück in die Grenzen', async (
   // Mehrmals weit nach rechts ziehen: Kamera läuft an den linken Rand und darüber hinaus (Gummi)
   for (let i = 0; i < 6; i++) await ziehen(page, touch, [100, 200], [700, 200], 12, 120);
   await expect(root).toHaveAttribute('data-kamera', 'idle');
-  const amRand = await page.screenshot();
+  const mask = [page.locator('#hud'), page.locator('#bau-knopf')];
+  const amRand = await page.screenshot({ mask });
   await ziehen(page, touch, [100, 200], [700, 200], 12, 120);     // weiter ziehen ändert nach dem Zurückfedern nichts
   await expect(root).toHaveAttribute('data-kamera', 'idle');
-  expect((await page.screenshot()).equals(amRand)).toBe(true);
+  expect((await page.screenshot({ mask })).equals(amRand)).toBe(true);
 });
 
 test('Bildschärfe: Retina-Handy und Desktop 1280 (zoomt bis 1,25 : 1, Baustein 4) laden @2x', async ({ page }) => {

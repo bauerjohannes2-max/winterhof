@@ -112,53 +112,42 @@
     @media (orientation: portrait) { #hochkant { display: flex; } }
 
     /* ============================================================================
-       Alpen-Weihnachts-Holz & Pergament (Entscheidung 79, Anti-Vibe-Coding)
-       Geschnitzte Holztafeln mit Schneehaube, Stechpalme & 3D-Glanzbuttons.
+       Alpen-Holz & Pergament (Entscheidung 79 + 80, ruhig & hochwertig nach Hay Day)
+       Keine künstlichen CSS-Schneestreifen; saubere Konturen, warme Holz- & Emaille-Buttons.
        ============================================================================ */
     #feld-werkzeug, #objekt-leiste, #platzier-leiste {
       position: fixed; z-index: 6; font-family: var(--schrift); color: var(--tinte);
       transition: opacity 0.14s ease, transform 0.14s ease;
     }
     #feld-werkzeug { z-index: 5; pointer-events: none; }
-    #feld-werkzeug[hidden], #objekt-leiste[hidden], #platzier-leiste[hidden], #bau-knopf[hidden], #bau-schublade[hidden], #halte-ring[hidden], .pl-btn[hidden] { display: none; }
+    #feld-werkzeug[hidden], #objekt-leiste[hidden], #platzier-leiste[hidden], #bau-knopf[hidden], #bau-schublade[hidden], #halte-ring[hidden], .pl-btn[hidden], #hud[hidden], #hud-modal-hintergrund[hidden], #hud-levelup[hidden], .hud-badge[hidden] { display: none; }
     #feld-werkzeug.ziehen, #platzier-leiste.ziehen { opacity: 0.16; pointer-events: none; }
 
-    /* Gemeinsames Geschnitztes-Holz-&-Pergament-Brett */
-    .fw-karte, .ob-karte, #bau-schublade {
+    /* Ruhiges, hochwertiges Holz-&-Pergament-Brett */
+    .fw-karte, .ob-karte, #bau-schublade, #hud-modal {
       position: relative;
-      background: linear-gradient(180deg, var(--pergament-hell) 0%, var(--pergament-mitte) 100%);
-      border: 4px solid var(--holz-mitte);
+      background: linear-gradient(180deg, #fff9ec 0%, #f5e2ba 100%);
+      border: 3px solid #7d441b;
       box-shadow:
-        inset 0 0 0 2px #d89b5a,
-        inset 0 -3px 6px rgba(122, 67, 27, 0.22),
-        0 0 0 2.5px var(--holz-rand),
-        0 5px 0 var(--holz-dunkel),
-        0 12px 24px rgba(24, 10, 2, 0.48);
-    }
-    /* Schneehaube + Stechpalmen-Akzent oben am Panel */
-    .wh-snow {
-      position: absolute; top: -8px; left: 10px; right: 10px; width: calc(100% - 20px); height: 14px;
-      pointer-events: none; filter: drop-shadow(0 2px 1px rgba(28, 52, 78, 0.22));
-    }
-    .wh-holly {
-      position: absolute; top: -12px; right: -10px; pointer-events: none;
-      filter: drop-shadow(0 2px 2px rgba(28, 12, 2, 0.4));
+        inset 0 0 0 1.5px #e4b97c,
+        0 0 0 2px #3a1906,
+        0 6px 16px rgba(24, 10, 2, 0.36);
     }
     .wh-coin { vertical-align: -3px; display: inline-block; flex: 0 0 auto; }
 
-    /* Gemeinsamer 3D-Spielbutton mit gebogenem Glanzlicht oben */
-    .fw-btn, .ob-btn, .pl-btn, .bd-tab, .bd-zu {
+    /* Sauberer 3D-Spielbutton mit dezentem oberen Lichtschimmer */
+    .fw-btn, .ob-btn, .pl-btn, .bd-tab, .bd-zu, .hm-zu, .hud-eckbtn {
       position: relative; overflow: hidden; cursor: pointer; touch-action: none;
       font-family: var(--schrift);
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      transition: transform 0.08s ease;
     }
-    .fw-btn::before, .ob-btn::before, .pl-btn::before, .bd-tab::before, .bd-zu::before {
-      content: ""; position: absolute; left: 4px; right: 4px; top: 3px; height: 42%;
+    .fw-btn::before, .ob-btn::before, .pl-btn::before, .bd-tab::before, .bd-zu::before, .hm-zu::before, .hud-eckbtn::before {
+      content: ""; position: absolute; left: 4px; right: 4px; top: 2px; height: 36%;
       border-radius: 999px; pointer-events: none;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.08) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.02) 100%);
     }
-    .fw-btn:active:not(:disabled), .ob-btn:active:not(:disabled), .pl-btn:active:not(:disabled), .bd-tab:active, .bd-zu:active {
-      transform: translateY(3px);
+    .fw-btn:active:not(:disabled), .ob-btn:active:not(:disabled), .pl-btn:active:not(:disabled), .bd-tab:active, .bd-zu:active, .hm-zu:active, .hud-eckbtn:active {
+      transform: translateY(2px);
     }
 
     /* Feld-Werkzeug (Baustein 9 + Alpen-Look) */
@@ -287,36 +276,164 @@
 
     #halte-ring { position: fixed; z-index: 8; pointer-events: none; width: 56px; height: 56px; }
 
-    /* Signatur-Element: Geschnitztes Werkstatt-Medaillon „Bauen“ unten rechts */
+    /* Signatur-Element: Geschnitztes Werkstatt-Medaillon „Bauen“ unten rechts (ohne künstlichen Schnee) */
     #bau-knopf {
-      position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
-      z-index: 5; width: 70px; height: 70px; padding: 0; border-radius: 50%;
-      border: 3.5px solid var(--holz-mitte);
-      background: radial-gradient(circle at 35% 28%, #fff6d2 0%, #ffd564 46%, #e08d16 100%);
+      position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 5; width: 66px; height: 66px; padding: 0; border-radius: 50%;
+      border: 3px solid #7d441b;
+      background: radial-gradient(circle at 38% 32%, #fff5cc 0%, #ffd059 50%, #df8d14 100%);
       font-family: var(--schrift); cursor: pointer; touch-action: none;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       box-shadow:
-        inset 0 2px 3px rgba(255, 255, 255, 0.85),
-        inset 0 -3px 5px rgba(126, 61, 3, 0.45),
-        0 0 0 2.5px var(--holz-rand),
-        0 5px 0 var(--holz-dunkel),
-        0 10px 20px rgba(28, 12, 2, 0.45);
+        inset 0 2px 3px rgba(255, 255, 255, 0.7),
+        0 0 0 2px var(--holz-rand),
+        0 4px 0 var(--holz-dunkel),
+        0 8px 16px rgba(24, 10, 2, 0.36);
       transition: transform 0.08s ease;
     }
-    #bau-knopf:active { transform: translateY(3px); }
-    #bau-knopf svg { margin-top: -5px; filter: drop-shadow(0 2px 1px rgba(58, 25, 6, 0.3)); }
-    .bau-schnee {
-      position: absolute; top: -5px; left: 7px; width: 32px; height: 11px; border-radius: 10px;
-      background: linear-gradient(180deg, #ffffff 0%, #d9ebfa 100%);
-      border: 1.5px solid #96badb; transform: rotate(-14deg); pointer-events: none;
-    }
+    #bau-knopf:active { transform: translateY(2px); }
+    #bau-knopf svg { margin-top: -5px; filter: drop-shadow(0 1.5px 1px rgba(58, 25, 6, 0.25)); }
     .bau-band {
       position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%);
       padding: 2px 10px; border-radius: 999px;
-      background: linear-gradient(180deg, var(--beere-hell) 0%, var(--beere-mitte) 58%, var(--beere-tief) 100%);
+      background: linear-gradient(180deg, #df423a 0%, #ab1b18 100%);
       border: 2px solid var(--holz-rand); box-shadow: 0 2px 0 var(--beere-sockel);
       color: #fff; font-size: 11px; font-weight: 900; letter-spacing: 0.02em; line-height: 1.15;
-      text-shadow: 0 1.5px 0 var(--beere-sockel); white-space: nowrap;
+      text-shadow: 0 1px 0 var(--beere-sockel); white-space: nowrap;
+    }
+
+    /* ============================================================================
+       HUD im Hay-Day-Querformat-Maßstab (Baustein 13, Entsch. 80)
+       ============================================================================ */
+    #hud {
+      position: fixed; inset: 0; z-index: 4; pointer-events: none;
+      font-family: var(--schrift); color: var(--tinte);
+    }
+    #hud-links, #hud-rechts, #hud-unten-links, #hud-levelup { pointer-events: auto; }
+
+    #hud-links {
+      position: fixed; top: max(10px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left));
+      min-height: 44px; padding: 4px 12px 4px 4px; border-radius: 999px;
+      border: 2.5px solid #7d441b;
+      background: linear-gradient(180deg, #fff9ec 0%, #f3deb3 100%);
+      box-shadow: inset 0 0 0 1px #e4b97c, 0 0 0 2px var(--holz-rand), 0 4px 10px rgba(24, 10, 2, 0.32);
+      display: flex; align-items: center; gap: 8px; cursor: pointer; touch-action: none;
+      font: inherit; color: var(--tinte);
+    }
+    #hud-links:active { transform: translateY(1.5px); }
+    .hud-stern { display: flex; align-items: center; justify-content: center; margin: -4px 0 -4px -2px; flex: 0 0 auto; }
+    .hud-lv-info { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 78px; }
+    .hud-hofname { font-size: 12px; font-weight: 900; line-height: 1; max-width: 116px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hud-xp-spur {
+      width: 86px; height: 8px; border-radius: 999px; overflow: hidden;
+      background: #5a2c0e; border: 1.5px solid var(--holz-rand);
+    }
+    .hud-xp-balken { display: block; height: 100%; background: linear-gradient(90deg, #62b8ff 0%, #ffd854 100%); transition: width 0.25s ease; }
+
+    #hud-rechts {
+      position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+      display: flex; align-items: center; gap: 6px;
+    }
+    .hud-pille {
+      min-height: 44px; padding: 4px 10px; border-radius: 999px;
+      border: 2.5px solid #7d441b;
+      background: linear-gradient(180deg, #fff9ec 0%, #f3deb3 100%);
+      box-shadow: inset 0 0 0 1px #e4b97c, 0 0 0 2px var(--holz-rand), 0 4px 10px rgba(24, 10, 2, 0.3);
+      display: inline-flex; align-items: center; gap: 5px;
+      font: inherit; color: var(--tinte); font-size: 12.5px; font-weight: 900;
+    }
+    .hud-lager { cursor: pointer; touch-action: none; }
+    .hud-lager:active { transform: translateY(1.5px); }
+    .hud-lager[data-stand="warn"] { background: linear-gradient(180deg, #fff1cf 0%, #ffd07c 100%); border-color: #b45a07; }
+    .hud-lager[data-stand="full"] { background: linear-gradient(180deg, #ffe2df 0%, #f8a49d 100%); border-color: #a81818; color: #590808; }
+    .hud-muenzen.puls { transform: scale(1.08); transition: transform 0.16s ease; }
+
+    #hud-unten-links {
+      position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom));
+      display: flex; align-items: flex-end; gap: 8px;
+    }
+    .hud-eckbtn {
+      min-width: 56px; min-height: 56px; padding: 6px 10px; border-radius: 16px;
+      border: 2px solid var(--holz-rand);
+      background: linear-gradient(180deg, #b87338 0%, var(--holz-mitte) 62%, #6d3712 100%);
+      color: #fff8e7; font-size: 11px; font-weight: 900; text-shadow: 0 1px 0 var(--holz-rand);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      box-shadow: 0 4px 0 var(--holz-dunkel), 0 8px 16px rgba(24, 10, 2, 0.34);
+    }
+    .hud-eckbtn::before { height: 18px; }
+    .hud-eckbtn.gold {
+      background: linear-gradient(180deg, var(--gold-hell) 0%, var(--gold-mitte) 65%, var(--gold-tief) 100%);
+      color: var(--tinte); text-shadow: none;
+      box-shadow: 0 4px 0 var(--gold-sockel), 0 8px 16px rgba(58, 25, 6, 0.34);
+    }
+    .hud-eck-label { line-height: 12px; white-space: nowrap; }
+    .hud-badge {
+      position: absolute; top: 3px; right: 4px; min-width: 19px; height: 19px; padding: 0 5px; z-index: 2;
+      border-radius: 999px; background: #df3530; color: #fff; font-size: 10.5px; font-weight: 900;
+      border: 2px solid var(--holz-rand); display: flex; align-items: center; justify-content: center;
+      box-sizing: border-box; text-shadow: none;
+    }
+
+    #hud-levelup {
+      position: fixed; top: max(62px, calc(env(safe-area-inset-top) + 56px)); left: 50%; transform: translateX(-50%);
+      padding: 8px 16px; border-radius: 18px; border: 3px solid #7d441b;
+      background: linear-gradient(180deg, #fff9ec 0%, #ffe69a 100%);
+      box-shadow: 0 0 0 2px var(--holz-rand), 0 8px 20px rgba(24, 10, 2, 0.42);
+      display: flex; align-items: center; gap: 10px; z-index: 8; cursor: pointer;
+    }
+    .hud-lu-text { display: flex; flex-direction: column; font-size: 13px; line-height: 1.2; }
+    .hud-lu-text span { font-size: 11px; font-weight: 800; color: var(--tinte-sanft); }
+
+    /* HUD-Menü-Modal (Silo/Scheune, Aufträge/Ziele, Einstellungen) */
+    #hud-modal-hintergrund {
+      position: fixed; inset: 0; z-index: 9;
+      background: rgba(16, 10, 4, 0.48);
+      display: flex; align-items: center; justify-content: center;
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      box-sizing: border-box; font-family: var(--schrift); color: var(--tinte);
+    }
+    #hud-modal {
+      width: min(560px, 100%); max-height: calc(100vh - 24px);
+      border-radius: 22px; padding: 12px 14px; box-sizing: border-box;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .hm-kopf { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hm-titel { display: flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 900; margin-right: auto; }
+    .hm-tabs { display: flex; gap: 6px; }
+    .hm-zu {
+      min-width: 44px; min-height: 44px; border-radius: 13px; border: 2px solid var(--holz-rand);
+      background: linear-gradient(180deg, var(--beere-hell) 0%, var(--beere-mitte) 62%, var(--beere-tief) 100%);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 0 var(--beere-sockel);
+    }
+    .hm-meldung {
+      padding: 6px 10px; border-radius: 10px; background: #fff3c7; border: 1.5px solid #d49635;
+      font-size: 12px; font-weight: 800; color: var(--tinte);
+    }
+    .hm-kapazitaet { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 900; }
+    .hm-inhalt { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; max-height: 48vh; }
+    .hm-zeile, .hm-karte, .hm-ausbau {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 11px; border-radius: 14px;
+      background: rgba(255, 253, 246, 0.85); border: 2px solid #dfbe84;
+    }
+    .hm-karte { flex-direction: column; align-items: stretch; gap: 7px; }
+    .hm-karte.bereit { background: #fff8d6; border-color: #d99b1e; }
+    .hm-k-kopf { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+    .hm-belohnung { font-size: 12px; font-weight: 900; color: #7a431b; display: inline-flex; align-items: center; gap: 4px; }
+    .hm-waren { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hm-ware { padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+    .hm-ware.da { background: #dcf7d0; color: #195308; border: 1px solid #8bd46f; }
+    .hm-ware.fehlt { background: #ffe4e2; color: #8c1717; border: 1px solid #f09c97; }
+    .hm-k-tasten { display: flex; justify-content: flex-end; gap: 8px; }
+    .hm-z-info { display: flex; flex-direction: column; font-size: 13px; }
+    .hm-z-info span, .hm-sub { font-size: 11px; font-weight: 700; color: var(--tinte-sanft); }
+    .hm-ausbau { background: #faecc6; border-color: #c9923d; }
+    .hm-ausbau-voll, .hm-leer, .hm-stats { font-size: 12px; font-weight: 800; color: var(--tinte-sanft); text-align: center; padding: 8px; }
+    .hm-name-form { display: flex; align-items: center; gap: 6px; }
+    .hm-input {
+      width: 130px; min-height: 44px; padding: 4px 10px; border-radius: 12px;
+      border: 2px solid #9c612c; background: #fffdf8; color: var(--tinte); font: inherit; font-size: 13px; font-weight: 800;
     }
 
     /* Bau-Schublade (Geschnitzte Holz-Werkbank + Pergamentkarten mit echten Sprite-Thumbnails) */

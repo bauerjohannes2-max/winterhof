@@ -9,6 +9,7 @@ Jede Oberfläche, Leiste, Schublade und jeder Button von Winterhof gehört sicht
 
 ## 1. Striktes Verbot („Anti-Vibe-Coding“)
 - **VERBOTEN:** Dunkelblaue, graue oder schwarze SaaS-/Web-Glasboxen (`rgba(28, 49, 84, ...)`), flache CSS-Rechtecke ohne Tiefe, dünne einfarbige Strich-Icons (`currentColor`), und rohe Unicode-Emojis (`🪙`, `📦`).
+- **VERBOTEN:** Gestreckte künstliche CSS-/SVG-Schneestreifen (`.wh-snow`, `.bau-schnee`) auf Buttons oder Tafeln (Entscheidung 80). Echte handgemalte 9-Slice-Rahmen folgen erst in der Grafik-Runde.
 - **VERBOTEN:** Harte Endlos-Animationen auf der Start-Ansicht (`b05-start.png` muss deterministisch bleiben).
 
 ## 2. Verbindliche Material-Welt („Alpen-Holz & Pergament“)

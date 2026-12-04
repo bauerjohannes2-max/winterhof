@@ -111,11 +111,53 @@ export function hollyCornerSvg(): string {
   </svg>`;
 }
 
-/** Weiche Schneehaube für die obere Kante von Tafeln und Medaillons. */
-export function snowCapSvg(): string {
-  return `<svg class="wh-snow" viewBox="0 0 120 18" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 10 Q14 1, 28 8 Q44 16, 62 7 Q80 0, 96 8 Q108 14, 120 7 L120 0 L0 0 Z"
-      fill="#f8fcff" stroke="#9ec0df" stroke-width="1.4"/>
+/** Kräftiger goldener Erfahrungs-Stern mit Stufenzahl (Hay-Day-HUD). */
+export function starLevelIconSvg(level: number, size = 34): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
+    <path d="M18 2.4 L22.6 11.7 L32.9 13.2 L25.4 20.5 L27.2 30.8 L18 25.9 L8.8 30.8 L10.6 20.5 L3.1 13.2 L13.4 11.7 Z"
+      fill="#ffd54a" stroke="#3a1906" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M18 5.4 L21.4 12.2 L29 13.3 L23.5 18.6 L24.8 26.2 L18 22.6 L11.2 26.2 L12.5 18.6 L7 13.3 L14.6 12.2 Z"
+      fill="#ffe87c" opacity="0.72"/>
+    <text x="18" y="21.5" text-anchor="middle" font-family="ui-rounded, system-ui, sans-serif" font-size="13" font-weight="900" fill="#3a1906">${level}</text>
+  </svg>`;
+}
+
+/** Rot-goldener Ernte-Silo (HUD + Lager-Menü). */
+export function siloIconSvg(size = 20): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M6 10 C6 5.5, 18 5.5, 18 10 Z" fill="#d94238" stroke="#3a1906" stroke-width="1.8" stroke-linejoin="round"/>
+    <rect x="6" y="10" width="12" height="11" rx="1.5" fill="#f3dfc0" stroke="#3a1906" stroke-width="1.8"/>
+    <path d="M6 14.5 H18 M6 18 H18" stroke="#8e4d1e" stroke-width="1.4"/>
+    <rect x="10" y="11" width="4" height="3" rx="0.8" fill="#8e4d1e"/>
+  </svg>`;
+}
+
+/** Rote Alpen-Scheune mit weißem Giebel (HUD + Lager-Menü). */
+export function barnIconSvg(size = 20): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3.5 11.5 L12 4.5 L20.5 11.5 L19 11.5 V20.5 H5 V11.5 Z" fill="#cf352e" stroke="#3a1906" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M3 11.5 L12 4 L21 11.5" fill="none" stroke="#fff4dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="8.5" y="13" width="7" height="7.5" rx="0.8" fill="#a85e28" stroke="#3a1906" stroke-width="1.4"/>
+    <path d="M8.5 13 L15.5 20.5 M15.5 13 L8.5 20.5" stroke="#fff4dc" stroke-width="1.1"/>
+  </svg>`;
+}
+
+/** Hölzernes Klemmbrett / Wunschzettel für Aufträge & Ziele. */
+export function ordersIconSvg(size = 26): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
+    <rect x="5" y="4.5" width="18" height="20" rx="3" fill="#a8622b" stroke="#3a1906" stroke-width="2"/>
+    <rect x="7.5" y="7" width="13" height="15" rx="1.5" fill="#fff6df" stroke="#5c2f10" stroke-width="1.2"/>
+    <rect x="10" y="2.8" width="8" height="3.8" rx="1.4" fill="#ffd754" stroke="#3a1906" stroke-width="1.6"/>
+    <path d="M10 11.5 H18 M10 15 H18 M10 18.5 H15" stroke="#6f4320" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/** Messing-Zahnrad für Hof-Einstellungen. */
+export function settingsIconSvg(size = 24): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
+    <path d="M14 4 L16 6.8 L19.4 6 L20 9.4 L23 11 L21.4 14 L23 17 L20 18.6 L19.4 22 L16 21.2 L14 24 L12 21.2 L8.6 22 L8 18.6 L5 17 L6.6 14 L5 11 L8 9.4 L8.6 6 L12 6.8 Z"
+      fill="#f3b233" stroke="#3a1906" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="14" cy="14" r="4" fill="#fff6df" stroke="#3a1906" stroke-width="1.8"/>
   </svg>`;
 }
 

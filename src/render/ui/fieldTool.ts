@@ -11,7 +11,7 @@ import {
 import type { Camera } from '../camera/camera';
 import { fieldsAlongSegment } from '../scene/fields';
 import { placement } from '../scene/objects';
-import { hollyCornerSvg, moveIconSvg, sickleIconSvg, snowCapSvg } from './uiIcons';
+import { moveIconSvg, sickleIconSvg } from './uiIcons';
 
 export interface FieldToolCallbacks {
   getState(): Readonly<GameState>;
@@ -153,7 +153,7 @@ export class FieldTool {
     if (growth?.ready) {
       this.mode = 'sichel';
       this.root.dataset['feldWerkzeug'] = 'sichel';
-      this.root.innerHTML = `<div class="fw-karte">${snowCapSvg()}${hollyCornerSvg()}
+      this.root.innerHTML = `<div class="fw-karte">
         <button type="button" class="fw-btn" data-tool="sichel" aria-label="Feld ernten – wischen für weitere Felder">
           ${sickleIconSvg(30)}
           <span>Ernten</span>
@@ -180,7 +180,7 @@ export class FieldTool {
           <span class="fw-meta">${formatDuration((c.growTime ?? 0) * 1000)}</span>
         </button>`;
       }).join('');
-      this.root.innerHTML = `<div class="fw-karte">${snowCapSvg()}${hollyCornerSvg()}${buttons}${moveBtn}</div>`;
+      this.root.innerHTML = `<div class="fw-karte">${buttons}${moveBtn}</div>`;
       for (const btn of Array.from(this.root.querySelectorAll<HTMLButtonElement>('[data-tool="saat"]'))) {
         const cropId = btn.dataset['crop'];
         if (cropId) this.attachToolSwipe(btn, 'saat', cropId);
@@ -189,7 +189,7 @@ export class FieldTool {
       this.mode = 'wachstum';
       this.root.dataset['feldWerkzeug'] = 'wachstum';
       const name = CONTENT.items[growth.crop]?.name ?? growth.crop;
-      this.root.innerHTML = `<div class="fw-karte fw-wachstum-karte">${snowCapSvg()}${hollyCornerSvg()}<div class="fw-info">
+      this.root.innerHTML = `<div class="fw-karte fw-wachstum-karte"><div class="fw-info">
         <div class="fw-info-kopf">
           <span>${name}</span>
           <span data-zeit>${formatDuration(growth.remainingMs)}</span>

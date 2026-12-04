@@ -73,6 +73,6 @@ Gleich bleibt nur die **Handschrift** (Kamera, Licht, Linienstärke, Farbwelt, M
 
 ## 8. Oberfläche & Buttons (Alpen-Holz & Pergament, kein Vibe-Coding, Entsch. 79)
 - Verbindliche Arbeitsanweisung: `.agents/skills/winterhof-ui-craft/SKILL.md` (und Prüfprotokoll `.agents/skills/winterhof-aaa-gate/SKILL.md`).
-- **Strikte Verbote:** Keine dunkelblauen/schwarzen SaaS-Glasboxen, keine flachen CSS-Rechtecke ohne Tiefe, keine dünnen Strich-Icons, keine rohen Unicode-Emojis.
-- **Materialwelt:** Geschnitztes Alpen-Holz (`#8e4d1e` / `#3a1906`) mit weicher Schneehaube und Stechpalmen-Akzent, innen warmes Pergament (`#fff8e7 → #f6e4bc`) mit dunkelbrauner Tinte (`#3d1d08`).
+- **Strikte Verbote:** Keine dunkelblauen/schwarzen SaaS-Glasboxen, keine flachen CSS-Rechtecke ohne Tiefe, keine dünnen Strich-Icons, keine rohen Unicode-Emojis, und keine künstlichen gestreckten CSS-/SVG-Schneestreifen auf Tafeln oder Buttons (Entsch. 80).
+- **Materialwelt:** Geschnitztes Alpen-Holz (`#8e4d1e` / `#3a1906`), innen warmes Pergament (`#fff8e7 → #f6e4bc`) mit dunkelbrauner Tinte (`#3d1d08`); echte handgemalte 9-Slice-Rahmen folgen in der Grafik-Runde.
 - **Buttons:** Glänzende 3D-Spielbuttons mit oberem Lichtbogen, kräftigem Umriss, 3D-Sockel und fühlbarem Eindrücken in 4 Farbfamilien (Lebkuchen-Gold, Tannen-Grün, Beeren-Rot, Alpen-Holz); illustrierte Mehrfarb-Icons und echte Atlas-Sprite-Thumbnails (`src/render/ui/uiIcons.ts`).

@@ -10,7 +10,7 @@ import {
 import type { Camera } from '../camera/camera';
 import { placement } from '../scene/objects';
 import { isMovableObject } from '../scene/placement';
-import { hollyCornerSvg, moveIconSvg, snowCapSvg, storeCrateIconSvg } from './uiIcons';
+import { moveIconSvg, storeCrateIconSvg } from './uiIcons';
 
 export interface ObjectBarCallbacks {
   getState(): Readonly<GameState>;
@@ -23,6 +23,7 @@ export interface ObjectBarCallbacks {
   onClearObstacle(obj: MapObject, buyMissing: boolean): void;
   onMove(obj: MapObject): void;
   onStoreDeco(obj: MapObject): void;
+  onOpenOrders?(): void;
 }
 
 const PROP_NAMES: Record<string, string> = {
@@ -202,6 +203,9 @@ export class ObjectBar {
         if (!claimed) {
           buttons.push('<button type="button" class="ob-btn gold" data-aktion="oeffnen"><span>Öffnen</span><span class="ob-sub">Geschenk</span></button>');
         }
+      } else if (obj.type === 'wishlistBoard' && this.cb.onOpenOrders) {
+        sub = 'Lieferungen';
+        buttons.push('<button type="button" class="ob-btn gold" data-aktion="auftraege"><span>Aufträge</span><span class="ob-sub">Öffnen</span></button>');
       } else {
         sub = isMovableObject(obj) ? 'Tippen oder lang halten' : 'Fest am Hofplatz';
       }
@@ -230,7 +234,7 @@ export class ObjectBar {
       buttons.push(`<button type="button" class="ob-btn" data-aktion="einlagern" aria-label="Einlagern">${storeCrateIconSvg(20)}<span class="ob-sub">Lager</span></button>`);
     }
 
-    this.root.innerHTML = `<div class="ob-karte">${snowCapSvg()}${hollyCornerSvg()}
+    this.root.innerHTML = `<div class="ob-karte">
       <div class="ob-kopf">
         <div class="ob-titel">${objectLabel(obj)}</div>
         ${sub ? `<div class="ob-status">${sub}</div>` : ''}
@@ -254,6 +258,7 @@ export class ObjectBar {
         else if (act === 'auspacken' && cur.kind === 'station') this.cb.onUnwrapStation(cur);
         else if (act === 'station-abholen' && cur.kind === 'station') this.cb.onCollectStation(cur);
         else if (act === 'oeffnen') this.cb.onClaimDaily();
+        else if (act === 'auftraege') { this.close(); this.cb.onOpenOrders?.(); }
         else if (act === 'raeumen') this.cb.onClearObstacle(cur, btn.dataset['buy'] === '1');
         else if (act === 'verschieben') this.cb.onMove(cur);
         else if (act === 'einlagern') this.cb.onStoreDeco(cur);
