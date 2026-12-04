@@ -1,5 +1,6 @@
 // Browser-Tests mit Bildvergleich (Baustein 1, 24.11.2026).
 // Nutzt den installierten Chrome (kein Browser-Download). Vergleichsbilder: tests/browser/__bilder__/
+import { env } from 'node:process';
 import { defineConfig } from '@playwright/test';
 
 const PORT = 8087;
@@ -16,7 +17,10 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     channel: 'chrome',
-    headless: true
+    headless: true,
+    ...(env['CI']
+      ? { launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } }
+      : {})
   },
   projects: [
     { name: 'handy-quer', use: { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } },

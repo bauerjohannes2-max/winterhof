@@ -24,7 +24,9 @@ import { ObjectView } from './scene/objects';
 import { PlacementPreview } from './scene/placement';
 
 import { loadStartAssets } from './boot/assets';
+import { attachMobileFullscreen } from './boot/fullscreen';
 import { ATLAS_MAX, chooseQuality, renderResolution, SLOW_FPS, type Quality } from './boot/quality';
+import { registerServiceWorker } from './boot/sw';
 import { createWorld, layerOrder } from './scene/layers';
 import { BuildDrawer } from './ui/buildDrawer';
 import { FieldTool } from './ui/fieldTool';
@@ -526,6 +528,7 @@ async function start(): Promise<void> {
     root.dataset['pausiert'] = portrait ? '1' : '0';
   });
   watchFirstSeconds(app, q);
+  attachMobileFullscreen();
 
   app.render();
 
@@ -538,6 +541,7 @@ async function start(): Promise<void> {
   fieldView.enableAmbient();
   animalView.enableAmbient();
   root.dataset['bereit'] = '1';
+  void registerServiceWorker(q, () => { root.dataset['sw'] = 'bereit'; });
 }
 
 start().catch((e: unknown) => {

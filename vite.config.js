@@ -1,6 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
+import { writeServiceWorker } from './scripts/service_worker.mjs';
+
+const BUILD_ID = Date.now().toString(36);
 
 /** Kopiert aus assets/gen/ nur manifest.json und tatsächlich darin referenzierte Dateien (keine verwaisten AssetPack-Altlasten). */
 function copyGeneratedAssets(genSrc, genDst) {
@@ -39,7 +42,14 @@ function copyGeneratedAssets(genSrc, genDst) {
 }
 
 function copyStaticFilesPlugin() {
-  const staticEntries = ['assets', 'manifest.json', '.nojekyll'];
+  const staticEntries = [
+    'assets/gen',
+    'assets/splash_art.webp',
+    'assets/icon-180.png',
+    'assets/icon-512.png',
+    'manifest.json',
+    '.nojekyll'
+  ];
   function copyRecursive(src, dst, genDir) {
     if (path.resolve(src) === genDir) {
       copyGeneratedAssets(src, dst);
@@ -68,6 +78,7 @@ function copyStaticFilesPlugin() {
           copyRecursive(src, path.join(outDir, rel), genDir);
         }
       }
+      writeServiceWorker(outDir, BUILD_ID);
     }
   };
 }
@@ -113,7 +124,7 @@ export default defineConfig({
   base: './',
   // Stand-Kennung je Bau: hängt am Manifest-Abruf, damit Handys nach einem Update nie die alte Bildliste aus dem
   // Zwischenspeicher nehmen (Bilddateien selbst tragen schon eine Prüfsumme im Namen)
-  define: { __WINTERHOF_BUILD__: JSON.stringify(Date.now().toString(36)) },
+  define: { __WINTERHOF_BUILD__: JSON.stringify(BUILD_ID) },
   publicDir: false,
   plugins: [copyStaticFilesPlugin(), loadingScreenPlugin()],
   build: {

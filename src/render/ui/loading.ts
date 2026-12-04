@@ -11,6 +11,8 @@ const TIP_SECONDS = 4;
 const FADE_MS = 350;
 /** Einblenden (Scharfstellen) dauert 0,7 s (index.html); danach steht das Ladebild mindestens 0,7 s ganz da. */
 const MIN_VISIBLE_MS = 700 + 700;
+/** Ab dem 2. Start (sofort scharf aus dem Cache) kürzere Mindeststandzeit, ohne Aufblitzen. */
+const MIN_VISIBLE_FAST_MS = 750;
 /** Wie im Inline-Skript: spätestens nach 4 s ist das Ladebild gezeigt (auch ohne Motiv). */
 const SHOW_DEADLINE_MS = 4000;
 /** Balken füllt sich in 0,2 s (index.html), dann 0,2 s voll stehen lassen. */
@@ -60,7 +62,8 @@ export function openLoadingScreen(): LoadingScreen {
       if (!el) { window.clearInterval(timer); return; }
       await shown(el);
       const since = Number(el.dataset['seit'] ?? '0');
-      const rest = MIN_VISIBLE_MS - (performance.now() - since);
+      const minMs = el.dataset['sofort'] === '1' ? MIN_VISIBLE_FAST_MS : MIN_VISIBLE_MS;
+      const rest = minMs - (performance.now() - since);
       // Der volle Balken ist kurz zu sehen, bevor ausgeblendet wird (Füllen 0,2 s in index.html + kurzes Halten)
       await wait(Math.max(rest, BAR_FULL_MS));
       window.clearInterval(timer);
