@@ -28,6 +28,11 @@ async function startScreenPoint(page: Page, gx: number, gy: number): Promise<{ x
 
 test('HUD-Layout im Viewport ohne Überlappung, daumengroße Buttons & Live-Update', async ({ page }) => {
   const fehler = collectErrors(page);
+  await page.addInitScript(() => {
+    const realNow = Date.now.bind(Date);
+    const t0 = realNow();
+    Date.now = () => 1733300000000 + Math.floor((realNow() - t0) / 10000) * 10000;
+  });
   await page.goto('/');
   const root = page.locator('#neu-root');
   await expect(root).toHaveAttribute('data-bereit', '1');

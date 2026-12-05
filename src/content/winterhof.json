@@ -3756,31 +3756,31 @@
       "christmas_bakery": {
         "file": "christmas_bakery.png",
         "size": "bakery",
-        "anchorY": 0.86,
+        "anchorY": 0.76,
         "shadow": "kontakt"
       },
       "punch_stand": {
         "file": "punch_stand.png",
         "size": "teahouse",
-        "anchorY": 0.86,
+        "anchorY": 0.74,
         "shadow": "kontakt"
       },
       "patisserie_house": {
         "file": "patisserie_house.png",
         "size": "patisserie",
-        "anchorY": 0.86,
+        "anchorY": 0.75,
         "shadow": "kontakt"
       },
       "gift_workshop": {
         "file": "gift_workshop.png",
         "size": "gift_workshop",
-        "anchorY": 0.86,
+        "anchorY": 0.75,
         "shadow": "kontakt"
       },
       "christmas_tree": {
         "file": "christmas_tree.png",
         "size": "christmasTree",
-        "anchorY": 0.86,
+        "anchorY": 0.85,
         "shadow": "fleck"
       },
       "wishlist_board": {

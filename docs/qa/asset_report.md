@@ -1,11 +1,11 @@
 # Winterhof – Asset-Prüfung gegen den Größenkatalog
 
 - **GRÜN** `winter_chalet` → `chalet`
-- **GELB** `christmas_bakery` → `bakery` – Breite 83% der Grundfläche 2×2 (Soll 85–115 %) – neues Bild nötig
-- **GELB** `punch_stand` → `teahouse` – Breite 67% der Grundfläche 2×2 (Soll 85–115 %) – neues Bild nötig
-- **GELB** `patisserie_house` → `patisserie` – Breite 81% der Grundfläche 2×2 (Soll 85–115 %) – neues Bild nötig
-- **GELB** `gift_workshop` → `gift_workshop` – Breite 77% der Grundfläche 2×2 (Soll 85–115 %) – neues Bild nötig
-- **GELB** `christmas_tree` → `christmasTree` – Auflösung 1.17 px/Weltpunkt (min. 1.6)
+- **GRÜN** `christmas_bakery` → `bakery`
+- **GRÜN** `punch_stand` → `teahouse`
+- **GRÜN** `patisserie_house` → `patisserie`
+- **GRÜN** `gift_workshop` → `gift_workshop`
+- **GRÜN** `christmas_tree` → `christmasTree`
 - **GRÜN** `wishlist_board` → `wishlistBoard`
 - **GRÜN** `gift_mailbox` → `mailbox`
 - **GRÜN** `reindeer_sleigh` → `sleigh`
@@ -57,6 +57,6 @@
 ## Bilder ohne Eintrag in art.sprites
 - keine
 
-Gesamt: **GELB**
+Gesamt: **GRÜN**
 
 Aufstellungsbild: docs\qa\aufstellung.png
