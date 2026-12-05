@@ -43,6 +43,8 @@ Geprüft wird automatisch mit `python scripts/pruefe_assets.py`. Es wird nur ver
 ## 5. Kamera, Licht, Boden
 - Eine Kamera für alles: isometrisch 2:1, gleicher Blickwinkel von schräg oben, keine Frontal- oder Seitenansichten.
 - **Licht immer von oben links**, Schatten fallen nach unten rechts. Jedes Objekt bekommt einen weichen Kontaktschatten.
+- **Schatten-Sichtprüfung rundum (Entsch. 86):** Vor jeder Abnahme das Gebäude rundherum (besonders 90°-Innenecken und Bereiche neben Treppen/Vorsprüngen) auf lückenlosen Kontaktschatten prüfen. Flache Bodensteine/Trittsteine werfen keinen eigenen Schatten.
+- **Sockel & Eingänge (Entsch. 86):** Gebäude mit erhöhtem Naturstein-Sockel bekommen am Eingang eine kleine bündige Stufe oder Schwelle bis auf den Boden (an geschlossenen Seitenwänden ohne Tür nicht nötig; Bewohner betreten wie bei Hay Day keine Werkstätten).
 - **Bodenlinie & Kachel-Zentrierung (Entsch. 72):** Jedes Bild ist eng zugeschnitten. Unten sind höchstens 4 % leer, sonst schwebt das Objekt. Der Bodenpunkt und der sichtbare Fuß (z. B. Laternenmast, Baumstamm) sitzen **exakt mittig** auf der Grundfläche und sauber im isometrischen 2:1-Winkel (nichts wirkt schief).
 - **Handy-Klarheit (Hay Day / Clash of Clans, Entsch. 72):** Jedes Objekt bleibt auch auf dem kleinen Handy-Bildschirm sofort erkennbar – klare Silhouetten, deutliche Formen, nicht zu winzig oder überladen (z. B. Schlitten mit Rentieren klar lesbar).
 - Nichts ragt auf Wege, Wasser oder Zäune (prüft der Logik-Kern bei jeder Platzierung).
@@ -50,7 +52,7 @@ Geprüft wird automatisch mit `python scripts/pruefe_assets.py`. Es wird nur ver
 ## 6. Bildqualität
 - Gleiche Detail-Dichte und Linienstärke bei allen Bildern, kein Objekt wirkt wie aus einem anderen Spiel.
 - Mindestens 1,6 Bildpunkte je Weltpunkt, damit es auf Retina-Displays scharf bleibt.
-- Freigestellt (durchsichtiger Hintergrund), kein Rand und kein Farbsaum, kein Text im Bild, keine Wasserzeichen und kein „Made with AI“.
+- **Freistellen & Farben (Entsch. 86):** Freigestellt (durchsichtiger Hintergrund), kein Rand und kein Farbsaum, kein Text im Bild, keine Wasserzeichen und kein „Made with AI“. Freistellen immer über strengen Rand-Flood-Fill (`#FF00FF`-Toleranz eng), nie mit globalem Innen-Keying auf rosa/violette Objektteile; in Weihnachtsmotiven möglichst kein knalliges Pink/Magenta nutzen und jedes freigestellte Bild sofort auf ungewollte Alpha-Löcher prüfen.
 - Jahreszeiten-fähig: Schnee und Deko möglichst als eigene Ebene, damit später Herbst/Frühling-Varianten möglich sind.
 
 ## 6a. Mut und Charakter (Hannes 23.11.2026: „alles gleich ist langweilig“)

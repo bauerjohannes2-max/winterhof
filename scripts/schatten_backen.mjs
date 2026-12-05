@@ -47,6 +47,39 @@ async function blur(buf, w, h, sigma) {
   return out;
 }
 
+/** Filtert bei `kontakt` kleine abgetrennte flache Bodenelemente (< 3 % Fläche, z. B. Trittsteine) heraus. */
+function filterMainBody(data, W, H) {
+  const n = W * H;
+  const visited = new Uint8Array(n);
+  const queue = new Int32Array(n);
+  const comps = [];
+  let totalPx = 0;
+  for (let i = 0; i < n; i++) {
+    if (data[i] <= 127 || visited[i]) continue;
+    let head = 0, tail = 0;
+    queue[tail++] = i;
+    visited[i] = 1;
+    while (head < tail) {
+      const idx = queue[head++];
+      const x = idx % W;
+      const y = (idx - x) / W;
+      if (x > 0 && data[idx - 1] > 127 && !visited[idx - 1]) { visited[idx - 1] = 1; queue[tail++] = idx - 1; }
+      if (x + 1 < W && data[idx + 1] > 127 && !visited[idx + 1]) { visited[idx + 1] = 1; queue[tail++] = idx + 1; }
+      if (y > 0 && data[idx - W] > 127 && !visited[idx - W]) { visited[idx - W] = 1; queue[tail++] = idx - W; }
+      if (y + 1 < H && data[idx + W] > 127 && !visited[idx + W]) { visited[idx + W] = 1; queue[tail++] = idx + W; }
+    }
+    totalPx += tail;
+    comps.push(queue.slice(0, tail));
+  }
+  const minArea = Math.max(24, Math.round(totalPx * 0.03));
+  const out = Buffer.alloc(n);
+  for (const comp of comps) {
+    if (comp.length < minArea) continue;
+    for (let k = 0; k < comp.length; k++) out[comp[k]] = data[comp[k]];
+  }
+  return out;
+}
+
 async function backe(file, heightTiles, mode, out, fw = 1, fh = 1) {
   const meta = await sharp(join(SRC, file)).metadata();
   const sw = Math.max(1, Math.round((meta.width ?? 1) * SCALE));
@@ -58,6 +91,7 @@ async function backe(file, heightTiles, mode, out, fw = 1, fh = 1) {
     .raw()
     .toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height, T = H / heightTiles;
+  const bodyData = mode === 'kontakt' ? filterMainBody(data, W, H) : data;
   const m = Math.round(PAD * Math.max(W, H));
   const CW = W + 2 * m, CH = H + m;
 
@@ -66,7 +100,7 @@ async function backe(file, heightTiles, mode, out, fw = 1, fh = 1) {
   const colFoot = new Int32Array(W).fill(-1);
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
-      if (data[y * W + x] > 127) {
+      if (bodyData[y * W + x] > 127) {
         foot = y;
         colFoot[x] = y;
         if (x < x0) x0 = x;
@@ -102,7 +136,7 @@ async function backe(file, heightTiles, mode, out, fw = 1, fh = 1) {
   for (let y = 0; y < H && y + dy < CH; y++) {
     for (let x = 0; x < W; x++) {
       const dstX = x + m + dx;
-      if (dstX >= 0 && dstX < CW) p[(y + dy) * CW + dstX] = data[y * W + x];
+      if (dstX >= 0 && dstX < CW) p[(y + dy) * CW + dstX] = bodyData[y * W + x];
     }
   }
   const k = await blur(p, CW, CH, K.blur * T);

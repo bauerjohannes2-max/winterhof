@@ -41,7 +41,7 @@ Vorbild: Hay Day (Bilder bringen ihren Boden mit) und Clash of Clans (jede Grund
 | `sprites.<bild>.shadow` | Schatten: `kontakt` (Linie an der Unterkante), `fleck` (Linie + weicher Fleck, Bäume/Laternen/Tiere) oder `bild` (Bild bringt Schatten selbst mit) |
 
 - **Eingebauter Vorplatz (Hay Day):** Neue Gebäudebilder bringen ihren eigenen Boden mit (Pflaster, Trittspur, Säcke, Schneewehe). Er reicht höchstens eine Viertelkachel über die Grundfläche hinaus und läuft im Bild weich aus.
-- **Schattenbilder (Baustein 7):** `scripts/schatten_backen.mjs` rechnet vor jedem Bündeln aus der Bildform jedes Objekts ein Schattenbild (halbe Auflösung, nach `art_src/spiel{m}/schatten{tps}/`, nicht versioniert; Maße als Anteil der Kachel, wie Skizze `scripts/standflaeche_skizze.py` Runde 3). Im Spiel liegt es mit demselben Bodenpunkt unter dem Objekt, Farbe kühles Blaugrau per Tönung.
+- **Schattenbilder (Baustein 7 & Entsch. 86):** `scripts/schatten_backen.mjs` rechnet vor jedem Bündeln aus der Bildform jedes Objekts ein Schattenbild (halbe Auflösung, nach `art_src/spiel{m}/schatten{tps}/`, nicht versioniert; Maße als Anteil der Kachel, wie Skizze `scripts/standflaeche_skizze.py` Runde 3). Bei `kontakt` filtert `schatten_backen.mjs` kleine abgetrennte flache Bodenelemente (`< 3 %` Fläche, z. B. Trittsteine) heraus, damit flache Steine keinen Schatten werfen und Wand-/Innenecken-Schatten dahinter (z. B. 90°-L-Ecken neben Treppen) durchgehend bleiben. Im Spiel liegt das Schattenbild mit demselben Bodenpunkt unter dem Objekt, Farbe kühles Blaugrau per Tönung.
 - Nichts ragt auf Wege oder fremde Grundflächen (prüft der Kern).
 
 ## 5. Licht und Schatten
