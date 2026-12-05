@@ -3,7 +3,7 @@
 // ============================================================================
 import raw from '../content/winterhof.json';
 import type {
-  AnimalDef, DecoDef, DriftRules, Footprint, GoalDef, GondolaRules, ItemDef, LandRules, LevelDef,
+  AnimalDef, DecoDef, DriftRules, FishingRules, Footprint, GoalDef, GondolaRules, ItemDef, LandRules, LevelDef,
   MapObject, MaterialRules, ObstacleDef, OrderRules, PenDef, SizeDef, StationDef, StorageDef, StorageKind, ToolRules
 } from './types';
 
@@ -28,6 +28,7 @@ export interface ContentPack {
   storage: Record<StorageKind, StorageDef>;
   materials: MaterialRules;
   gondola: GondolaRules;
+  fishing: FishingRules;
   orders: OrderRules;
   /** Jedes weitere Tier derselben Art kostet cost * (1 + animalCostStep * Anzahl) */
   animalCostStep: number;
@@ -132,7 +133,7 @@ export function validateContent(c: ContentPack = CONTENT): string[] {
   for (const [id, s] of Object.entries(c.stations)) {
     for (const r of s.recipes) if (c.items[r]?.station !== id) errs.push(`Station ${id}: Rezept ${r} gehört nicht dazu`);
   }
-  for (const id of [...c.materials.storage, ...c.materials.land]) {
+  for (const id of [...c.materials.storage, ...c.materials.land, ...c.materials.fishing]) {
     if (c.items[id]?.category !== 'material') errs.push(`Baumaterial ${id} fehlt oder ist kein Material`);
   }
   for (const id of c.land.materials) if (c.items[id]?.category !== 'material') errs.push(`Land-Material ${id} fehlt oder ist kein Material`);
@@ -176,6 +177,16 @@ export function validateContent(c: ContentPack = CONTENT): string[] {
   if (c.loadingTips.length < 5) errs.push('loadingTips: mindestens 5 Tipps');
   for (const t of c.loadingTips) if (!t.trim() || t.length > 90) errs.push(`loadingTips: Tipp leer oder länger als 90 Zeichen (am Handy nicht lesbar): ${t}`);
   if (!(c.gondola.unlockLevel >= 1 && c.gondola.crates >= 1)) errs.push('gondola: unlockLevel oder crates ungültig');
+  const f = c.fishing;
+  if (!(f && f.unlockLevel >= 1 && f.startSpots >= 1 && f.maxSpots >= f.startSpots && f.catchSeconds > 0)) {
+    errs.push('fishing: Grundregeln ungültig');
+  } else {
+    if (!c.items[f.spotDrillTool]) errs.push(`fishing: spotDrillTool ${f.spotDrillTool} fehlt`);
+    for (const ing of Object.keys(f.baitIngredients)) if (!c.items[ing]) errs.push(`fishing: Köder-Zutat ${ing} fehlt`);
+    if (f.catches.length === 0 || f.catches.some((x) => !c.items[x.item] || !(x.weight > 0))) {
+      errs.push('fishing: catches ungültig');
+    }
+  }
   return errs;
 }
 

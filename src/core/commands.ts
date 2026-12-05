@@ -8,6 +8,7 @@ import { clearCost, decoPrice, nextPlotPrice, obstacleDef, plotStatus } from './
 import { buildOccupancy, canPlace, isPlotOwned, tileKey } from './map';
 import { composeOrder, makeableItems } from './orders';
 import { createDockedGondola, isGondolaFull, rollGondolaBonusMaterials } from './gondola';
+import { createInitialFishingState, rollFishCatch, rollFishingTreasure } from './fishing';
 import { nextRandom, pick, randInt } from './rng';
 import { terrainMap } from './terrain';
 import {
@@ -182,6 +183,7 @@ export function advanceTime(state: GameState, nowRaw: number): { state: GameStat
   fillOrders(c);
   growDrifts(c);
   tickGondola(c);
+  tickFishing(c);
 
   for (const g of allGoals()) if (goalReady(s, g) && !state.claimedGoals.includes(g.id) && !goalReady(state, g)) {
     c.ev.push({ type: 'goalReady', goalId: g.id });
@@ -245,6 +247,19 @@ function tickGondola(c: Ctx) {
   if (c.s.gondola.status === 'away' && c.now >= c.s.gondola.untilAt) {
     c.s.gondola = createDockedGondola(c.s, c.now, c.s.gondola.deliveries);
     c.ev.push({ type: 'gondolaArrived' });
+  }
+}
+
+function tickFishing(c: Ctx) {
+  const cfg = CONTENT.fishing;
+  if (c.s.level < cfg.unlockLevel) return;
+  if (!c.s.fishing) {
+    c.s.fishing = createInitialFishingState();
+  }
+  for (const spot of c.s.fishing.spots) {
+    if (spot.status === 'fishing' && c.now >= spot.readyAt) {
+      spot.status = 'ready';
+    }
   }
 }
 
@@ -723,6 +738,66 @@ function run(c: Ctx, cmd: Command): void {
       c.ev.push({ type: 'gondolaDeparted', deliveries: g.deliveries });
       return;
     }
+    case 'castFishingLine': {
+      const cfg = CONTENT.fishing;
+      requireLevel(s, cfg.unlockLevel, 'Eisfischen am Sternsee');
+      if (!s.fishing) s.fishing = createInitialFishingState();
+      const spot = s.fishing.spots.find((x) => x.id === cmd.spotId) ?? fail('not_found', 'Eisloch nicht gefunden.');
+      if (spot.status !== 'idle') fail('busy', 'In diesem Eisloch wird bereits geangelt.');
+      spend(c, cfg.baitIngredients);
+      const readyAt = c.now + cfg.catchSeconds * 1000;
+      spot.status = 'fishing';
+      spot.readyAt = readyAt;
+      spot.catchItem = rollFishCatch(s);
+      spot.treasure = rollFishingTreasure(s);
+      c.ev.push({ type: 'fishingLineCast', spotId: spot.id, readyAt });
+      return;
+    }
+    case 'collectFishingSpot': {
+      const cfg = CONTENT.fishing;
+      requireLevel(s, cfg.unlockLevel, 'Eisfischen am Sternsee');
+      const f = s.fishing ?? fail('not_found', 'Noch keine Eislöcher vorhanden.');
+      const spot = f.spots.find((x) => x.id === cmd.spotId) ?? fail('not_found', 'Eisloch nicht gefunden.');
+      if (spot.status === 'fishing' && c.now >= spot.readyAt) spot.status = 'ready';
+      const fishId = spot.status === 'ready' && spot.catchItem ? spot.catchItem : fail('not_ready', 'Noch nichts am Haken.');
+      gain(c, { [fishId]: 1 }, 'fishing');
+      addXp(c, CONTENT.items[fishId]?.xp ?? 0, 'fishing');
+      const treasureOut = spot.treasure ? { ...spot.treasure } : null;
+      if (treasureOut) {
+        addCoins(c, treasureOut.coins, 'fishing');
+        addXp(c, treasureOut.xp, 'fishing');
+        if (treasureOut.item) {
+          if (storageFree(s, 'barn') >= 1) {
+            gain(c, { [treasureOut.item]: 1 }, 'fishing');
+          } else {
+            delete treasureOut.item;
+          }
+        }
+        f.treasuresFound++;
+      }
+      f.totalCaught++;
+      stat(c, 'fishCaught');
+      spot.status = 'idle';
+      spot.readyAt = 0;
+      spot.catchItem = null;
+      spot.treasure = null;
+      c.ev.push({ type: 'fishCaught', spotId: spot.id, item: fishId, treasure: treasureOut });
+      maybeFind(c, 'fishing', CONTENT.materials.dropChance);
+      return;
+    }
+    case 'unlockFishingSpot': {
+      const cfg = CONTENT.fishing;
+      requireLevel(s, cfg.unlockLevel, 'Eisfischen am Sternsee');
+      if (!s.fishing) s.fishing = createInitialFishingState();
+      if (s.fishing.unlockedSpots >= cfg.maxSpots) fail('limit', `Maximal ${cfg.maxSpots} Eislöcher.`);
+      if (cmd.buyTool) payCoins(c, cfg.spotInstantCoins);
+      else spend(c, { [cfg.spotDrillTool]: 1 });
+      const nextId = s.fishing.unlockedSpots + 1;
+      s.fishing.unlockedSpots = nextId;
+      s.fishing.spots.push({ id: nextId, status: 'idle', readyAt: 0, catchItem: null, treasure: null });
+      c.ev.push({ type: 'fishingSpotUnlocked', unlockedSpots: nextId });
+      return;
+    }
     default: {
       const never: never = cmd;
       fail('invalid', `Unbekannter Befehl ${(never as { type: string }).type}`);
@@ -734,7 +809,7 @@ function run(c: Ctx, cmd: Command): void {
 function maybeFind(c: Ctx, at: string, chance: number) {
   const m = CONTENT.materials;
   if (nextRandom(c.s) >= chance) return;
-  const pool = [...CONTENT.tools.items, ...(c.s.level >= m.fromLevel ? [...m.storage, ...m.land] : [])]
+  const pool = [...CONTENT.tools.items, ...(c.s.level >= m.fromLevel ? [...m.storage, ...m.land, ...m.fishing] : [])]
     .filter((id) => (CONTENT.items[id]?.unlockLevel ?? 99) <= c.s.level);
   if (pool.length === 0 || storageFree(c.s, 'barn') < 1) return;
   const item = pick(c.s, pool);

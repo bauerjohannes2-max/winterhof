@@ -160,7 +160,7 @@ export function buildZooState(content, nowMs) {
   const inv = {
     ...s.inventory,
     wheat: 25, berries: 20, egg: 15, wool: 10, butterplaetzchen: 8, starmilk: 8,
-    shovel: 12, pickaxe: 12, mallet: 12, land_deed: 12, nail: 12, board: 12
+    shovel: 12, pickaxe: 12, mallet: 12, land_deed: 12, nail: 12, board: 12, ice_auger: 2
   };
 
   return {
@@ -197,6 +197,16 @@ export function buildZooState(content, nowMs) {
         { item: 'butterplaetzchen', qty: 2, coins: 46, xp: 24, filled: false },
         { item: 'starmilk', qty: 2, coins: 34, xp: 18, filled: false }
       ]
+    },
+    fishing: {
+      unlockedSpots: 3,
+      spots: [
+        { id: 1, status: 'ready', readyAt: nowMs - 10_000, catchItem: 'carp_gold', treasure: { kind: 'lost_gift', coins: 90, xp: 30, item: 'shingle' } },
+        { id: 2, status: 'fishing', readyAt: nowMs + 90_000, catchItem: 'trout_alpine', treasure: null },
+        { id: 3, status: 'idle', readyAt: 0, catchItem: null, treasure: null }
+      ],
+      totalCaught: 4,
+      treasuresFound: 1
     },
     daily: { lastDay: null, streak: 0 },
     discovered: Object.keys(inv),

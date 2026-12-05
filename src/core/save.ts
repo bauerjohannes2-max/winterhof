@@ -88,7 +88,8 @@ function repair(s: GameState, nowMs: number): GameState {
     daily: { ...base.daily, ...(s.daily ?? {}) },
     storage: { ...base.storage, ...(s.storage ?? {}) },
     stand: Array.from({ length: CONTENT.stand.slots }, (_, i) => s.stand?.[i] ?? null),
-    gondola: s.gondola ?? null
+    gondola: s.gondola ?? null,
+    fishing: s.fishing ?? null
   };
   out.coins = Math.max(0, Math.floor(Number(out.coins) || 0));
   out.xp = Math.max(0, Math.floor(Number(out.xp) || 0));

@@ -11,7 +11,7 @@ import {
 } from '../../core';
 import type { HudMenuKind } from './hud';
 import {
-  barnIconSvg, coinIconSvg, crossIconSvg, gondolaIconSvg, ordersIconSvg, settingsIconSvg, siloIconSvg,
+  barnIconSvg, coinIconSvg, crossIconSvg, fishingIconSvg, gondolaIconSvg, ordersIconSvg, settingsIconSvg, siloIconSvg,
   starLevelIconSvg, visitorIconSvg
 } from './uiIcons';
 
@@ -100,7 +100,7 @@ export class HudMenus {
       this.renderStorage(kind === 'silo' ? 'silo' : 'barn', state);
       return;
     }
-    if (kind === 'auftraege' || kind === 'bergbahn' || kind === 'ziele') {
+    if (kind === 'auftraege' || kind === 'bergbahn' || kind === 'sternsee' || kind === 'ziele') {
       this.renderOrdersOrGoals(kind, state, now);
       return;
     }
@@ -192,10 +192,11 @@ export class HudMenus {
     });
   }
 
-  private renderOrdersOrGoals(tab: 'auftraege' | 'bergbahn' | 'ziele', state: Readonly<GameState>, now: number): void {
+  private renderOrdersOrGoals(tab: 'auftraege' | 'bergbahn' | 'sternsee' | 'ziele', state: Readonly<GameState>, now: number): void {
     const tabs = `<div class="hm-tabs">
       <button type="button" class="bd-tab${tab === 'auftraege' ? ' aktiv' : ''}" data-hm-open="auftraege">Aufträge</button>
       <button type="button" class="bd-tab${tab === 'bergbahn' ? ' aktiv' : ''}" data-hm-open="bergbahn">Bergbahn</button>
+      <button type="button" class="bd-tab${tab === 'sternsee' ? ' aktiv' : ''}" data-hm-open="sternsee">Sternsee</button>
       <button type="button" class="bd-tab${tab === 'ziele' ? ' aktiv' : ''}" data-hm-open="ziele">Ziele</button>
     </div>`;
 
@@ -274,6 +275,11 @@ export class HudMenus {
 
     if (tab === 'bergbahn') {
       this.renderGondola(state, now, tabs);
+      return;
+    }
+
+    if (tab === 'sternsee') {
+      this.renderFishing(state, now, tabs);
       return;
     }
 
@@ -385,6 +391,134 @@ export class HudMenus {
     }
     this.modal.querySelector('[data-gondola-launch]')?.addEventListener('click', () => {
       this.run({ type: 'launchGondola' }, full ? 'Gondel unterwegs! Bonus erhalten!' : 'Gondel auf dem Weg');
+    });
+  }
+
+  private renderFishing(state: Readonly<GameState>, now: number, tabs: string): void {
+    const cfg = CONTENT.fishing;
+    if (state.level < cfg.unlockLevel) {
+      const fishNames = cfg.catches.map((c) => CONTENT.items[c.item]?.name ?? c.item).join(', ');
+      this.modal.innerHTML = `${this.headerHtml(fishingIconSvg(24), 'Sternsee', tabs)}
+        <div class="hm-inhalt">
+          <div class="hm-karte">
+            <div class="hm-k-kopf">
+              <strong>Ab Stufe ${cfg.unlockLevel} freigeschaltet</strong>
+              <span class="hm-belohnung">Fische &amp; Schatzfunde</span>
+            </div>
+            <div class="hm-sub">Am zugefrorenen Sternsee fängst du mit Teigködern (${Object.entries(cfg.baitIngredients).map(([id, q]) => `${q}× ${CONTENT.items[id]?.name ?? id}`).join(' + ')}) seltene Fische (${fishNames}) – mit etwas Glück hängt sogar ein verlorenes Geschenk oder eine Flaschenpost am Haken!</div>
+          </div>
+        </div>`;
+      this.wireCommon();
+      return;
+    }
+
+    const f = state.fishing ?? {
+      unlockedSpots: cfg.startSpots,
+      spots: Array.from({ length: cfg.startSpots }, (_, i) => ({
+        id: i + 1, status: 'idle' as const, readyAt: 0, catchItem: null, treasure: null
+      })),
+      totalCaught: 0,
+      treasuresFound: 0
+    };
+
+    const baitEntries = Object.entries(cfg.baitIngredients);
+    const hasBait = baitEntries.every(([id, q]) => (state.inventory[id] ?? 0) >= q);
+    const baitTxt = baitEntries.map(([id, q]) => {
+      const have = state.inventory[id] ?? 0;
+      const name = CONTENT.items[id]?.name ?? id;
+      return `<span class="hm-ware ${have >= q ? 'da' : 'fehlt'}">${name}: ${have}/${q}</span>`;
+    }).join('');
+    const augerHave = state.inventory[cfg.spotDrillTool] ?? 0;
+    const augerName = CONTENT.items[cfg.spotDrillTool]?.name ?? cfg.spotDrillTool;
+
+    const totalMs = cfg.catchSeconds * 1000;
+    const spotsHtml = f.spots.map((spot) => {
+      const ready = spot.status === 'ready' || (spot.status === 'fishing' && now >= spot.readyAt);
+      if (ready && spot.catchItem) {
+        const fishName = CONTENT.items[spot.catchItem]?.name ?? spot.catchItem;
+        const fishXp = CONTENT.items[spot.catchItem]?.xp ?? 0;
+        const treasureTag = spot.treasure
+          ? `<span class="hm-see-schatz">${spot.treasure.kind === 'lost_gift' ? 'Verlorenes Geschenk' : 'Flaschenpost'} (+${spot.treasure.coins} ${coinIconSvg(11)})</span>`
+          : '';
+        return `<div class="hm-kiste voll">
+          <div class="hm-kiste-kopf">
+            <strong>Eisloch #${spot.id}</strong>
+            <span class="hm-belohnung">+${fishXp} XP</span>
+          </div>
+          <div class="hm-see-fang"><strong>${fishName}</strong>${treasureTag}</div>
+          <div class="hm-kiste-fuss">
+            <span class="hm-ware da">Angebissen!</span>
+            <button type="button" class="ob-btn gold" data-fish-collect="${spot.id}"><span>Einholen</span></button>
+          </div>
+        </div>`;
+      }
+      if (spot.status === 'fishing') {
+        const rem = Math.max(0, spot.readyAt - now);
+        const pct = totalMs > 0 ? Math.min(100, Math.round(((totalMs - rem) / totalMs) * 100)) : 100;
+        return `<div class="hm-kiste">
+          <div class="hm-kiste-kopf">
+            <strong>Eisloch #${spot.id}</strong>
+            <span class="hm-sub">Noch ${formatDuration(rem)}</span>
+          </div>
+          <div class="fw-balken-spur"><div class="fw-balken" style="width:${pct}%"></div></div>
+          <div class="hm-sub">Angel hängt im Eiswasser…</div>
+        </div>`;
+      }
+      return `<div class="hm-kiste">
+        <div class="hm-kiste-kopf">
+          <strong>Eisloch #${spot.id}</strong>
+          <span class="hm-sub">${Math.round(cfg.catchSeconds / 60)} min</span>
+        </div>
+        <div class="hm-kiste-fuss">
+          <span class="hm-sub">Frei für Köder</span>
+          <button type="button" class="ob-btn gruen${hasBait ? '' : ' knapp'}" data-fish-cast="${spot.id}"><span>Auswerfen</span></button>
+        </div>
+      </div>`;
+    }).join('');
+
+    const canDrillMore = f.unlockedSpots < cfg.maxSpots;
+    const drillHtml = canDrillMore
+      ? `<div class="hm-ausbau">
+          <div>
+            <strong>Neues Eisloch #${f.unlockedSpots + 1} (${f.unlockedSpots}/${cfg.maxSpots})</strong>
+            <div class="hm-sub">${augerName}: ${augerHave}/1 · oder Sofortkauf ${cfg.spotInstantCoins} ${coinIconSvg(11)}</div>
+          </div>
+          <div class="hm-k-tasten">
+            ${augerHave >= 1
+              ? '<button type="button" class="ob-btn gruen" data-fish-unlock><span>Bohren</span></button>'
+              : `<button type="button" class="ob-btn gold${state.coins >= cfg.spotInstantCoins ? '' : ' knapp'}" data-fish-unlock-buy><span>${cfg.spotInstantCoins} ${coinIconSvg(12)}</span></button>`}
+          </div>
+        </div>`
+      : `<div class="hm-ausbau-voll">Alle ${cfg.maxSpots} Eislöcher am Sternsee geöffnet</div>`;
+
+    this.modal.innerHTML = `${this.headerHtml(fishingIconSvg(24), 'Sternsee', tabs)}
+      <div class="hm-kapazitaet">
+        <div class="hm-see-kopfzeile">
+          <span>Gefangen: ${f.totalCaught} · Schätze: ${f.treasuresFound} · ${augerName}: ${augerHave}×</span>
+          <div class="hm-waren">${baitTxt}</div>
+        </div>
+      </div>
+      <div class="hm-inhalt"><div class="hm-gondel-grid">${spotsHtml}</div></div>
+      ${drillHtml}`;
+
+    this.wireCommon();
+    for (const b of Array.from(this.modal.querySelectorAll<HTMLButtonElement>('[data-fish-cast]'))) {
+      b.addEventListener('click', () => {
+        const spotId = Number(b.dataset['fishCast']);
+        if (Number.isInteger(spotId)) this.run({ type: 'castFishingLine', spotId }, 'Köder ausgeworfen!');
+      });
+    }
+    for (const b of Array.from(this.modal.querySelectorAll<HTMLButtonElement>('[data-fish-collect]'))) {
+      b.addEventListener('click', () => {
+        const spotId = Number(b.dataset['fishCollect']);
+        if (Number.isInteger(spotId)) this.run({ type: 'collectFishingSpot', spotId }, 'Fang eingeholt!');
+      });
+    }
+    this.modal.querySelector('[data-fish-unlock]')?.addEventListener('click', () => {
+      this.run({ type: 'unlockFishingSpot' }, 'Neues Eisloch gebohrt!');
+    });
+    this.modal.querySelector('[data-fish-unlock-buy]')?.addEventListener('click', () => {
+      this.run({ type: 'unlockFishingSpot', buyTool: true }, 'Neues Eisloch gebohrt!');
     });
   }
 

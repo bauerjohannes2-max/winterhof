@@ -639,6 +639,9 @@ async function start(): Promise<void> {
         if (sleighObj) fieldEffects.spawnBurst(sleighObj, 0xffd76a, `Bergbahn-Bonus! +${ev.xp} XP`);
       } else if (ev.type === 'gondolaDeparted' && !gondolaBonusShown) {
         sound.playGondolaDepart();
+      } else if (ev.type === 'fishCaught') {
+        sound.playCollect();
+        if (ev.treasure) sound.playOrderDelivered();
       } else if (ev.type === 'objectPlaced' || ev.type === 'objectMoved') {
         sound.playPlace();
       }

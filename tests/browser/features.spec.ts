@@ -121,3 +121,64 @@ test('Hof-Besucher-Angebot (villagerOffer) ueber Besucher-Chip annehmen', async 
   await expect(page.locator('[data-hud-coins]')).toHaveText(String(startCoins + 25));
   expect(fehler).toEqual([]);
 });
+
+test('Sternsee-Eisfischen (Stufe 13): Koeder auswerfen, Fang mit Schatz einholen & Eisloch bohren', async ({ page }) => {
+  const fehler = collectErrors(page);
+  await page.goto('/');
+  const root = page.locator('#neu-root');
+  await expect(root).toHaveAttribute('data-bereit', '1');
+
+  const startCoins = await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('winterhof_save_v8') || '{}');
+    s.level = 13;
+    s.xp = 15000;
+    s.storage = { silo: 300, barn: 300 };
+    s.inventory.wheat = 10;
+    s.inventory.egg = 5;
+    s.inventory.ice_auger = 1;
+    s.fishing = {
+      unlockedSpots: 2,
+      spots: [
+        { id: 1, status: 'ready', readyAt: Date.now() - 5000, catchItem: 'carp_gold', treasure: { kind: 'lost_gift', coins: 90, xp: 30, item: 'shingle' } },
+        { id: 2, status: 'idle', readyAt: 0, catchItem: null, treasure: null }
+      ],
+      totalCaught: 0,
+      treasuresFound: 0
+    };
+    localStorage.setItem('winterhof_save_v8', JSON.stringify(s));
+    return s.coins as number;
+  });
+
+  await page.reload();
+  await expect(root).toHaveAttribute('data-bereit', '1');
+
+  await page.locator('[data-hud="auftraege"]').click();
+  const modal = page.locator('#hud-modal');
+  await modal.locator('[data-hm-open="sternsee"]').click();
+  await expect(modal).toContainText('Goldkarpfen');
+  await expect(modal).toContainText('Verlorenes Geschenk');
+
+  // 1. Fang + Schatz einholen
+  const collectBtn = modal.locator('[data-fish-collect="1"]');
+  expect((await collectBtn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await collectBtn.click();
+  await expect(modal).toContainText('Gefangen: 1 · Schätze: 1');
+  await expect(page.locator('[data-hud-coins]')).toHaveText(String(startCoins + 90));
+
+  // 2. Koeder auf Eisloch 2 auswerfen
+  await modal.locator('[data-fish-cast="2"]').click();
+  await expect(modal).toContainText('Angel hängt im Eiswasser');
+
+  // 3. Neues Eisloch #3 mit Eisbohrer oeffnen
+  await modal.locator('[data-fish-unlock]').click();
+  await expect(modal).toContainText('Eisloch #3');
+
+  // 4. Reload bestaetigt Persistenz
+  await page.reload();
+  await expect(root).toHaveAttribute('data-bereit', '1');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('winterhof_save_v8') || '{}'));
+  expect(saved.fishing?.unlockedSpots).toBe(3);
+  expect(saved.fishing?.totalCaught).toBe(1);
+  expect(saved.inventory?.carp_gold).toBe(1);
+  expect(fehler).toEqual([]);
+});

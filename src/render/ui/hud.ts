@@ -6,13 +6,13 @@
 // - Reine Funktion `computeHudSnapshot` unabhängig vom DOM testbar
 // ============================================================================
 import {
-  allGoals, goalReady, levelProgress, storageUsed, type GameState
+  allGoals, fishingReadyCount, goalReady, levelProgress, storageUsed, type GameState
 } from '../../core';
 import {
   barnIconSvg, coinIconSvg, ordersIconSvg, settingsIconSvg, siloIconSvg, starLevelIconSvg, visitorIconSvg
 } from './uiIcons';
 
-export type HudMenuKind = 'silo' | 'scheune' | 'auftraege' | 'bergbahn' | 'ziele' | 'menue';
+export type HudMenuKind = 'silo' | 'scheune' | 'auftraege' | 'bergbahn' | 'sternsee' | 'ziele' | 'menue';
 export type StorageStatus = 'ok' | 'warn' | 'full';
 
 export interface HudSnapshot {
@@ -32,6 +32,7 @@ export interface HudSnapshot {
   readonly fulfillableOrdersCount: number;
   readonly hasVillagerOffer: boolean;
   readonly gondolaFillableCount: number;
+  readonly fishingReadyCount: number;
 }
 
 function storageStatus(used: number, cap: number): StorageStatus {
@@ -55,6 +56,7 @@ export function computeHudSnapshot(state: Readonly<GameState>, now: number): Hud
   const gondolaFillableCount = state.gondola?.status === 'docked'
     ? state.gondola.crates.filter((c) => !c.filled && (state.inventory[c.item] ?? 0) >= c.qty).length
     : 0;
+  const fishReady = fishingReadyCount(state.fishing, now);
 
   return {
     level: lp.level,
@@ -72,7 +74,8 @@ export function computeHudSnapshot(state: Readonly<GameState>, now: number): Hud
     readyGoalsCount,
     fulfillableOrdersCount,
     hasVillagerOffer,
-    gondolaFillableCount
+    gondolaFillableCount,
+    fishingReadyCount: fishReady
   };
 }
 
@@ -208,7 +211,7 @@ export class HudView {
 
     this.visitorBtn.hidden = !snap.hasVillagerOffer;
 
-    const totalReady = snap.readyGoalsCount + snap.fulfillableOrdersCount + snap.gondolaFillableCount + (snap.hasVillagerOffer ? 1 : 0);
+    const totalReady = snap.readyGoalsCount + snap.fulfillableOrdersCount + snap.gondolaFillableCount + snap.fishingReadyCount + (snap.hasVillagerOffer ? 1 : 0);
     if (totalReady > 0) {
       this.ordersBadgeEl.hidden = false;
       this.ordersBadgeEl.textContent = String(totalReady);

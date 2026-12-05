@@ -8,8 +8,8 @@ export type ObjectId = string;
 export type Inventory = Record<ItemId, number>;
 
 export type StorageKind = 'silo' | 'barn';
-export type ItemCategory = 'crop' | 'animal' | 'crafted' | 'material' | 'tool';
-export type MaterialGroup = 'storage' | 'land';
+export type ItemCategory = 'crop' | 'animal' | 'crafted' | 'material' | 'tool' | 'fish';
+export type MaterialGroup = 'storage' | 'land' | 'fishing';
 
 // ---------------------------------------------------------------- Inhalte
 export interface ItemDef {
@@ -166,6 +166,7 @@ export interface MaterialRules {
   dropChance: number;
   storage: ItemId[];
   land: ItemId[];
+  fishing: ItemId[];
   /** Lagerausbau: je Material 1 + floor(Ausbaustufe / storageQtyEvery) */
   storageQtyEvery: number;
 }
@@ -215,6 +216,49 @@ export interface GondolaState {
   crates: GondolaCrate[];
   bonusClaimed: boolean;
   deliveries: number;
+}
+
+/** Eisfischen am Sternsee ab Stufe 13 (docs/INHALTSPLAN.md) */
+export interface FishingCatchDef {
+  item: ItemId;
+  weight: number;
+}
+
+export interface FishingRules {
+  unlockLevel: number;
+  startSpots: number;
+  maxSpots: number;
+  spotDrillTool: ItemId;
+  spotInstantCoins: number;
+  baitIngredients: Inventory;
+  catchSeconds: number;
+  treasureChance: number;
+  treasureCoinsMin: number;
+  treasureCoinsMax: number;
+  treasureXp: number;
+  catches: FishingCatchDef[];
+}
+
+export interface FishingTreasure {
+  kind: 'lost_gift' | 'bottle_mail';
+  coins: number;
+  xp: number;
+  item?: ItemId;
+}
+
+export interface FishingSpot {
+  id: number;
+  status: 'idle' | 'fishing' | 'ready';
+  readyAt: number;
+  catchItem: ItemId | null;
+  treasure: FishingTreasure | null;
+}
+
+export interface FishingState {
+  unlockedSpots: number;
+  spots: FishingSpot[];
+  totalCaught: number;
+  treasuresFound: number;
 }
 
 // ---------------------------------------------------------------- Karte
@@ -316,7 +360,7 @@ export interface VillagerOffer {
 export const STAT_KEYS = [
   'harvests', 'planted', 'crafted', 'collected', 'pets', 'fed', 'ordersDone',
   'standSales', 'landsUnlocked', 'chestsOpened', 'villagerDeals', 'storageUpgrades', 'obstaclesCleared',
-  'gondolaCrates', 'gondolaSent'
+  'gondolaCrates', 'gondolaSent', 'fishCaught'
 ] as const;
 export type StatKey = (typeof STAT_KEYS)[number];
 export type Stats = Record<StatKey, number>;
@@ -351,6 +395,7 @@ export interface GameState {
   villagerOffer: VillagerOffer | null;
   nextOfferAt: number;
   gondola?: GondolaState | null;
+  fishing?: FishingState | null;
 
   daily: { lastDay: string | null; streak: number };
   discovered: ItemId[];
@@ -404,7 +449,10 @@ export type Command =
   | { type: 'packGift'; items: Inventory }
   | { type: 'receiveGift'; parcelId: string; items: Inventory }
   | { type: 'fillGondolaCrate'; crateIndex: number }
-  | { type: 'launchGondola' };
+  | { type: 'launchGondola' }
+  | { type: 'castFishingLine'; spotId: number }
+  | { type: 'collectFishingSpot'; spotId: number }
+  | { type: 'unlockFishingSpot'; buyTool?: boolean };
 
 export type GameEvent =
   | { type: 'itemsGained'; items: Inventory; at?: ObjectId }
@@ -448,7 +496,10 @@ export type GameEvent =
   | { type: 'gondolaArrived' }
   | { type: 'gondolaDeparted'; deliveries: number }
   | { type: 'gondolaCrateFilled'; crateIndex: number; item: ItemId; qty: number }
-  | { type: 'gondolaBonusClaimed'; items: Inventory; xp: number };
+  | { type: 'gondolaBonusClaimed'; items: Inventory; xp: number }
+  | { type: 'fishingLineCast'; spotId: number; readyAt: number }
+  | { type: 'fishCaught'; spotId: number; item: ItemId; treasure: FishingTreasure | null }
+  | { type: 'fishingSpotUnlocked'; unlockedSpots: number };
 
 export type ErrorCode =
   | 'not_found' | 'invalid' | 'locked' | 'no_coins' | 'missing_items' | 'storage_full'

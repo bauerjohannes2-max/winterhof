@@ -48,6 +48,7 @@ describe('hud – computeHudSnapshot', () => {
     expect(snap.readyGoalsCount).toBeGreaterThanOrEqual(0);
     expect(snap.hasVillagerOffer).toBe(false);
     expect(snap.gondolaFillableCount).toBe(0);
+    expect(snap.fishingReadyCount).toBe(0);
 
     s.villagerOffer = { npc: 'hilde', item: 'wheat', qty: 1, coins: 10, xp: 5, expiresAt: now + 60_000 };
     s.gondola = {
@@ -60,8 +61,18 @@ describe('hud – computeHudSnapshot', () => {
         { item: 'berries', qty: 99, coins: 10, xp: 5, filled: false }
       ]
     };
+    s.fishing = {
+      unlockedSpots: 2,
+      spots: [
+        { id: 1, status: 'ready', readyAt: now - 1000, catchItem: 'carp_gold', treasure: null },
+        { id: 2, status: 'fishing', readyAt: now + 30_000, catchItem: 'carp_xmas', treasure: null }
+      ],
+      totalCaught: 0,
+      treasuresFound: 0
+    };
     const snap2 = computeHudSnapshot(s, now);
     expect(snap2.hasVillagerOffer).toBe(true);
     expect(snap2.gondolaFillableCount).toBe(1);
+    expect(snap2.fishingReadyCount).toBe(1);
   });
 });

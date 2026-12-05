@@ -230,6 +230,18 @@ export function visitorIconSvg(size = 22): string {
   </svg>`;
 }
 
+/** Eisblaues Eisloch mit goldenem Weihnachtskarpfen für das Eisfischen am Sternsee (Stufe 13). */
+export function fishingIconSvg(size = 24): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
+    <ellipse cx="14" cy="18.5" rx="10.5" ry="5.5" fill="#d9f1ff" stroke="#3a1906" stroke-width="2"/>
+    <ellipse cx="14" cy="18.5" rx="7.2" ry="3.2" fill="#2a79b8" stroke="#184770" stroke-width="1.3"/>
+    <path d="M8.5 14.5 C10 8.5, 18.5 8, 20.5 13 C18 15, 11 16, 8.5 14.5 Z" fill="#f7a828" stroke="#3a1906" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M20 12.8 L24 10 L23.5 15.5 Z" fill="#f36f21" stroke="#3a1906" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="11.8" cy="12" r="1.1" fill="#3a1906"/>
+    <path d="M12 4.5 V7.2 M10.6 5.8 H13.4" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>`;
+}
+
 const PATH_PALETTES: Record<string, { top: string; edge: string; speck: string }> = {
   path_snow: { top: '#f2f8ff', edge: '#b8d3eb', speck: '#ffffff' },
   path_gravel: { top: '#d2c2aa', edge: '#968268', speck: '#efe4d2' },

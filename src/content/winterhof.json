@@ -1941,6 +1941,62 @@
       "color": "#991B1B",
       "desc": "Bunter Nussknacker – knackt echte Walnüsse.",
       "storage": "barn"
+    },
+    "ice_auger": {
+      "id": "ice_auger",
+      "name": "Eisbohrer",
+      "category": "material",
+      "materialGroup": "fishing",
+      "sellPrice": 65,
+      "xp": 0,
+      "unlockLevel": 13,
+      "color": "#38BDF8",
+      "desc": "Bohrt ein neues Eisloch auf dem zugefrorenen Sternsee.",
+      "storage": "barn"
+    },
+    "carp_xmas": {
+      "id": "carp_xmas",
+      "name": "Weihnachtskarpfen",
+      "category": "fish",
+      "sellPrice": 48,
+      "xp": 18,
+      "unlockLevel": 13,
+      "color": "#EA580C",
+      "desc": "Prächtiger Winterkarpfen aus dem klaren Sternsee.",
+      "storage": "barn"
+    },
+    "trout_alpine": {
+      "id": "trout_alpine",
+      "name": "Alpenforelle",
+      "category": "fish",
+      "sellPrice": 62,
+      "xp": 22,
+      "unlockLevel": 13,
+      "color": "#60A5FA",
+      "desc": "Silbrig glänzende Forelle aus eisigem Bergwasser.",
+      "storage": "barn"
+    },
+    "char_winter": {
+      "id": "char_winter",
+      "name": "Winter-Saibling",
+      "category": "fish",
+      "sellPrice": 78,
+      "xp": 28,
+      "unlockLevel": 13,
+      "color": "#0EA5E9",
+      "desc": "Seltener Gebirgs-Saibling mit rotem Winterbauch.",
+      "storage": "barn"
+    },
+    "carp_gold": {
+      "id": "carp_gold",
+      "name": "Goldkarpfen",
+      "category": "fish",
+      "sellPrice": 165,
+      "xp": 55,
+      "unlockLevel": 13,
+      "color": "#FACC15",
+      "desc": "Legendärer goldschimmernder Glücksfang vom Sternsee.",
+      "storage": "barn"
     }
   },
   "cropIds": [
@@ -4106,6 +4162,9 @@
       "mallet",
       "boundary_stake"
     ],
+    "fishing": [
+      "ice_auger"
+    ],
     "storageQtyEvery": 3
   },
   "gondola": {
@@ -4118,5 +4177,27 @@
     "bonusXp": 60,
     "crateCoinFactor": 1.25,
     "crateXpFactor": 1.4
+  },
+  "fishing": {
+    "unlockLevel": 13,
+    "startSpots": 2,
+    "maxSpots": 6,
+    "spotDrillTool": "ice_auger",
+    "spotInstantCoins": 180,
+    "baitIngredients": {
+      "wheat": 2,
+      "egg": 1
+    },
+    "catchSeconds": 180,
+    "treasureChance": 0.14,
+    "treasureCoinsMin": 45,
+    "treasureCoinsMax": 120,
+    "treasureXp": 30,
+    "catches": [
+      { "item": "carp_xmas", "weight": 46 },
+      { "item": "trout_alpine", "weight": 30 },
+      { "item": "char_winter", "weight": 18 },
+      { "item": "carp_gold", "weight": 6 }
+    ]
   }
 }

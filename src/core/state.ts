@@ -71,6 +71,7 @@ export function createNewGame(nowMs: number, seed = 0x5eed1234): GameState {
     villagerOffer: null,
     nextOfferAt: nowMs + CONTENT.villagerOffers.intervalSeconds * 1000,
     gondola: null,
+    fishing: null,
     daily: { lastDay: null, streak: 0 },
     discovered: Object.keys(s.inventory),
     stats: emptyStats(),
