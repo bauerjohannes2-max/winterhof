@@ -5,13 +5,13 @@
 // - Einstellungen: Hof umbenennen, Ton/Musik-Schalter, Hilfsraster & Hofstatistik
 // ============================================================================
 import {
-  allGoals, CONTENT, goalReady, gondolaFilledCount, isGondolaFull, storageFree, storageOf,
-  storageUpgradeCost, storageUpgradeMaterials, storageUsed,
+  allGoals, CONTENT, goalReady, gondolaFilledCount, isGondolaFull, isMineReady, mineMissingCost,
+  storageFree, storageOf, storageUpgradeCost, storageUpgradeMaterials, storageUsed,
   type Command, type CommandResult, type GameState, type StorageKind
 } from '../../core';
 import type { HudMenuKind } from './hud';
 import {
-  barnIconSvg, coinIconSvg, crossIconSvg, fishingIconSvg, gondolaIconSvg, ordersIconSvg, settingsIconSvg, siloIconSvg,
+  barnIconSvg, coinIconSvg, crossIconSvg, fishingIconSvg, gondolaIconSvg, mineIconSvg, ordersIconSvg, settingsIconSvg, siloIconSvg,
   starLevelIconSvg, visitorIconSvg
 } from './uiIcons';
 
@@ -100,7 +100,7 @@ export class HudMenus {
       this.renderStorage(kind === 'silo' ? 'silo' : 'barn', state);
       return;
     }
-    if (kind === 'auftraege' || kind === 'bergbahn' || kind === 'sternsee' || kind === 'ziele') {
+    if (kind === 'auftraege' || kind === 'bergbahn' || kind === 'sternsee' || kind === 'stollen' || kind === 'ziele') {
       this.renderOrdersOrGoals(kind, state, now);
       return;
     }
@@ -192,11 +192,12 @@ export class HudMenus {
     });
   }
 
-  private renderOrdersOrGoals(tab: 'auftraege' | 'bergbahn' | 'sternsee' | 'ziele', state: Readonly<GameState>, now: number): void {
+  private renderOrdersOrGoals(tab: 'auftraege' | 'bergbahn' | 'sternsee' | 'stollen' | 'ziele', state: Readonly<GameState>, now: number): void {
     const tabs = `<div class="hm-tabs">
       <button type="button" class="bd-tab${tab === 'auftraege' ? ' aktiv' : ''}" data-hm-open="auftraege">Aufträge</button>
       <button type="button" class="bd-tab${tab === 'bergbahn' ? ' aktiv' : ''}" data-hm-open="bergbahn">Bergbahn</button>
       <button type="button" class="bd-tab${tab === 'sternsee' ? ' aktiv' : ''}" data-hm-open="sternsee">Sternsee</button>
+      <button type="button" class="bd-tab${tab === 'stollen' ? ' aktiv' : ''}" data-hm-open="stollen">Stollen</button>
       <button type="button" class="bd-tab${tab === 'ziele' ? ' aktiv' : ''}" data-hm-open="ziele">Ziele</button>
     </div>`;
 
@@ -280,6 +281,11 @@ export class HudMenus {
 
     if (tab === 'sternsee') {
       this.renderFishing(state, now, tabs);
+      return;
+    }
+
+    if (tab === 'stollen') {
+      this.renderMine(state, now, tabs);
       return;
     }
 
@@ -519,6 +525,101 @@ export class HudMenus {
     });
     this.modal.querySelector('[data-fish-unlock-buy]')?.addEventListener('click', () => {
       this.run({ type: 'unlockFishingSpot', buyTool: true }, 'Neues Eisloch gebohrt!');
+    });
+  }
+
+  private renderMine(state: Readonly<GameState>, now: number, tabs: string): void {
+    const cfg = CONTENT.mine;
+    const lootNames = cfg.loot.map((l) => CONTENT.items[l.item]?.name ?? l.item).join(', ');
+    if (state.level < cfg.unlockLevel) {
+      this.modal.innerHTML = `${this.headerHtml(mineIconSvg(24), 'Schneestollen', tabs)}
+        <div class="hm-inhalt">
+          <div class="hm-karte">
+            <div class="hm-k-kopf">
+              <strong>Ab Stufe ${cfg.unlockLevel} freigeschaltet</strong>
+              <span class="hm-belohnung">${cfg.minFinds}–${cfg.maxFinds} Erze je Fahrt</span>
+            </div>
+            <div class="hm-sub">Schicke eine Lore mit Spitzhacke und Grubenlampe in den Nordhang-Stollen und fördere wertvolle Rohstoffe (${lootNames}).</div>
+          </div>
+        </div>`;
+      this.wireCommon();
+      return;
+    }
+
+    const m = state.mine ?? { status: 'idle' as const, readyAt: 0, pendingLoot: {}, tripsCompleted: 0, totalFinds: 0 };
+    const ready = isMineReady(m, now);
+    const cost = mineMissingCost(state);
+    const hasAll = Object.keys(cost.missing).length === 0;
+    const costChips = Object.entries(cfg.costItems).map(([id, qty]) => {
+      const have = state.inventory[id] ?? 0;
+      const name = CONTENT.items[id]?.name ?? id;
+      return `<span class="hm-ware ${have >= qty ? 'da' : 'fehlt'}">${name}: ${have}/${qty}</span>`;
+    }).join('');
+    const oreStock = cfg.loot.map((l) => {
+      const name = CONTENT.items[l.item]?.name ?? l.item;
+      return `<span class="hm-ware da">${name}: ${state.inventory[l.item] ?? 0}×</span>`;
+    }).join('');
+
+    let cardHtml = '';
+    if (ready) {
+      const lootHtml = Object.entries(m.pendingLoot).map(([id, q]) => {
+        const name = CONTENT.items[id]?.name ?? id;
+        return `<span class="hm-ware da">${q}× ${name}</span>`;
+      }).join('');
+      cardHtml = `<div class="hm-karte bereit">
+        <div class="hm-k-kopf">
+          <strong>Lore ist zurückgekehrt!</strong>
+          <span class="hm-belohnung">+${cfg.tripXp} XP + Erz-XP</span>
+        </div>
+        <div class="hm-waren">${lootHtml}</div>
+        <div class="hm-k-tasten">
+          <button type="button" class="ob-btn gold" data-mine-collect><span>Funde ausladen</span></button>
+        </div>
+      </div>`;
+    } else if (m.status === 'mining') {
+      const totalMs = cfg.tripSeconds * 1000;
+      const rem = Math.max(0, m.readyAt - now);
+      const pct = totalMs > 0 ? Math.min(100, Math.round(((totalMs - rem) / totalMs) * 100)) : 100;
+      cardHtml = `<div class="hm-karte warten">
+        <div class="hm-k-kopf">
+          <strong>Lore fährt durch den Schneestollen…</strong>
+          <span class="hm-sub">Noch ${formatDuration(rem)}</span>
+        </div>
+        <div class="fw-balken-spur"><div class="fw-balken" style="width:${pct}%"></div></div>
+      </div>`;
+    } else {
+      cardHtml = `<div class="hm-karte">
+        <div class="hm-k-kopf">
+          <strong>Nächste Stollenfahrt (${Math.round(cfg.tripSeconds / 60)} min)</strong>
+          <span class="hm-belohnung">${cfg.minFinds}–${cfg.maxFinds} Funde</span>
+        </div>
+        <div class="hm-waren">${costChips}</div>
+        <div class="hm-k-tasten">
+          ${hasAll
+            ? '<button type="button" class="ob-btn gruen" data-mine-start><span>Lore losschicken</span></button>'
+            : `<button type="button" class="ob-btn gold${state.coins >= cost.coins ? '' : ' knapp'}" data-mine-start-buy><span>Mit Sofortkauf (${cost.coins} ${coinIconSvg(12)})</span></button>`}
+        </div>
+      </div>`;
+    }
+
+    this.modal.innerHTML = `${this.headerHtml(mineIconSvg(24), 'Schneestollen', tabs)}
+      <div class="hm-kapazitaet">
+        <div class="hm-see-kopfzeile">
+          <span>Fahrten: ${m.tripsCompleted} · Funde gesamt: ${m.totalFinds}</span>
+          <div class="hm-waren">${oreStock}</div>
+        </div>
+      </div>
+      <div class="hm-inhalt">${cardHtml}</div>`;
+
+    this.wireCommon();
+    this.modal.querySelector('[data-mine-start]')?.addEventListener('click', () => {
+      this.run({ type: 'startMineTrip' }, 'Lore in den Schneestollen geschickt!');
+    });
+    this.modal.querySelector('[data-mine-start-buy]')?.addEventListener('click', () => {
+      this.run({ type: 'startMineTrip', buyMissing: true }, 'Lore in den Schneestollen geschickt!');
+    });
+    this.modal.querySelector('[data-mine-collect]')?.addEventListener('click', () => {
+      this.run({ type: 'collectMineTrip' }, 'Stollen-Funde ausgeladen!');
     });
   }
 

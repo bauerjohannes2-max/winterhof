@@ -22,7 +22,7 @@ export function generateGondolaCrates(s: GameState): GondolaCrate[] {
   const cfg = CONTENT.gondola;
   const pool = [...makeableItems(s)].filter((id) => {
     const it = CONTENT.items[id];
-    return Boolean(it && !['material', 'tool'].includes(it.category));
+    return Boolean(it && !['material', 'tool', 'ore', 'fish'].includes(it.category));
   });
   const fallback: ItemId[] = pool.length > 0 ? pool : ['wheat'];
   const unused = [...fallback];

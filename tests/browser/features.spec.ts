@@ -182,3 +182,55 @@ test('Sternsee-Eisfischen (Stufe 13): Koeder auswerfen, Fang mit Schatz einholen
   expect(saved.inventory?.carp_gold).toBe(1);
   expect(fehler).toEqual([]);
 });
+
+test('Schneestollen (Stufe 16): Funde ausladen, neue Lore schicken & ueber Reload behalten', async ({ page }) => {
+  const fehler = collectErrors(page);
+  await page.goto('/');
+  const root = page.locator('#neu-root');
+  await expect(root).toHaveAttribute('data-bereit', '1');
+
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('winterhof_save_v8') || '{}');
+    s.level = 16;
+    s.xp = 45000;
+    s.storage = { silo: 300, barn: 300 };
+    s.inventory.pickaxe = 2;
+    s.inventory.mine_lamp = 1;
+    s.mine = {
+      status: 'ready',
+      readyAt: Date.now() - 5000,
+      pendingLoot: { coal: 2, rock_crystal: 1, gold_ore: 1 },
+      tripsCompleted: 0,
+      totalFinds: 0
+    };
+    localStorage.setItem('winterhof_save_v8', JSON.stringify(s));
+  });
+
+  await page.reload();
+  await expect(root).toHaveAttribute('data-bereit', '1');
+
+  await page.locator('[data-hud="auftraege"]').click();
+  const modal = page.locator('#hud-modal');
+  await modal.locator('[data-hm-open="stollen"]').click();
+  await expect(modal).toContainText('Lore ist zurückgekehrt!');
+  await expect(modal).toContainText('Alpengold');
+
+  const collectBtn = modal.locator('[data-mine-collect]');
+  expect((await collectBtn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await collectBtn.click();
+  await expect(modal).toContainText('Fahrten: 1 · Funde gesamt: 4');
+
+  const startBtn = modal.locator('[data-mine-start]');
+  expect((await startBtn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await startBtn.click();
+  await expect(modal).toContainText('Lore fährt durch den Schneestollen');
+
+  await page.reload();
+  await expect(root).toHaveAttribute('data-bereit', '1');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('winterhof_save_v8') || '{}'));
+  expect(saved.mine?.status).toBe('mining');
+  expect(saved.mine?.tripsCompleted).toBe(1);
+  expect(saved.inventory?.coal).toBe(2);
+  expect(saved.inventory?.gold_ore).toBe(1);
+  expect(fehler).toEqual([]);
+});

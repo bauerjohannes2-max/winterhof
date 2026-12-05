@@ -642,6 +642,10 @@ async function start(): Promise<void> {
       } else if (ev.type === 'fishCaught') {
         sound.playCollect();
         if (ev.treasure) sound.playOrderDelivered();
+      } else if (ev.type === 'mineTripStarted') {
+        sound.playClear();
+      } else if (ev.type === 'mineTripCollected') {
+        sound.playOrderDelivered();
       } else if (ev.type === 'objectPlaced' || ev.type === 'objectMoved') {
         sound.playPlace();
       }

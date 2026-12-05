@@ -4,7 +4,7 @@
 // ============================================================================
 import type { PenAnimal } from '../../core';
 
-export type AnimalSpecies = 'chicken' | 'owl' | 'sheep' | 'donkey' | 'reindeer';
+export type AnimalSpecies = 'chicken' | 'owl' | 'sheep' | 'donkey' | 'reindeer' | 'bee';
 
 /** Natürliche Blickrichtung je Tier-Sprite (+1 = rechts, -1 = links) */
 export const ANIMAL_FACING: Record<string, 1 | -1> = {
@@ -12,7 +12,8 @@ export const ANIMAL_FACING: Record<string, 1 | -1> = {
   owl: 1,
   sheep: -1,
   donkey: 1,
-  reindeer: 1
+  reindeer: 1,
+  bee: 1
 };
 
 /** Produkt-Overlay je hergestelltem Tierprodukt (art.overlays in winterhof.json) */
@@ -21,7 +22,8 @@ export const ANIMAL_BADGE: Record<string, string> = {
   starmilk: 'badge_starmilk',
   wool: 'badge_wool',
   firewood: 'badge_firewood',
-  letter: 'badge_letter'
+  letter: 'badge_letter',
+  honeycomb: 'badge_honeycomb'
 };
 
 const WALK_SPEED: Record<string, number> = {
@@ -29,7 +31,8 @@ const WALK_SPEED: Record<string, number> = {
   owl: 0.34,
   sheep: 0.36,
   donkey: 0.40,
-  reindeer: 0.44
+  reindeer: 0.44,
+  bee: 0.42
 };
 
 /** Wohlverteilte Ankerpunkte (relativ zu w×h) in der L-förmigen offenen Weidefläche */

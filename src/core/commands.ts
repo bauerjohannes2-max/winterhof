@@ -9,6 +9,7 @@ import { buildOccupancy, canPlace, isPlotOwned, tileKey } from './map';
 import { composeOrder, makeableItems } from './orders';
 import { createDockedGondola, isGondolaFull, rollGondolaBonusMaterials } from './gondola';
 import { createInitialFishingState, rollFishCatch, rollFishingTreasure } from './fishing';
+import { createInitialMineState, mineMissingCost, rollMineLoot } from './mine';
 import { nextRandom, pick, randInt } from './rng';
 import { terrainMap } from './terrain';
 import {
@@ -163,7 +164,7 @@ export function advanceTime(state: GameState, nowRaw: number): { state: GameStat
     c.ev.push({ type: 'offerClosed', accepted: false });
   }
   if (!s.villagerOffer && now >= s.nextOfferAt) {
-    const offerable = Object.entries(s.inventory).filter(([id, q]) => q >= 2 && CONTENT.items[id] && !['material', 'tool'].includes(CONTENT.items[id]!.category));
+    const offerable = Object.entries(s.inventory).filter(([id, q]) => q >= 2 && CONTENT.items[id] && !['material', 'tool', 'ore', 'fish'].includes(CONTENT.items[id]!.category));
     if (offerable.length > 0) {
       const [item, have] = pick(s, offerable);
       const qty = Math.max(1, Math.min(have - 1, randInt(s, 1, 3)));
@@ -184,6 +185,7 @@ export function advanceTime(state: GameState, nowRaw: number): { state: GameStat
   growDrifts(c);
   tickGondola(c);
   tickFishing(c);
+  tickMine(c);
 
   for (const g of allGoals()) if (goalReady(s, g) && !state.claimedGoals.includes(g.id) && !goalReady(state, g)) {
     c.ev.push({ type: 'goalReady', goalId: g.id });
@@ -260,6 +262,17 @@ function tickFishing(c: Ctx) {
     if (spot.status === 'fishing' && c.now >= spot.readyAt) {
       spot.status = 'ready';
     }
+  }
+}
+
+function tickMine(c: Ctx) {
+  const cfg = CONTENT.mine;
+  if (c.s.level < cfg.unlockLevel) return;
+  if (!c.s.mine) {
+    c.s.mine = createInitialMineState();
+  }
+  if (c.s.mine.status === 'mining' && c.now >= c.s.mine.readyAt) {
+    c.s.mine.status = 'ready';
   }
 }
 
@@ -798,6 +811,51 @@ function run(c: Ctx, cmd: Command): void {
       c.ev.push({ type: 'fishingSpotUnlocked', unlockedSpots: nextId });
       return;
     }
+    case 'startMineTrip': {
+      const cfg = CONTENT.mine;
+      requireLevel(s, cfg.unlockLevel, 'Schneestollen');
+      if (!s.mine) s.mine = createInitialMineState();
+      if (s.mine.status === 'mining' && c.now >= s.mine.readyAt) s.mine.status = 'ready';
+      if (s.mine.status !== 'idle') fail('busy', 'Die Lore ist noch unterwegs oder voll.');
+      const cost = mineMissingCost(s);
+      if (Object.keys(cost.missing).length > 0) {
+        if (!cmd.buyMissing) fail('missing_items', 'Es fehlt Ausrüstung für den Stollen.', cost);
+        payCoins(c, cost.coins);
+        for (const [id, lack] of Object.entries(cost.missing)) {
+          s.inventory[id] = (s.inventory[id] ?? 0) + lack;
+        }
+        c.ev.push({ type: 'toolsBought', items: { ...cost.missing }, coins: cost.coins });
+      }
+      spend(c, cfg.costItems);
+      const readyAt = c.now + cfg.tripSeconds * 1000;
+      s.mine.status = 'mining';
+      s.mine.readyAt = readyAt;
+      s.mine.pendingLoot = rollMineLoot(s);
+      c.ev.push({ type: 'mineTripStarted', readyAt });
+      return;
+    }
+    case 'collectMineTrip': {
+      const cfg = CONTENT.mine;
+      requireLevel(s, cfg.unlockLevel, 'Schneestollen');
+      const m = s.mine ?? fail('not_found', 'Noch keine Stollenfahrt gestartet.');
+      if (m.status === 'mining' && c.now >= m.readyAt) m.status = 'ready';
+      if (m.status !== 'ready') fail('not_ready', 'Die Lore ist noch im Stollen.');
+      const items = { ...m.pendingLoot };
+      gain(c, items, 'mine');
+      const oreXp = Object.entries(items).reduce((sum, [id, qty]) => sum + (CONTENT.items[id]?.xp ?? 0) * qty, 0);
+      const totalXp = cfg.tripXp + oreXp;
+      addXp(c, totalXp, 'mine');
+      const totalItems = Object.values(items).reduce((sum, qty) => sum + qty, 0);
+      m.status = 'idle';
+      m.readyAt = 0;
+      m.pendingLoot = {};
+      m.tripsCompleted++;
+      m.totalFinds += totalItems;
+      stat(c, 'mineTrips');
+      c.ev.push({ type: 'mineTripCollected', items, xp: totalXp });
+      maybeFind(c, 'mine', CONTENT.materials.dropChance);
+      return;
+    }
     default: {
       const never: never = cmd;
       fail('invalid', `Unbekannter Befehl ${(never as { type: string }).type}`);
@@ -809,7 +867,7 @@ function run(c: Ctx, cmd: Command): void {
 function maybeFind(c: Ctx, at: string, chance: number) {
   const m = CONTENT.materials;
   if (nextRandom(c.s) >= chance) return;
-  const pool = [...CONTENT.tools.items, ...(c.s.level >= m.fromLevel ? [...m.storage, ...m.land, ...m.fishing] : [])]
+  const pool = [...CONTENT.tools.items, ...(c.s.level >= m.fromLevel ? [...m.storage, ...m.land, ...m.fishing, ...m.mine] : [])]
     .filter((id) => (CONTENT.items[id]?.unlockLevel ?? 99) <= c.s.level);
   if (pool.length === 0 || storageFree(c.s, 'barn') < 1) return;
   const item = pick(c.s, pool);

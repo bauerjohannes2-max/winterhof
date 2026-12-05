@@ -23,6 +23,7 @@ export type { CropStage, FieldGrowth } from './state';
 export { applyCommand, advanceTime, generateOrder } from './commands';
 export { generateGondolaCrates, createDockedGondola, gondolaFilledCount, isGondolaFull, rollGondolaBonusMaterials } from './gondola';
 export { createInitialFishingState, fishingReadyCount, rollFishCatch, rollFishingTreasure } from './fishing';
+export { createInitialMineState, isMineReady, mineMissingCost, rollMineLoot } from './mine';
 export { composeOrder, makeableItems, itemTier, orderValueTarget } from './orders';
 export { animalPrice } from './state';
 export { serialize, deserialize, migrateLegacy, loadFromStore, saveToStore, SAVE_KEY, BACKUP_KEY, BEFORE_V9_KEY, BEFORE_V10_KEY, LEGACY_KEYS } from './save';

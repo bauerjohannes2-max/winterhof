@@ -242,6 +242,18 @@ export function fishingIconSvg(size = 24): string {
   </svg>`;
 }
 
+/** Spitzhacke, warm leuchtende Grubenlampe & Bergkristall für den Schneestollen (Stufe 16). */
+export function mineIconSvg(size = 24): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
+    <path d="M6 22 L15 11" stroke="#9e5a28" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M6 22 L15 11" stroke="#3a1906" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M9 7.5 Q16 5.5 22.5 11.5 L20.5 13.5 Q15.5 9.5 10.5 10 Z" fill="#cbd5e1" stroke="#3a1906" stroke-width="1.8" stroke-linejoin="round"/>
+    <rect x="17" y="13.5" width="7" height="9" rx="2" fill="#ffd859" stroke="#3a1906" stroke-width="1.8"/>
+    <rect x="18.6" y="15.5" width="3.8" height="4.5" rx="1" fill="#fff8cf"/>
+    <polygon points="8.5,14 11.5,17.5 8.5,21 5.5,17.5" fill="#7dd3fc" stroke="#1e4d70" stroke-width="1.4" stroke-linejoin="round"/>
+  </svg>`;
+}
+
 const PATH_PALETTES: Record<string, { top: string; edge: string; speck: string }> = {
   path_snow: { top: '#f2f8ff', edge: '#b8d3eb', speck: '#ffffff' },
   path_gravel: { top: '#d2c2aa', edge: '#968268', speck: '#efe4d2' },

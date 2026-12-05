@@ -4,7 +4,7 @@
 import raw from '../content/winterhof.json';
 import type {
   AnimalDef, DecoDef, DriftRules, FishingRules, Footprint, GoalDef, GondolaRules, ItemDef, LandRules, LevelDef,
-  MapObject, MaterialRules, ObstacleDef, OrderRules, PenDef, SizeDef, StationDef, StorageDef, StorageKind, ToolRules
+  MapObject, MaterialRules, MineRules, ObstacleDef, OrderRules, PenDef, SizeDef, StationDef, StorageDef, StorageKind, ToolRules
 } from './types';
 
 export interface ContentPack {
@@ -29,6 +29,7 @@ export interface ContentPack {
   materials: MaterialRules;
   gondola: GondolaRules;
   fishing: FishingRules;
+  mine: MineRules;
   orders: OrderRules;
   /** Jedes weitere Tier derselben Art kostet cost * (1 + animalCostStep * Anzahl) */
   animalCostStep: number;
@@ -133,7 +134,7 @@ export function validateContent(c: ContentPack = CONTENT): string[] {
   for (const [id, s] of Object.entries(c.stations)) {
     for (const r of s.recipes) if (c.items[r]?.station !== id) errs.push(`Station ${id}: Rezept ${r} gehört nicht dazu`);
   }
-  for (const id of [...c.materials.storage, ...c.materials.land, ...c.materials.fishing]) {
+  for (const id of [...c.materials.storage, ...c.materials.land, ...c.materials.fishing, ...c.materials.mine]) {
     if (c.items[id]?.category !== 'material') errs.push(`Baumaterial ${id} fehlt oder ist kein Material`);
   }
   for (const id of c.land.materials) if (c.items[id]?.category !== 'material') errs.push(`Land-Material ${id} fehlt oder ist kein Material`);
@@ -185,6 +186,15 @@ export function validateContent(c: ContentPack = CONTENT): string[] {
     for (const ing of Object.keys(f.baitIngredients)) if (!c.items[ing]) errs.push(`fishing: Köder-Zutat ${ing} fehlt`);
     if (f.catches.length === 0 || f.catches.some((x) => !c.items[x.item] || !(x.weight > 0))) {
       errs.push('fishing: catches ungültig');
+    }
+  }
+  const mn = c.mine;
+  if (!(mn && mn.unlockLevel >= 1 && mn.tripSeconds > 0 && mn.minFinds >= 1 && mn.maxFinds >= mn.minFinds)) {
+    errs.push('mine: Grundregeln ungültig');
+  } else {
+    for (const costId of Object.keys(mn.costItems)) if (!c.items[costId]) errs.push(`mine: Kosten-Item ${costId} fehlt`);
+    if (mn.loot.length === 0 || mn.loot.some((x) => !c.items[x.item] || !(x.weight > 0))) {
+      errs.push('mine: loot ungültig');
     }
   }
   return errs;

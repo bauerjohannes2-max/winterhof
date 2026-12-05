@@ -8,8 +8,8 @@ export type ObjectId = string;
 export type Inventory = Record<ItemId, number>;
 
 export type StorageKind = 'silo' | 'barn';
-export type ItemCategory = 'crop' | 'animal' | 'crafted' | 'material' | 'tool' | 'fish';
-export type MaterialGroup = 'storage' | 'land' | 'fishing';
+export type ItemCategory = 'crop' | 'animal' | 'crafted' | 'material' | 'tool' | 'fish' | 'ore';
+export type MaterialGroup = 'storage' | 'land' | 'fishing' | 'mine';
 
 // ---------------------------------------------------------------- Inhalte
 export interface ItemDef {
@@ -167,6 +167,7 @@ export interface MaterialRules {
   storage: ItemId[];
   land: ItemId[];
   fishing: ItemId[];
+  mine: ItemId[];
   /** Lagerausbau: je Material 1 + floor(Ausbaustufe / storageQtyEvery) */
   storageQtyEvery: number;
 }
@@ -259,6 +260,31 @@ export interface FishingState {
   spots: FishingSpot[];
   totalCaught: number;
   treasuresFound: number;
+}
+
+/** Schneestollen ab Stufe 16 (docs/INHALTSPLAN.md) */
+export interface MineLootDef {
+  item: ItemId;
+  weight: number;
+}
+
+export interface MineRules {
+  unlockLevel: number;
+  tripSeconds: number;
+  minFinds: number;
+  maxFinds: number;
+  costItems: Inventory;
+  instantLampCoins: number;
+  tripXp: number;
+  loot: MineLootDef[];
+}
+
+export interface MineState {
+  status: 'idle' | 'mining' | 'ready';
+  readyAt: number;
+  pendingLoot: Inventory;
+  tripsCompleted: number;
+  totalFinds: number;
 }
 
 // ---------------------------------------------------------------- Karte
@@ -360,7 +386,7 @@ export interface VillagerOffer {
 export const STAT_KEYS = [
   'harvests', 'planted', 'crafted', 'collected', 'pets', 'fed', 'ordersDone',
   'standSales', 'landsUnlocked', 'chestsOpened', 'villagerDeals', 'storageUpgrades', 'obstaclesCleared',
-  'gondolaCrates', 'gondolaSent', 'fishCaught'
+  'gondolaCrates', 'gondolaSent', 'fishCaught', 'mineTrips'
 ] as const;
 export type StatKey = (typeof STAT_KEYS)[number];
 export type Stats = Record<StatKey, number>;
@@ -396,6 +422,7 @@ export interface GameState {
   nextOfferAt: number;
   gondola?: GondolaState | null;
   fishing?: FishingState | null;
+  mine?: MineState | null;
 
   daily: { lastDay: string | null; streak: number };
   discovered: ItemId[];
@@ -452,7 +479,9 @@ export type Command =
   | { type: 'launchGondola' }
   | { type: 'castFishingLine'; spotId: number }
   | { type: 'collectFishingSpot'; spotId: number }
-  | { type: 'unlockFishingSpot'; buyTool?: boolean };
+  | { type: 'unlockFishingSpot'; buyTool?: boolean }
+  | { type: 'startMineTrip'; buyMissing?: boolean }
+  | { type: 'collectMineTrip' };
 
 export type GameEvent =
   | { type: 'itemsGained'; items: Inventory; at?: ObjectId }
@@ -499,7 +528,9 @@ export type GameEvent =
   | { type: 'gondolaBonusClaimed'; items: Inventory; xp: number }
   | { type: 'fishingLineCast'; spotId: number; readyAt: number }
   | { type: 'fishCaught'; spotId: number; item: ItemId; treasure: FishingTreasure | null }
-  | { type: 'fishingSpotUnlocked'; unlockedSpots: number };
+  | { type: 'fishingSpotUnlocked'; unlockedSpots: number }
+  | { type: 'mineTripStarted'; readyAt: number }
+  | { type: 'mineTripCollected'; items: Inventory; xp: number };
 
 export type ErrorCode =
   | 'not_found' | 'invalid' | 'locked' | 'no_coins' | 'missing_items' | 'storage_full'

@@ -139,7 +139,9 @@ function cropPalettes() {
     apples:     { stem: '#3d792d', mid: '#54973c', bright: '#73b84f', fruit: '#dd2c2f', style: 'apple' },
     almonds:    { stem: '#5a8839', mid: '#7aa74b', bright: '#c9995a', fruit: '#e3b87d', style: 'nut' },
     fir_greens: { stem: '#275b32', mid: '#357840', bright: '#4fa357', fruit: '#b83238', style: 'fir' },
-    walnuts:    { stem: '#4c792d', mid: '#6c993f', bright: '#9d713d', fruit: '#b9884e', style: 'nut' }
+    walnuts:    { stem: '#4c792d', mid: '#6c993f', bright: '#9d713d', fruit: '#b9884e', style: 'nut' },
+    oranges:    { stem: '#2f6d2e', mid: '#48913b', bright: '#66b44d', fruit: '#f97316', style: 'apple' },
+    spices:     { stem: '#4a6e2b', mid: '#6f8b38', bright: '#9d5b2d', fruit: '#d97706', style: 'berry' }
   };
 }
 

@@ -21,6 +21,7 @@ export function makeableItems(s: GameState): Set<ItemId> {
     if (it && it.unlockLevel <= s.level && depth < 8) {
       if (it.category === 'crop') ok = true;
       else if (it.category === 'animal') ok = Object.values(CONTENT.animals).some((a) => a.produceItem === id && animals.has(a.id));
+      else if (it.category === 'ore') ok = s.level >= CONTENT.mine.unlockLevel;
       else if (it.category === 'crafted') ok = !!it.station && stations.has(it.station) && Object.keys(it.ingredients ?? {}).every((i) => can(i, depth + 1));
     }
     memo.set(id, ok);
@@ -73,7 +74,7 @@ export interface ComposedOrder { lines: OrderLine[]; coins: number; xp: number; 
 /** Stellt einen Auftrag zusammen (deterministisch über den Zufall im Spielstand). */
 export function composeOrder(s: GameState): ComposedOrder {
   const rules = CONTENT.orders;
-  const makeable = [...makeableItems(s)].filter((id) => !['material', 'tool'].includes(CONTENT.items[id]!.category));
+  const makeable = [...makeableItems(s)].filter((id) => !['material', 'tool', 'ore', 'fish'].includes(CONTENT.items[id]!.category));
   const drawn = drawFromBags(s);
   let tier = drawn.tier;
   // anspruchsvoll nur, wenn der Hof mehrstufige Waren kann; sonst eine Stufe leichter

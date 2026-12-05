@@ -34,6 +34,9 @@
         "3,3"
       ],
       "levels": {
+        "1,0": 16,
+        "2,0": 16,
+        "3,0": 16,
         "4,0": 13,
         "4,1": 13,
         "4,2": 13
@@ -1997,6 +2000,178 @@
       "color": "#FACC15",
       "desc": "Legendärer goldschimmernder Glücksfang vom Sternsee.",
       "storage": "barn"
+    },
+    "honeycomb": {
+      "id": "honeycomb",
+      "name": "Honigwabe",
+      "category": "animal",
+      "sellPrice": 95,
+      "xp": 12,
+      "unlockLevel": 14,
+      "color": "#F59E0B",
+      "desc": "Goldener Winterhonig und Bienenwachs der Winterbienen.",
+      "storage": "barn"
+    },
+    "advent_candle": {
+      "id": "advent_candle",
+      "name": "Adventskerze",
+      "category": "crafted",
+      "station": "candle_workshop",
+      "craftTime": 600,
+      "ingredients": {
+        "honeycomb": 2,
+        "fir_greens": 1,
+        "cinnamon": 1
+      },
+      "sellPrice": 600,
+      "xp": 60,
+      "unlockLevel": 14,
+      "color": "#DC2626",
+      "desc": "Duftende Bienenwachskerze mit Tannenzweig und Zimtstange.",
+      "storage": "barn"
+    },
+    "honey_candle": {
+      "id": "honey_candle",
+      "name": "Honigkerze",
+      "category": "crafted",
+      "station": "candle_workshop",
+      "craftTime": 540,
+      "ingredients": {
+        "honeycomb": 2,
+        "berries": 2,
+        "firewood": 1
+      },
+      "sellPrice": 430,
+      "xp": 43,
+      "unlockLevel": 14,
+      "color": "#FBBF24",
+      "desc": "Warm leuchtende gezogene Honigkerze.",
+      "storage": "barn"
+    },
+    "oranges": {
+      "id": "oranges",
+      "name": "Weihnachtsorangen",
+      "category": "crop",
+      "growTime": 1500,
+      "seedCost": 62,
+      "sellPrice": 185,
+      "xp": 25,
+      "unlockLevel": 15,
+      "color": "#F97316",
+      "desc": "Sonnengereifte Orangen aus dem geschützten Wintergarten-Beet.",
+      "storage": "silo",
+      "harvestYield": 2
+    },
+    "orange_chocolate": {
+      "id": "orange_chocolate",
+      "name": "Orangenschokolade",
+      "category": "crafted",
+      "station": "chocolate_factory",
+      "craftTime": 660,
+      "ingredients": {
+        "oranges": 2,
+        "cocoa": 2,
+        "starmilk": 1
+      },
+      "sellPrice": 730,
+      "xp": 73,
+      "unlockLevel": 15,
+      "color": "#EA580C",
+      "desc": "Zartbitterschokolade mit kandierter Weihnachtsorange.",
+      "storage": "barn"
+    },
+    "pralines": {
+      "id": "pralines",
+      "name": "Winter-Pralinen",
+      "category": "crafted",
+      "station": "chocolate_factory",
+      "craftTime": 720,
+      "ingredients": {
+        "cocoa": 2,
+        "almonds": 2,
+        "honeycomb": 1
+      },
+      "sellPrice": 675,
+      "xp": 68,
+      "unlockLevel": 15,
+      "color": "#78350F",
+      "desc": "Feine Mandel-Honig-Pralinen in dunkler Kuvertüre.",
+      "storage": "barn"
+    },
+    "choco_santa": {
+      "id": "choco_santa",
+      "name": "Schoko-Weihnachtsmann",
+      "category": "crafted",
+      "station": "chocolate_factory",
+      "craftTime": 840,
+      "ingredients": {
+        "cocoa": 3,
+        "starmilk": 2,
+        "oranges": 1,
+        "candycane": 1
+      },
+      "sellPrice": 740,
+      "xp": 74,
+      "unlockLevel": 15,
+      "color": "#991B1B",
+      "desc": "Hohlfigur aus edler Alpenmilch-Schokolade.",
+      "storage": "barn"
+    },
+    "mine_lamp": {
+      "id": "mine_lamp",
+      "name": "Grubenlampe",
+      "category": "material",
+      "materialGroup": "mine",
+      "sellPrice": 75,
+      "xp": 0,
+      "unlockLevel": 16,
+      "color": "#F59E0B",
+      "desc": "Leuchtet den Weg in den verschneiten Alpinstollen.",
+      "storage": "barn"
+    },
+    "coal": {
+      "id": "coal",
+      "name": "Winterkohle",
+      "category": "ore",
+      "sellPrice": 60,
+      "xp": 18,
+      "unlockLevel": 16,
+      "color": "#334155",
+      "desc": "Heizt Schmelzöfen und Schmieden im ganzen Dorf.",
+      "storage": "barn"
+    },
+    "rock_crystal": {
+      "id": "rock_crystal",
+      "name": "Bergkristall",
+      "category": "ore",
+      "sellPrice": 88,
+      "xp": 24,
+      "unlockLevel": 16,
+      "color": "#BAE6FD",
+      "desc": "Funkelnder Kristall aus dem Nordhang.",
+      "storage": "barn"
+    },
+    "silver_ore": {
+      "id": "silver_ore",
+      "name": "Silbererz",
+      "category": "ore",
+      "sellPrice": 120,
+      "xp": 32,
+      "unlockLevel": 16,
+      "color": "#CBD5E1",
+      "desc": "Reines Erz für Glocken und Weihnachtsschmuck.",
+      "storage": "barn"
+    },
+    "gold_ore": {
+      "id": "gold_ore",
+      "name": "Alpengold",
+      "category": "ore",
+      "sellPrice": 220,
+      "xp": 60,
+      "unlockLevel": 16,
+      "color": "#FACC15",
+      "desc": "Seltene Goldader tief im Schneestollen.",
+      "storage": "barn"
     }
   },
   "cropIds": [
@@ -2009,7 +2184,8 @@
     "apples",
     "almonds",
     "fir_greens",
-    "walnuts"
+    "walnuts",
+    "oranges"
   ],
   "animals": {
     "chicken": {
@@ -2081,6 +2257,20 @@
       "unlockLevel": 11,
       "soundPitch": 1.4,
       "desc": "Fliegt ins Dorf und bringt Briefe für die Wichtelpost (8 Min.)."
+    },
+    "bee": {
+      "id": "bee",
+      "name": "Winterbiene",
+      "defaultNick": "Summi",
+      "sprite": "animal_bee",
+      "feedItem": "berries",
+      "feedQty": 2,
+      "produceItem": "honeycomb",
+      "produceTime": 420,
+      "cost": 850,
+      "unlockLevel": 14,
+      "soundPitch": 1.6,
+      "desc": "Sammelt Winterblüten-Nektar für Honig und Wachs (7 Min.)."
     }
   },
   "pens": {
@@ -2162,6 +2352,22 @@
         1000,
         5000,
         15000
+      ]
+    },
+    "bee_pen": {
+      "id": "bee_pen",
+      "name": "Bienenstand",
+      "animal": "bee",
+      "capacity": 6,
+      "levels": [
+        14,
+        21,
+        28
+      ],
+      "costs": [
+        1400,
+        6000,
+        18000
       ]
     }
   },
@@ -2438,6 +2644,65 @@
       ],
       "queueSlots": 3,
       "readySlots": 6
+    },
+    "candle_workshop": {
+      "id": "candle_workshop",
+      "name": "Kerzenzieherei",
+      "desc": "Zieht duftende Advents- und Honigkerzen aus reinem Bienenwachs.",
+      "sprite": "candle_workshop",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "unlockLevel": 14,
+      "cost": 16000,
+      "recipes": [
+        "advent_candle",
+        "honey_candle"
+      ],
+      "chimneyOffset": {
+        "x": 0.16,
+        "y": -0.72
+      },
+      "glowPoints": [
+        {
+          "x": 0,
+          "y": -0.32,
+          "r": 0.34
+        }
+      ],
+      "queueSlots": 3,
+      "readySlots": 6
+    },
+    "chocolate_factory": {
+      "id": "chocolate_factory",
+      "name": "Schokoladenmanufaktur",
+      "desc": "Feinste Orangenschokolade, Winter-Pralinen und Schoko-Weihnachtsmänner.",
+      "sprite": "chocolate_factory",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "unlockLevel": 15,
+      "cost": 21000,
+      "recipes": [
+        "orange_chocolate",
+        "pralines",
+        "choco_santa"
+      ],
+      "chimneyOffset": {
+        "x": 0.18,
+        "y": -0.74
+      },
+      "glowPoints": [
+        {
+          "x": 0,
+          "y": -0.34,
+          "r": 0.36
+        }
+      ],
+      "queueSlots": 3,
+      "readySlots": 6
     }
   },
   "paths": {
@@ -2580,6 +2845,38 @@
       "unlockLevel": 4,
       "glow": false,
       "desc": "Alte, mächtige Alpentanne."
+    },
+    "giant_candle": {
+      "id": "giant_candle",
+      "name": "Riesenkerze",
+      "theme": "Weihnachten",
+      "sprite": "deco_giant_candle",
+      "cost": 560,
+      "xp": 28,
+      "unlockLevel": 14,
+      "glow": true,
+      "glowOffset": {
+        "x": 0,
+        "y": -0.75,
+        "r": 0.65
+      },
+      "desc": "Festliche rote Adventssäule mit warmer Wachsflamme."
+    },
+    "nativity_scene": {
+      "id": "nativity_scene",
+      "name": "Alpen-Krippe",
+      "theme": "Weihnachten",
+      "sprite": "deco_nativity_scene",
+      "cost": 780,
+      "xp": 38,
+      "unlockLevel": 16,
+      "glow": true,
+      "glowOffset": {
+        "x": 0,
+        "y": -0.45,
+        "r": 0.6
+      },
+      "desc": "Geschnitzte Holzkrippe mit warmem Stall-Laternchen."
     },
     "path_snow": {
       "id": "path_snow",
@@ -2856,28 +3153,28 @@
       "xpNeeded": 21230,
       "coinBonus": 75,
       "treeStage": 3,
-      "unlockText": "Stufe 13 erreicht."
+      "unlockText": "Freigeschaltet: Eisfischen am Sternsee, Eisbohrer und Seeufer-Landstücke."
     },
     {
       "level": 14,
       "xpNeeded": 28450,
       "coinBonus": 80,
       "treeStage": 3,
-      "unlockText": "Stufe 14 erreicht."
+      "unlockText": "Freigeschaltet: Winterbienen, Kerzenzieherei und Riesenkerze."
     },
     {
       "level": 15,
       "xpNeeded": 35880,
       "coinBonus": 85,
       "treeStage": 3,
-      "unlockText": "Stufe 15 erreicht."
+      "unlockText": "Freigeschaltet: Weihnachtsorangen und Schokoladenmanufaktur."
     },
     {
       "level": 16,
       "xpNeeded": 44550,
       "coinBonus": 90,
       "treeStage": 3,
-      "unlockText": "Stufe 16 erreicht."
+      "unlockText": "Freigeschaltet: Schneestollen, Grubenlampe, Nordhang-Land und Alpen-Krippe."
     },
     {
       "level": 17,
@@ -3160,6 +3457,51 @@
           "goal": 1
         }
       ]
+    },
+    {
+      "id": "ach_gondola",
+      "title": "Bergbahn-Kurier",
+      "desc": "Schicke 2 Bergbahn-Lieferungen ins Bergdorf",
+      "icon": "orders",
+      "coins": 160,
+      "xp": 80,
+      "conditions": [
+        {
+          "kind": "stat",
+          "stat": "gondolaSent",
+          "goal": 2
+        }
+      ]
+    },
+    {
+      "id": "ach_fishing",
+      "title": "Sternsee-Petri",
+      "desc": "Fange 5 Fische am zugefrorenen Sternsee",
+      "icon": "fishing",
+      "coins": 180,
+      "xp": 90,
+      "conditions": [
+        {
+          "kind": "stat",
+          "stat": "fishCaught",
+          "goal": 5
+        }
+      ]
+    },
+    {
+      "id": "ach_mine",
+      "title": "Stollen-Entdecker",
+      "desc": "Schließe 2 Fahrten in den Schneestollen ab",
+      "icon": "mine",
+      "coins": 240,
+      "xp": 110,
+      "conditions": [
+        {
+          "kind": "stat",
+          "stat": "mineTrips",
+          "goal": 2
+        }
+      ]
     }
   ],
   "chapters": [
@@ -3394,6 +3736,18 @@
       "h": 2,
       "heightTiles": 1.92
     },
+    "candle_workshop": {
+      "group": "building",
+      "w": 2,
+      "h": 2,
+      "heightTiles": 1.75
+    },
+    "chocolate_factory": {
+      "group": "building",
+      "w": 2,
+      "h": 2,
+      "heightTiles": 1.85
+    },
     "farmStand": {
       "group": "building",
       "w": 2,
@@ -3466,9 +3820,19 @@
       "h": 4,
       "heightTiles": 2.4
     },
+    "bee_pen": {
+      "group": "pen",
+      "w": 3,
+      "h": 3,
+      "heightTiles": 1.85
+    },
     "chicken": {
       "group": "animal",
       "heightTiles": 0.36
+    },
+    "bee": {
+      "group": "animal",
+      "heightTiles": 0.34
     },
     "owl": {
       "group": "animal",
@@ -3553,6 +3917,18 @@
       "w": 2,
       "h": 1,
       "heightTiles": 1.7
+    },
+    "giant_candle": {
+      "group": "deco",
+      "w": 1,
+      "h": 1,
+      "heightTiles": 1.5
+    },
+    "nativity_scene": {
+      "group": "deco",
+      "w": 2,
+      "h": 1,
+      "heightTiles": 1.3
     },
     "path_snow": {
       "group": "path",
@@ -3793,7 +4169,9 @@
     "Grundbrief, Holzhammer und Grenzpflock findest du beim Ernten und Abholen.",
     "Die Tagestruhe am Hofplatz hat jeden Tag ein Geschenk für dich.",
     "Volle Scheune? Im Hofladen bekommst du mehr als beim Händler.",
-    "Ab Stufe 13 kannst du ans Ufer des Sternsees."
+    "Ab Stufe 13 kannst du ans Ufer des Sternsees.",
+    "Teigköder am Sternsee bringen seltene Fische und manchmal Schätze.",
+    "Ab Stufe 16 warten Kohle, Kristall, Silber und Gold im Schneestollen."
   ],
   "market": {
     "sellFactor": 0.3
@@ -3917,6 +4295,12 @@
         "anchorY": 0.88,
         "shadow": "fleck"
       },
+      "animal_bee": {
+        "file": "animal_bee.png",
+        "size": "bee",
+        "anchorY": 0.88,
+        "shadow": "fleck"
+      },
       "alpine_villager": {
         "file": "alpine_villager.png",
         "size": "person",
@@ -3995,6 +4379,18 @@
         "anchorY": 0.74,
         "shadow": "kontakt"
       },
+      "candle_workshop": {
+        "file": "candle_workshop.png",
+        "size": "candle_workshop",
+        "anchorY": 0.7,
+        "shadow": "kontakt"
+      },
+      "chocolate_factory": {
+        "file": "chocolate_factory.png",
+        "size": "chocolate_factory",
+        "anchorY": 0.716,
+        "shadow": "kontakt"
+      },
       "pen_chicken": {
         "file": "pen_chicken.png",
         "size": "chicken_pen",
@@ -4023,6 +4419,12 @@
         "file": "pen_donkey.png",
         "size": "donkey_pen",
         "anchorY": 0.57,
+        "shadow": "kontakt"
+      },
+      "pen_bee": {
+        "file": "pen_bee.png",
+        "size": "bee_pen",
+        "anchorY": 0.581,
         "shadow": "kontakt"
       },
       "deco_pine_large": {
@@ -4066,6 +4468,18 @@
         "size": "gingerbread_gate",
         "anchorY": 0.79,
         "shadow": "fleck"
+      },
+      "deco_giant_candle": {
+        "file": "deco_giant_candle.png",
+        "size": "giant_candle",
+        "anchorY": 0.88,
+        "shadow": "fleck"
+      },
+      "deco_nativity_scene": {
+        "file": "deco_nativity_scene.png",
+        "size": "nativity_scene",
+        "anchorY": 0.72,
+        "shadow": "kontakt"
       },
       "obs_drift_small": {
         "file": "obs_drift_small.png",
@@ -4146,6 +4560,9 @@
       },
       "badge_letter": {
         "file": "badge_letter.png"
+      },
+      "badge_honeycomb": {
+        "file": "badge_honeycomb.png"
       }
     }
   },
@@ -4164,6 +4581,9 @@
     ],
     "fishing": [
       "ice_auger"
+    ],
+    "mine": [
+      "mine_lamp"
     ],
     "storageQtyEvery": 3
   },
@@ -4198,6 +4618,24 @@
       { "item": "trout_alpine", "weight": 30 },
       { "item": "char_winter", "weight": 18 },
       { "item": "carp_gold", "weight": 6 }
+    ]
+  },
+  "mine": {
+    "unlockLevel": 16,
+    "tripSeconds": 300,
+    "minFinds": 3,
+    "maxFinds": 5,
+    "costItems": {
+      "pickaxe": 1,
+      "mine_lamp": 1
+    },
+    "instantLampCoins": 220,
+    "tripXp": 45,
+    "loot": [
+      { "item": "coal", "weight": 42 },
+      { "item": "rock_crystal", "weight": 28 },
+      { "item": "silver_ore", "weight": 22 },
+      { "item": "gold_ore", "weight": 8 }
     ]
   }
 }
