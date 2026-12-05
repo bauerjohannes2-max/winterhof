@@ -3813,6 +3813,12 @@
         "anchorY": 0.88,
         "shadow": "fleck"
       },
+      "deco_pine_2": {
+        "file": "deco_pine_2.png",
+        "size": "pine",
+        "anchorY": 0.88,
+        "shadow": "fleck"
+      },
       "deco_snowman": {
         "file": "deco_snowman.png",
         "size": "snowman",
@@ -4023,8 +4029,20 @@
         "anchorY": 0.78,
         "shadow": "kontakt"
       },
+      "obs_rock_small_2": {
+        "file": "obs_rock_small_2.png",
+        "size": "rock_small",
+        "anchorY": 0.78,
+        "shadow": "kontakt"
+      },
       "obs_rock_large": {
         "file": "obs_rock_large.png",
+        "size": "rock_large",
+        "anchorY": 0.76,
+        "shadow": "kontakt"
+      },
+      "obs_rock_large_2": {
+        "file": "obs_rock_large_2.png",
         "size": "rock_large",
         "anchorY": 0.76,
         "shadow": "kontakt"
@@ -4043,6 +4061,12 @@
       },
       "obs_pine_small": {
         "file": "obs_pine_small.png",
+        "size": "pine_small",
+        "anchorY": 0.86,
+        "shadow": "fleck"
+      },
+      "obs_pine_small_2": {
+        "file": "obs_pine_small_2.png",
         "size": "pine_small",
         "anchorY": 0.86,
         "shadow": "fleck"

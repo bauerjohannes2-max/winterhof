@@ -25,8 +25,27 @@ export function spriteDefs(): Readonly<Record<string, SpriteDef>> { return ART; 
 
 /** Bild für einen Objekt-Typ: das erste Bild, dessen Größe der Typ ist (null = noch kein Bild, kommt später). */
 const BY_TYPE = new Map<string, string>();
-for (const [key, def] of Object.entries(ART)) if (!BY_TYPE.has(def.size)) BY_TYPE.set(def.size, key);
+const BY_TYPE_LIST = new Map<string, string[]>();
+for (const [key, def] of Object.entries(ART)) {
+  if (!BY_TYPE.has(def.size)) BY_TYPE.set(def.size, key);
+  const list = BY_TYPE_LIST.get(def.size) ?? [];
+  list.push(key);
+  BY_TYPE_LIST.set(def.size, list);
+}
 export function spriteFor(type: string): string | null { return BY_TYPE.get(type) ?? null; }
+
+/** Deterministische Bildvariante je Karten-Objekt (stabil für Sync & Trefferprüfung). */
+export function spriteForObject(type: string, seed: string): string | null {
+  const list = BY_TYPE_LIST.get(type);
+  if (!list || list.length === 0) return null;
+  if (list.length === 1) return list[0] ?? null;
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return list[(h >>> 0) % list.length] ?? null;
+}
 
 export interface Placement {
   /** Bodenpunkt in der Welt = Mitte der Grundfläche */
@@ -167,7 +186,7 @@ export class ObjectView {
     const seen = new Set<string>();
     for (const obj of objects) {
       if (obj.kind === 'field') continue; // Felder liegen als Erdwulst + 4 Stufen in FieldView
-      const key = spriteFor(obj.type);
+      const key = spriteForObject(obj.type, obj.id);
       if (!key) continue;
       const def = ART[key];
       if (!def) continue;

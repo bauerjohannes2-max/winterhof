@@ -10,7 +10,7 @@ import { Texture } from 'pixi.js';
 import { footprintOf, type MapObject } from '../../core';
 import { fieldAtWorld } from './fields';
 import { worldToGrid } from './iso';
-import { placement, spriteDefs, spriteFor } from './objects';
+import { placement, spriteDefs, spriteForObject } from './objects';
 
 export interface SpriteUvFrame {
   readonly orig: { readonly width: number; readonly height: number };
@@ -161,7 +161,7 @@ function hitSpriteSilhouette(
   getAspect: (spriteKey: string) => number,
   tolerant: boolean
 ): boolean {
-  const key = spriteFor(obj.type);
+  const key = spriteForObject(obj.type, obj.id);
   if (!key) return false;
   const def = spriteDefs()[key];
   if (!def) return false;

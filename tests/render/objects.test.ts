@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { CONTENT, footprintOf } from '../../src/core';
 import { gridToWorld, TILE_W } from '../../src/render/scene/iso';
-import { isVisibleInView, placement, RIBBON_SPRITE, shadowFrame, spriteDefs, spriteFor } from '../../src/render/scene/objects';
+import { isVisibleInView, placement, RIBBON_SPRITE, shadowFrame, spriteDefs, spriteFor, spriteForObject } from '../../src/render/scene/objects';
 
 describe('Objekte + Kontaktschatten (Baustein 7, Entscheidung 62)', () => {
   test('jedes Bild hat eine gültige Schatten-Art und eine Größe mit Höhe', () => {
@@ -71,5 +71,15 @@ describe('Objekte + Kontaktschatten (Baustein 7, Entscheidung 62)', () => {
     expect(isVisibleInView({ x0: -50, y0: -50, x1: 50, y1: 50 }, view, 0)).toBe(true);
     expect(isVisibleInView({ x0: 450, y0: 0, x1: 520, y1: 80 }, view, 100)).toBe(true);
     expect(isVisibleInView({ x0: 600, y0: 0, x1: 700, y1: 80 }, view, 100)).toBe(false);
+  });
+
+  test('deterministische Variantenwahl: verteilt auf beide Bilder bei Stein/Tanne, stabil bei Einzelbildern', () => {
+    for (const type of ['rock_small', 'rock_large', 'pine_small', 'pine']) {
+      const picks = new Set<string | null>();
+      for (let i = 0; i < 24; i++) picks.add(spriteForObject(type, `${type}_${i}`));
+      expect(picks.size, type).toBe(2);
+      expect(spriteForObject(type, 'seed_fest')).toBe(spriteForObject(type, 'seed_fest'));
+    }
+    expect(spriteForObject('chalet', 'chalet')).toBe('winter_chalet');
   });
 });

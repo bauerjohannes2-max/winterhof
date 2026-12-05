@@ -32,8 +32,8 @@ test('Backstube: Rezept herstellen, Warteschlange & Abholen speichern über Relo
   const root = page.locator('#neu-root');
   await expect(root).toHaveAttribute('data-bereit', '1');
 
-  // Backstube st_bakery liegt bei (0..2, 6..8) -> Mitte (1.0, 7.0)
-  const pt = await startScreenPoint(page, 1.0, 7.0);
+  // Backstube st_bakery liegt bei (0..2, 6..8); (0.5, 6.2) trifft das Dach/Haus klar oberhalb der vorderen Laterne d_1 (3, 9)
+  const pt = await startScreenPoint(page, 0.5, 6.2);
   await page.mouse.click(pt.x, pt.y);
 
   const panel = page.locator('#werkstatt-panel');

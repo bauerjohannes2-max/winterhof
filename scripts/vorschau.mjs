@@ -65,8 +65,8 @@ export function buildZooState(content, nowMs) {
 
   // 2. Strukturierte Schau-Wiese (oben & links neben dem Start-Hof, streng außerhalb von -1..10)
   let seq = 1;
-  const addZoo = (obj) => {
-    const id = `zoo_${seq++}_${obj.type}`;
+  const addZoo = (obj, fixedId = null) => {
+    const id = fixedId ?? `zoo_${seq++}_${obj.type}`;
     occupy(id, obj.type, obj.gx, obj.gy);
     objects.push({ id, ...obj });
   };
@@ -128,8 +128,10 @@ export function buildZooState(content, nowMs) {
     addZoo({ kind: 'pen', type, gx, gy: -6, animals });
   }
 
-  // Reihe 4 (links neben Start-Hof, gx=-12..-2): Dekos & Wegplatten
-  const rowDeco1 = [['pine', -12], ['pine_large', -10], ['snowman', -7], ['lantern', -5], ['giftpile', -3]];
+  // Reihe 4 (links neben Start-Hof, gx=-13..-2): Dekos (inkl. beide Tannen-Varianten) & Wegplatten
+  addZoo({ kind: 'deco', type: 'pine', gx: -13, gy: 0 }, 'zoo_v_pine_2');
+  addZoo({ kind: 'deco', type: 'pine', gx: -12, gy: 0 }, 'zoo_v_pine_1');
+  const rowDeco1 = [['pine_large', -10], ['snowman', -7], ['lantern', -5], ['giftpile', -3]];
   for (const [type, gx] of rowDeco1) addZoo({ kind: 'deco', type, gx, gy: 0 });
   const rowDeco2 = [['light_reindeer', -12], ['big_nutcracker', -10], ['bench', -8], ['lightarch', -5], ['gingerbread_gate', -12, 3]];
   for (const [type, gx, gy = 2] of rowDeco2) addZoo({ kind: 'deco', type, gx, gy });
@@ -137,11 +139,18 @@ export function buildZooState(content, nowMs) {
   const paths = ['path_snow', 'path_gravel', 'path_planks', 'path_cobble', 'path_flagstone', 'path_star'];
   paths.forEach((type, i) => addZoo({ kind: 'deco', type, gx: -9 + i, gy: 4 }));
 
-  // Reihe 5 (gy=6 & 9): Alle 7 Hindernis-Typen
-  const obs1 = [['rock_small', -12], ['rock_large', -10], ['pine_small', -7], ['drift_small', -5], ['drift_large', -3]];
-  for (const [type, gx] of obs1) addZoo({ kind: 'obstacle', type, gx, gy: 6 });
-  addZoo({ kind: 'obstacle', type: 'ice_small', gx: -12, gy: 9 });
-  addZoo({ kind: 'obstacle', type: 'ice_large', gx: -10, gy: 9 });
+  // Reihe 5 (gy=6 & 9): Alle 7 Hindernis-Typen + Stein-/Tannen-Varianten nebeneinander
+  addZoo({ kind: 'obstacle', type: 'rock_small', gx: -12, gy: 6 }, 'zoo_v_rock_small_1');
+  addZoo({ kind: 'obstacle', type: 'rock_small', gx: -11, gy: 6 }, 'zoo_v_rock_small_2');
+  addZoo({ kind: 'obstacle', type: 'rock_large', gx: -9, gy: 6 }, 'zoo_v_rock_large_1');
+  addZoo({ kind: 'obstacle', type: 'rock_large', gx: -6, gy: 6 }, 'zoo_v_rock_large_2');
+  addZoo({ kind: 'obstacle', type: 'drift_small', gx: -3, gy: 6 });
+
+  addZoo({ kind: 'obstacle', type: 'pine_small', gx: -12, gy: 9 }, 'zoo_v_pine_small_2');
+  addZoo({ kind: 'obstacle', type: 'pine_small', gx: -11, gy: 9 }, 'zoo_v_pine_small_1');
+  addZoo({ kind: 'obstacle', type: 'ice_small', gx: -9, gy: 9 });
+  addZoo({ kind: 'obstacle', type: 'ice_large', gx: -7, gy: 9 });
+  addZoo({ kind: 'obstacle', type: 'drift_large', gx: -4, gy: 9 });
 
   // Alle 25 Landstücke (5×5) freigeschaltet + gut gefülltes Lager
   const ownedPlots = [];
