@@ -157,7 +157,11 @@ export function buildZooState(content, nowMs) {
   for (let r = 0; r < content.map.plots.rows; r++) {
     for (let c = 0; c < content.map.plots.cols; c++) ownedPlots.push(`${c},${r}`);
   }
-  const inv = { ...s.inventory, wheat: 25, berries: 20, egg: 15, wool: 10, shovel: 12, pickaxe: 12, mallet: 12, land_deed: 12, nail: 12, board: 12 };
+  const inv = {
+    ...s.inventory,
+    wheat: 25, berries: 20, egg: 15, wool: 10, butterplaetzchen: 8, starmilk: 8,
+    shovel: 12, pickaxe: 12, mallet: 12, land_deed: 12, nail: 12, board: 12
+  };
 
   return {
     schemaVersion: 10,
@@ -178,8 +182,22 @@ export function buildZooState(content, nowMs) {
     nextDriftAt: nowMs + content.drifts.everySeconds * 1000,
     orders: [],
     stand: Array.from({ length: content.stand.slots }, () => null),
-    villagerOffer: null,
+    villagerOffer: { npc: 'hilde', item: 'wheat', qty: 3, coins: 15, xp: 6, expiresAt: nowMs + 1_800_000 },
     nextOfferAt: nowMs + content.villagerOffers.intervalSeconds * 1000,
+    gondola: {
+      status: 'docked',
+      untilAt: nowMs + content.gondola.windowSeconds * 1000,
+      bonusClaimed: false,
+      deliveries: 2,
+      crates: [
+        { item: 'wheat', qty: 4, coins: 15, xp: 10, filled: false },
+        { item: 'berries', qty: 3, coins: 18, xp: 12, filled: false },
+        { item: 'egg', qty: 2, coins: 22, xp: 14, filled: false },
+        { item: 'wool', qty: 2, coins: 28, xp: 16, filled: false },
+        { item: 'butterplaetzchen', qty: 2, coins: 46, xp: 24, filled: false },
+        { item: 'starmilk', qty: 2, coins: 34, xp: 18, filled: false }
+      ]
+    },
     daily: { lastDay: null, streak: 0 },
     discovered: Object.keys(inv),
     stats: {},

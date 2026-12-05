@@ -206,6 +206,30 @@ export function settingsIconSvg(size = 24): string {
   </svg>`;
 }
 
+/** Rote Alpen-Bergbahn-Gondel am Seil für die Bergdorf-Lieferungen (Stufe 9). */
+export function gondolaIconSvg(size = 24): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
+    <path d="M2 7 L26 4" stroke="#3a1906" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M14 5.5 V10" stroke="#3a1906" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="6" y="10" width="16" height="13" rx="3.2" fill="#cf352e" stroke="#3a1906" stroke-width="2"/>
+    <path d="M6.5 11.5 C9 9, 19 9, 21.5 11.5" fill="#f7fbff" stroke="#3a1906" stroke-width="1.3"/>
+    <rect x="8.5" y="13.5" width="4.5" height="5" rx="1" fill="#ffe794" stroke="#3a1906" stroke-width="1.2"/>
+    <rect x="15" y="13.5" width="4.5" height="5" rx="1" fill="#ffe794" stroke="#3a1906" stroke-width="1.2"/>
+    <path d="M6 19.8 H22" stroke="#ffd54a" stroke-width="1.8"/>
+  </svg>`;
+}
+
+/** Freundlicher Dorfbewohner-Gruss fuer das Hof-Besucher-Angebot. */
+export function visitorIconSvg(size = 22): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="8.5" r="4.2" fill="#ffd9b3" stroke="#3a1906" stroke-width="1.8"/>
+    <path d="M7.8 7.6 C8.5 3.8, 15.5 3.8, 16.2 7.6 Z" fill="#cf352e" stroke="#3a1906" stroke-width="1.6"/>
+    <circle cx="15.5" cy="4.8" r="1.5" fill="#ffffff" stroke="#3a1906" stroke-width="1.2"/>
+    <path d="M5.5 20.5 C5.8 15, 18.2 15, 18.5 20.5 Z" fill="#3a9d23" stroke="#3a1906" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M8.8 13.8 H15.2" stroke="#df3530" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>`;
+}
+
 const PATH_PALETTES: Record<string, { top: string; edge: string; speck: string }> = {
   path_snow: { top: '#f2f8ff', edge: '#b8d3eb', speck: '#ffffff' },
   path_gravel: { top: '#d2c2aa', edge: '#968268', speck: '#efe4d2' },

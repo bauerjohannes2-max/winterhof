@@ -9,10 +9,10 @@ import {
   allGoals, goalReady, levelProgress, storageUsed, type GameState
 } from '../../core';
 import {
-  barnIconSvg, coinIconSvg, ordersIconSvg, settingsIconSvg, siloIconSvg, starLevelIconSvg
+  barnIconSvg, coinIconSvg, ordersIconSvg, settingsIconSvg, siloIconSvg, starLevelIconSvg, visitorIconSvg
 } from './uiIcons';
 
-export type HudMenuKind = 'silo' | 'scheune' | 'auftraege' | 'ziele' | 'menue';
+export type HudMenuKind = 'silo' | 'scheune' | 'auftraege' | 'bergbahn' | 'ziele' | 'menue';
 export type StorageStatus = 'ok' | 'warn' | 'full';
 
 export interface HudSnapshot {
@@ -30,6 +30,8 @@ export interface HudSnapshot {
   readonly barnStatus: StorageStatus;
   readonly readyGoalsCount: number;
   readonly fulfillableOrdersCount: number;
+  readonly hasVillagerOffer: boolean;
+  readonly gondolaFillableCount: number;
 }
 
 function storageStatus(used: number, cap: number): StorageStatus {
@@ -49,6 +51,10 @@ export function computeHudSnapshot(state: Readonly<GameState>, now: number): Hud
   const fulfillableOrdersCount = state.orders.filter(
     (o) => now >= o.availableAt && o.lines.every((l) => (state.inventory[l.item] ?? 0) >= l.qty)
   ).length;
+  const hasVillagerOffer = Boolean(state.villagerOffer && now < state.villagerOffer.expiresAt);
+  const gondolaFillableCount = state.gondola?.status === 'docked'
+    ? state.gondola.crates.filter((c) => !c.filled && (state.inventory[c.item] ?? 0) >= c.qty).length
+    : 0;
 
   return {
     level: lp.level,
@@ -64,7 +70,9 @@ export function computeHudSnapshot(state: Readonly<GameState>, now: number): Hud
     barnCap,
     barnStatus: storageStatus(barnUsed, barnCap),
     readyGoalsCount,
-    fulfillableOrdersCount
+    fulfillableOrdersCount,
+    hasVillagerOffer,
+    gondolaFillableCount
   };
 }
 
@@ -87,6 +95,7 @@ export class HudView {
   private readonly ordersBtn: HTMLButtonElement;
   private readonly ordersBadgeEl: HTMLElement;
   private readonly menuBtn: HTMLButtonElement;
+  private readonly visitorBtn: HTMLButtonElement;
   private readonly levelBanner: HTMLElement;
 
   private suppressed = false;
@@ -129,6 +138,10 @@ export class HudView {
           ${settingsIconSvg(24)}
           <span class="hud-eck-label">Hof</span>
         </button>
+        <button type="button" id="hud-besuch" class="hud-eckbtn gold" data-hud-besuch hidden aria-label="Hof-Besuch ansehen">
+          ${visitorIconSvg(24)}
+          <span class="hud-eck-label">Besuch</span>
+        </button>
       </div>
       <div id="hud-levelup" hidden role="status"></div>
     `;
@@ -147,6 +160,7 @@ export class HudView {
     this.ordersBtn = this.root.querySelector('[data-hud="auftraege"]') as HTMLButtonElement;
     this.ordersBadgeEl = this.root.querySelector('[data-hud-badge]') as HTMLElement;
     this.menuBtn = this.root.querySelector('[data-hud="menue"]') as HTMLButtonElement;
+    this.visitorBtn = this.root.querySelector('[data-hud-besuch]') as HTMLButtonElement;
     this.levelBanner = this.root.querySelector('#hud-levelup') as HTMLElement;
 
     for (const btn of [this.levelBtn, this.siloBtn, this.barnBtn, this.ordersBtn, this.menuBtn]) {
@@ -157,6 +171,11 @@ export class HudView {
         if (kind) cb.onOpenMenu(kind);
       });
     }
+    this.visitorBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.visitorBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cb.onOpenMenu('auftraege');
+    });
     this.levelBanner.addEventListener('pointerdown', (e) => e.stopPropagation());
     this.levelBanner.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -187,7 +206,9 @@ export class HudView {
     this.barnValEl.textContent = `${snap.barnUsed}/${snap.barnCap}`;
     this.barnBtn.dataset['stand'] = snap.barnStatus;
 
-    const totalReady = snap.readyGoalsCount + snap.fulfillableOrdersCount;
+    this.visitorBtn.hidden = !snap.hasVillagerOffer;
+
+    const totalReady = snap.readyGoalsCount + snap.fulfillableOrdersCount + snap.gondolaFillableCount + (snap.hasVillagerOffer ? 1 : 0);
     if (totalReady > 0) {
       this.ordersBadgeEl.hidden = false;
       this.ordersBadgeEl.textContent = String(totalReady);

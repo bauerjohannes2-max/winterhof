@@ -188,6 +188,35 @@ export interface OrderRules {
   rewards: Record<OrderReward, { weight: number; coinMult: number; xpMult: number }>;
 }
 
+/** Bergbahn-Lieferungen ab Stufe 9 (docs/INHALTSPLAN.md) */
+export interface GondolaRules {
+  unlockLevel: number;
+  crates: number;
+  windowSeconds: number;
+  cooldownSeconds: number;
+  bonusMaterialsMin: number;
+  bonusMaterialsMax: number;
+  bonusXp: number;
+  crateCoinFactor: number;
+  crateXpFactor: number;
+}
+
+export interface GondolaCrate {
+  item: ItemId;
+  qty: number;
+  coins: number;
+  xp: number;
+  filled: boolean;
+}
+
+export interface GondolaState {
+  status: 'docked' | 'away';
+  untilAt: number;
+  crates: GondolaCrate[];
+  bonusClaimed: boolean;
+  deliveries: number;
+}
+
 // ---------------------------------------------------------------- Karte
 export type Footprint = { w: number; h: number };
 
@@ -286,7 +315,8 @@ export interface VillagerOffer {
 
 export const STAT_KEYS = [
   'harvests', 'planted', 'crafted', 'collected', 'pets', 'fed', 'ordersDone',
-  'standSales', 'landsUnlocked', 'chestsOpened', 'villagerDeals', 'storageUpgrades', 'obstaclesCleared'
+  'standSales', 'landsUnlocked', 'chestsOpened', 'villagerDeals', 'storageUpgrades', 'obstaclesCleared',
+  'gondolaCrates', 'gondolaSent'
 ] as const;
 export type StatKey = (typeof STAT_KEYS)[number];
 export type Stats = Record<StatKey, number>;
@@ -320,6 +350,7 @@ export interface GameState {
   stand: (StandSlot | null)[];
   villagerOffer: VillagerOffer | null;
   nextOfferAt: number;
+  gondola?: GondolaState | null;
 
   daily: { lastDay: string | null; streak: number };
   discovered: ItemId[];
@@ -371,7 +402,9 @@ export type Command =
   | { type: 'renameAnimal'; penId: ObjectId; animalId: ObjectId; nick: string }
   | { type: 'greetVillager' }
   | { type: 'packGift'; items: Inventory }
-  | { type: 'receiveGift'; parcelId: string; items: Inventory };
+  | { type: 'receiveGift'; parcelId: string; items: Inventory }
+  | { type: 'fillGondolaCrate'; crateIndex: number }
+  | { type: 'launchGondola' };
 
 export type GameEvent =
   | { type: 'itemsGained'; items: Inventory; at?: ObjectId }
@@ -411,7 +444,11 @@ export type GameEvent =
   | { type: 'itemFound'; item: ItemId; at?: ObjectId }
   | { type: 'villagerTipped'; coins: number }
   | { type: 'giftPacked'; items: Inventory }
-  | { type: 'giftReceived'; parcelId: string; items: Inventory };
+  | { type: 'giftReceived'; parcelId: string; items: Inventory }
+  | { type: 'gondolaArrived' }
+  | { type: 'gondolaDeparted'; deliveries: number }
+  | { type: 'gondolaCrateFilled'; crateIndex: number; item: ItemId; qty: number }
+  | { type: 'gondolaBonusClaimed'; items: Inventory; xp: number };
 
 export type ErrorCode =
   | 'not_found' | 'invalid' | 'locked' | 'no_coins' | 'missing_items' | 'storage_full'

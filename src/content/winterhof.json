@@ -4107,5 +4107,16 @@
       "boundary_stake"
     ],
     "storageQtyEvery": 3
+  },
+  "gondola": {
+    "unlockLevel": 9,
+    "crates": 6,
+    "windowSeconds": 43200,
+    "cooldownSeconds": 3600,
+    "bonusMaterialsMin": 1,
+    "bonusMaterialsMax": 3,
+    "bonusXp": 60,
+    "crateCoinFactor": 1.25,
+    "crateXpFactor": 1.4
   }
 }

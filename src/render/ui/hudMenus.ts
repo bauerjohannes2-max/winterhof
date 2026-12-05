@@ -5,12 +5,15 @@
 // - Einstellungen: Hof umbenennen, Ton/Musik-Schalter, Hilfsraster & Hofstatistik
 // ============================================================================
 import {
-  allGoals, CONTENT, goalReady, storageFree, storageOf,
+  allGoals, CONTENT, goalReady, gondolaFilledCount, isGondolaFull, storageFree, storageOf,
   storageUpgradeCost, storageUpgradeMaterials, storageUsed,
   type Command, type CommandResult, type GameState, type StorageKind
 } from '../../core';
 import type { HudMenuKind } from './hud';
-import { barnIconSvg, coinIconSvg, crossIconSvg, ordersIconSvg, settingsIconSvg, siloIconSvg, starLevelIconSvg } from './uiIcons';
+import {
+  barnIconSvg, coinIconSvg, crossIconSvg, gondolaIconSvg, ordersIconSvg, settingsIconSvg, siloIconSvg,
+  starLevelIconSvg, visitorIconSvg
+} from './uiIcons';
 
 export interface HudMenusDeps {
   getState(): Readonly<GameState>;
@@ -97,7 +100,7 @@ export class HudMenus {
       this.renderStorage(kind === 'silo' ? 'silo' : 'barn', state);
       return;
     }
-    if (kind === 'auftraege' || kind === 'ziele') {
+    if (kind === 'auftraege' || kind === 'bergbahn' || kind === 'ziele') {
       this.renderOrdersOrGoals(kind, state, now);
       return;
     }
@@ -189,13 +192,34 @@ export class HudMenus {
     });
   }
 
-  private renderOrdersOrGoals(tab: 'auftraege' | 'ziele', state: Readonly<GameState>, now: number): void {
+  private renderOrdersOrGoals(tab: 'auftraege' | 'bergbahn' | 'ziele', state: Readonly<GameState>, now: number): void {
     const tabs = `<div class="hm-tabs">
       <button type="button" class="bd-tab${tab === 'auftraege' ? ' aktiv' : ''}" data-hm-open="auftraege">Aufträge</button>
+      <button type="button" class="bd-tab${tab === 'bergbahn' ? ' aktiv' : ''}" data-hm-open="bergbahn">Bergbahn</button>
       <button type="button" class="bd-tab${tab === 'ziele' ? ' aktiv' : ''}" data-hm-open="ziele">Ziele</button>
     </div>`;
 
     if (tab === 'auftraege') {
+      const offer = state.villagerOffer && now < state.villagerOffer.expiresAt ? state.villagerOffer : null;
+      let offerHtml = '';
+      if (offer) {
+        const npcName = CONTENT.npcs.find((n) => n.id === offer.npc)?.name ?? offer.npc;
+        const have = state.inventory[offer.item] ?? 0;
+        const itemName = CONTENT.items[offer.item]?.name ?? offer.item;
+        const canSell = have >= offer.qty;
+        offerHtml = `<div class="hm-karte hm-besuch">
+          <div class="hm-k-kopf">
+            <strong>${visitorIconSvg(20)} Hof-Besuch: ${npcName}</strong>
+            <span class="hm-belohnung">${offer.coins} ${coinIconSvg(13)} · +${offer.xp} XP · noch ${formatDuration(offer.expiresAt - now)}</span>
+          </div>
+          <div class="hm-waren"><span class="hm-ware ${canSell ? 'da' : 'fehlt'}">${itemName}: ${have}/${offer.qty}</span></div>
+          <div class="hm-k-tasten">
+            <button type="button" class="ob-btn" data-offer-decline><span>Nein, danke</span></button>
+            <button type="button" class="ob-btn gruen${canSell ? '' : ' knapp'}" data-offer-accept><span>Verkaufen</span></button>
+          </div>
+        </div>`;
+      }
+
       const cards = state.orders.map((ord) => {
         const npcName = CONTENT.npcs.find((n) => n.id === ord.npc)?.name ?? ord.npc;
         if (now < ord.availableAt) {
@@ -224,9 +248,15 @@ export class HudMenus {
       }).join('');
 
       this.modal.innerHTML = `${this.headerHtml(ordersIconSvg(24), 'Wunschtafel', tabs)}
-        <div class="hm-inhalt">${cards || '<div class="hm-leer">Keine offenen Aufträge.</div>'}</div>`;
+        <div class="hm-inhalt">${offerHtml}${cards || '<div class="hm-leer">Keine offenen Aufträge.</div>'}</div>`;
 
       this.wireCommon();
+      this.modal.querySelector('[data-offer-accept]')?.addEventListener('click', () => {
+        this.run({ type: 'acceptOffer' }, 'Hof-Besucher bedient!');
+      });
+      this.modal.querySelector('[data-offer-decline]')?.addEventListener('click', () => {
+        this.run({ type: 'declineOffer' }, 'Besucher verabschiedet');
+      });
       for (const b of Array.from(this.modal.querySelectorAll<HTMLButtonElement>('[data-fulfill]'))) {
         b.addEventListener('click', () => {
           const id = b.dataset['fulfill'];
@@ -239,6 +269,11 @@ export class HudMenus {
           if (id) this.run({ type: 'skipOrder', orderId: id }, 'Neuer Auftrag kommt bald');
         });
       }
+      return;
+    }
+
+    if (tab === 'bergbahn') {
+      this.renderGondola(state, now, tabs);
       return;
     }
 
@@ -271,8 +306,97 @@ export class HudMenus {
     }
   }
 
+  private renderGondola(state: Readonly<GameState>, now: number, tabs: string): void {
+    const cfg = CONTENT.gondola;
+    if (state.level < cfg.unlockLevel) {
+      this.modal.innerHTML = `${this.headerHtml(gondolaIconSvg(26), 'Bergbahn-Lieferungen', tabs)}
+        <div class="hm-inhalt">
+          <div class="hm-karte">
+            <div class="hm-k-kopf">
+              <strong>Ab Stufe ${cfg.unlockLevel} freigeschaltet</strong>
+              <span class="hm-belohnung">${cfg.bonusMaterialsMin}–${cfg.bonusMaterialsMax} Baumaterial + ${cfg.bonusXp} XP Bonus</span>
+            </div>
+            <div class="hm-sub">Belade 6 Geschenk-Kisten für das Bergdorf. Jede Kiste zahlt sofort Münzen & XP – sind alle 6 voll, wartet ein seltenes Baumaterial-Paket!</div>
+          </div>
+        </div>`;
+      this.wireCommon();
+      return;
+    }
+
+    const g = state.gondola;
+    if (!g || g.status === 'away') {
+      const rest = g ? formatDuration(g.untilAt - now) : 'bald';
+      this.modal.innerHTML = `${this.headerHtml(gondolaIconSvg(26), 'Bergbahn-Lieferungen', tabs)}
+        <div class="hm-inhalt">
+          <div class="hm-karte warten">
+            <strong>Die Bergbahn fährt durchs Bergdorf</strong>
+            <span class="hm-sub">Nächste Gondel in ${rest} · Bisherige Fahrten: ${g?.deliveries ?? 0}</span>
+          </div>
+        </div>`;
+      this.wireCommon();
+      return;
+    }
+
+    const filled = gondolaFilledCount(g);
+    const total = g.crates.length;
+    const full = isGondolaFull(g);
+    const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
+
+    const cratesHtml = g.crates.map((crate, i) => {
+      const name = CONTENT.items[crate.item]?.name ?? crate.item;
+      const have = state.inventory[crate.item] ?? 0;
+      const ok = have >= crate.qty;
+      return `<div class="hm-kiste${crate.filled ? ' voll' : ''}">
+        <div class="hm-kiste-kopf">
+          <strong>${name}</strong>
+          <span class="hm-belohnung">${crate.coins} ${coinIconSvg(12)} · +${crate.xp} XP</span>
+        </div>
+        ${crate.filled
+          ? '<span class="hm-ware da">Verladen ✓</span>'
+          : `<div class="hm-kiste-fuss">
+              <span class="hm-ware ${ok ? 'da' : 'fehlt'}">${have}/${crate.qty}</span>
+              <button type="button" class="ob-btn gruen${ok ? '' : ' knapp'}" data-gondola-fill="${i}"><span>Einladen</span></button>
+            </div>`}
+      </div>`;
+    }).join('');
+
+    this.modal.innerHTML = `${this.headerHtml(gondolaIconSvg(26), 'Bergbahn-Lieferungen', tabs)}
+      <div class="hm-kapazitaet">
+        <span>Geladen: ${filled} / ${total} Kisten · Abfahrt in ${formatDuration(g.untilAt - now)}</span>
+        <div class="fw-balken-spur"><div class="fw-balken" style="width:${pct}%"></div></div>
+      </div>
+      <div class="hm-inhalt"><div class="hm-gondel-grid">${cratesHtml}</div></div>
+      <div class="hm-ausbau">
+        <div>
+          <strong>${full ? 'Alle 6 Kisten bereit!' : `Bonus bei 6/6: ${cfg.bonusMaterialsMin}–${cfg.bonusMaterialsMax} Baumaterial + ${cfg.bonusXp} XP`}</strong>
+          <div class="hm-sub">Bisherige Bergdorf-Lieferungen: ${g.deliveries}</div>
+        </div>
+        <button type="button" class="ob-btn ${full ? 'gold' : ''}" data-gondola-launch>
+          <span>${full ? 'Gondel absenden & Bonus!' : 'Vorzeitig absenden'}</span>
+        </button>
+      </div>`;
+
+    this.wireCommon();
+    for (const b of Array.from(this.modal.querySelectorAll<HTMLButtonElement>('[data-gondola-fill]'))) {
+      b.addEventListener('click', () => {
+        const idx = Number(b.dataset['gondolaFill']);
+        if (Number.isInteger(idx)) this.run({ type: 'fillGondolaCrate', crateIndex: idx }, 'Kiste verladen!');
+      });
+    }
+    this.modal.querySelector('[data-gondola-launch]')?.addEventListener('click', () => {
+      this.run({ type: 'launchGondola' }, full ? 'Gondel unterwegs! Bonus erhalten!' : 'Gondel auf dem Weg');
+    });
+  }
+
   private renderSettings(state: Readonly<GameState>): void {
     const gridOn = this.deps.isGridShown();
+    const lightOptions: readonly ['day' | 'dusk' | 'night' | 'auto', string][] = [
+      ['day', 'Tag'], ['dusk', 'Abend'], ['night', 'Nacht'], ['auto', 'Auto']
+    ];
+    const lightHtml = lightOptions.map(([val, label]) => (
+      `<button type="button" class="ob-btn ${state.settings.lighting === val ? 'gold' : ''}" data-lighting="${val}">${label}</button>`
+    )).join('');
+
     this.modal.innerHTML = `${this.headerHtml(settingsIconSvg(24), 'Hof & Einstellungen')}
       <div class="hm-inhalt">
         <div class="hm-zeile">
@@ -286,11 +410,15 @@ export class HudMenus {
           </div>
         </div>
         <div class="hm-zeile">
+          <div class="hm-z-info"><strong>Lichtstimmung</strong><span>Tageszeit auf dem Hof</span></div>
+          <div class="hm-licht-gruppe">${lightHtml}</div>
+        </div>
+        <div class="hm-zeile">
           <div class="hm-z-info"><strong>Ton-Effekte</strong><span>Rückmeldung beim Spielen</span></div>
           <button type="button" class="ob-btn ${state.settings.sfx ? 'gruen' : ''}" data-setting="sfx">${state.settings.sfx ? 'An' : 'Aus'}</button>
         </div>
         <div class="hm-zeile">
-          <div class="hm-z-info"><strong>Winter-Musik</strong><span>Gemütliche Hof-Melodie</span></div>
+          <div class="hm-z-info"><strong>Winter-Musik</strong><span>Gemütliche Spieluhr</span></div>
           <button type="button" class="ob-btn ${state.settings.music ? 'gruen' : ''}" data-setting="music">${state.settings.music ? 'An' : 'Aus'}</button>
         </div>
         <div class="hm-zeile">
@@ -298,7 +426,7 @@ export class HudMenus {
           <button type="button" class="ob-btn ${gridOn ? 'gruen' : ''}" data-toggle-grid>${gridOn ? 'An' : 'Aus'}</button>
         </div>
         <div class="hm-stats">
-          <span>Stufe ${state.level}</span> · <span>Landstücke: ${state.ownedPlots.length}</span> · <span>Objekte: ${state.objects.length}</span>
+          <span>Stufe ${state.level}</span> · <span>Landstücke: ${state.ownedPlots.length}</span> · <span>Objekte: ${state.objects.length}</span>${state.stats.gondolaSent > 0 ? ` · <span>Bergbahn: ${state.stats.gondolaSent}</span>` : ''}${state.stats.villagerDeals > 0 ? ` · <span>Hof-Besuche: ${state.stats.villagerDeals}</span>` : ''}
         </div>
       </div>`;
 
@@ -307,6 +435,12 @@ export class HudMenus {
     this.modal.querySelector('[data-rename]')?.addEventListener('click', () => {
       if (input) this.run({ type: 'rename', villageName: input.value }, 'Hofname gespeichert');
     });
+    for (const b of Array.from(this.modal.querySelectorAll<HTMLButtonElement>('[data-lighting]'))) {
+      b.addEventListener('click', () => {
+        const val = b.dataset['lighting'];
+        if (val) this.run({ type: 'setSetting', key: 'lighting', value: val });
+      });
+    }
     for (const b of Array.from(this.modal.querySelectorAll<HTMLButtonElement>('[data-setting]'))) {
       b.addEventListener('click', () => {
         const key = b.dataset['setting'] as 'sfx' | 'music';

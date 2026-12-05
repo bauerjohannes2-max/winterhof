@@ -13,7 +13,9 @@ import {
 import { Camera, maxZoomForWidth } from './camera/camera';
 import { attachCameraInput } from './camera/input';
 import { cameraConfig, startView } from './camera/mapView';
+import { SoundEngine } from './audio/sound';
 import { AnimalView } from './scene/animals';
+import { AtmosphereView } from './scene/atmosphere';
 import { boxesForObjects, computeDepthOrder } from './scene/depth';
 import { FieldEffects } from './scene/fieldEffects';
 import { FieldView } from './scene/fields';
@@ -184,10 +186,20 @@ async function start(): Promise<void> {
   world.layer.effekte.addChild(fieldEffects.view);
   const stationBadges = new StationBadgeView(startObjects);
   world.layer.effekte.addChild(stationBadges.view);
+  const atmosphere = new AtmosphereView(startObjects);
+  world.layer.effekte.addChild(atmosphere.view);
 
+  const sound = new SoundEngine();
+  sound.setSettings(session.state.settings.sfx, session.state.settings.music);
+  const unlockAudio = (): void => sound.unlock();
+  window.addEventListener('pointerdown', unlockAudio, { passive: true });
+  window.addEventListener('keydown', unlockAudio, { passive: true });
+
+  let currentViewRect = { x0: -900, y0: -500, x1: 900, y1: 500 };
   const coverView = (): void => {
     const a = camera.screenToWorld(0, 0), e = camera.screenToWorld(app.screen.width, app.screen.height);
     const viewRect = { x0: a.x, y0: a.y, x1: e.x, y1: e.y };
+    currentViewRect = viewRect;
     ground.cover(viewRect);
     objectView.cull(viewRect);
     fieldView.cull(viewRect);
@@ -244,16 +256,24 @@ async function start(): Promise<void> {
   });
   placementCtrlRef = placementCtrl;
 
+  let harvestCombo = 0;
+  let lastHarvestAt = 0;
+
   const fieldTool = new FieldTool(app.canvas, camera, {
     getState: () => session.state,
     getNow: () => Date.now(),
     onHarvest(field: FieldObject): boolean {
       const res = session.dispatch({ type: 'harvest', fieldId: field.id });
       if (!res.ok) {
+        sound.playError();
         fieldView.triggerShake(field.id);
         fieldEffects.spawnWarning(field, res.error.message);
         return false;
       }
+      const nowMs = Date.now();
+      harvestCombo = nowMs - lastHarvestAt < 900 ? Math.min(7, harvestCombo + 1) : 0;
+      lastHarvestAt = nowMs;
+      sound.playHarvest(harvestCombo);
       fieldView.triggerPop(field.id);
       const hv = res.events.find((ev) => ev.type === 'harvested');
       const xpEv = res.events.find((ev) => ev.type === 'xpGained');
@@ -265,10 +285,12 @@ async function start(): Promise<void> {
     onPlant(field: FieldObject, cropId: string): boolean {
       const res = session.dispatch({ type: 'plant', fieldId: field.id, crop: cropId });
       if (!res.ok) {
+        sound.playError();
         fieldView.triggerShake(field.id);
         fieldEffects.spawnWarning(field, res.error.message);
         return false;
       }
+      sound.playPlant();
       fieldView.triggerPop(field.id);
       fieldEffects.spawnPlant(field);
       return true;
@@ -284,10 +306,12 @@ async function start(): Promise<void> {
     onFeedPen(pen): void {
       const res = session.dispatch({ type: 'feedPen', penId: pen.id });
       if (!res.ok) {
+        sound.playError();
         objectView.triggerShake(pen.id);
         fieldEffects.spawnObjectWarning(pen.id, pen, res.error.message);
         return;
       }
+      sound.playCraft();
       objectView.triggerPop(pen.id);
       animalView.triggerPenHop(pen.id);
       const ev = res.events.find((x) => x.type === 'animalsFed');
@@ -297,10 +321,12 @@ async function start(): Promise<void> {
     onCollectPen(pen): void {
       const res = session.dispatch({ type: 'collectPen', penId: pen.id });
       if (!res.ok) {
+        sound.playError();
         objectView.triggerShake(pen.id);
         fieldEffects.spawnObjectWarning(pen.id, pen, res.error.message);
         return;
       }
+      sound.playCollect();
       objectView.triggerPop(pen.id);
       animalView.triggerPenHop(pen.id);
       const ev = res.events.find((x) => x.type === 'animalsCollected');
@@ -314,10 +340,12 @@ async function start(): Promise<void> {
     onBuyAnimal(pen): void {
       const res = session.dispatch({ type: 'buyAnimal', penId: pen.id });
       if (!res.ok) {
+        sound.playError();
         objectView.triggerShake(pen.id);
         fieldEffects.spawnObjectWarning(pen.id, pen, res.error.message);
         return;
       }
+      sound.playCollect();
       objectView.triggerPop(pen.id);
       animalView.triggerPenHop(pen.id);
       const pdef = CONTENT.pens[pen.type];
@@ -327,20 +355,24 @@ async function start(): Promise<void> {
     onUnwrapStation(station): void {
       const res = session.dispatch({ type: 'unwrapStation', stationId: station.id });
       if (!res.ok) {
+        sound.playError();
         objectView.triggerShake(station.id);
         fieldEffects.spawnObjectWarning(station.id, station, res.error.message);
         return;
       }
+      sound.playCollect();
       objectView.triggerPop(station.id);
       fieldEffects.spawnBurst(station, 0xffd76a, 'Ausgepackt! +20 XP');
     },
     onCollectStation(station): void {
       const res = session.dispatch({ type: 'collectProduct', stationId: station.id });
       if (!res.ok) {
+        sound.playError();
         objectView.triggerShake(station.id);
         fieldEffects.spawnObjectWarning(station.id, station, res.error.message);
         return;
       }
+      sound.playCollect();
       objectView.triggerPop(station.id);
       const ev = res.events.find((x) => x.type === 'productCollected');
       const xp = res.events.find((x) => x.type === 'xpGained');
@@ -354,12 +386,14 @@ async function start(): Promise<void> {
       const chest = session.state.objects.find((o) => o.type === 'dailyChest');
       const res = session.dispatch({ type: 'claimDaily' });
       if (!res.ok) {
+        sound.playError();
         if (chest) {
           objectView.triggerShake(chest.id);
           fieldEffects.spawnObjectWarning(chest.id, chest, res.error.message);
         }
         return;
       }
+      sound.playOrderDelivered();
       const ev = res.events.find((x) => x.type === 'dailyClaimed');
       if (chest && ev && ev.type === 'dailyClaimed') {
         objectView.triggerPop(chest.id);
@@ -369,10 +403,12 @@ async function start(): Promise<void> {
     onClearObstacle(obj, buyMissing): void {
       const res = session.dispatch({ type: 'clearObstacle', obstacleId: obj.id, buyMissing });
       if (!res.ok) {
+        sound.playError();
         objectView.triggerShake(obj.id);
         fieldEffects.spawnObjectWarning(obj.id, obj, res.error.message);
         return;
       }
+      sound.playClear();
       objectBar.close();
       const ev = res.events.find((x) => x.type === 'obstacleCleared');
       const xp = res.events.find((x) => x.type === 'xpGained');
@@ -381,6 +417,7 @@ async function start(): Promise<void> {
       fieldEffects.spawnBurst(obj, 0xa8e8ff, msg);
     },
     onInspectPlot(pid): void {
+      sound.playTap();
       const plot = map.plotById(pid);
       if (!plot) return;
       fieldTool.close();
@@ -396,13 +433,18 @@ async function start(): Promise<void> {
     onOpenOrders(): void {
       hudMenusRef?.open('auftraege');
     },
+    onOpenGondola(): void {
+      hudMenusRef?.open('bergbahn');
+    },
     onStoreDeco(obj): void {
       const res = session.dispatch({ type: 'storeDeco', decoId: obj.id });
       if (!res.ok) {
+        sound.playError();
         objectView.triggerShake(obj.id);
         fieldEffects.spawnObjectWarning(obj.id, obj, res.error.message);
         return;
       }
+      sound.playPlace();
       objectBar.close();
       fieldEffects.spawnBurst(obj, 0xffd76a, 'Eingelagert');
     }
@@ -423,9 +465,11 @@ async function start(): Promise<void> {
     onStartCraft: (station, itemId) => {
       const res = session.dispatch({ type: 'startProduction', stationId: station.id, item: itemId });
       if (!res.ok) {
+        sound.playError();
         objectView.triggerShake(station.id);
         return { ok: false, message: res.error.message };
       }
+      sound.playCraft();
       objectView.triggerPop(station.id);
       const name = CONTENT.items[itemId]?.name ?? itemId;
       fieldEffects.spawnBurst(station, 0x8be063, `${name} gestartet`);
@@ -434,9 +478,11 @@ async function start(): Promise<void> {
     onCollect: (station) => {
       const res = session.dispatch({ type: 'collectProduct', stationId: station.id });
       if (!res.ok) {
+        sound.playError();
         objectView.triggerShake(station.id);
         return { ok: false, message: res.error.message };
       }
+      sound.playCollect();
       objectView.triggerPop(station.id);
       const ev = res.events.find((x) => x.type === 'productCollected');
       const xp = res.events.find((x) => x.type === 'xpGained');
@@ -497,7 +543,11 @@ async function start(): Promise<void> {
     onClose: () => plotOverlay.clear(),
     onBuy: (plot) => {
       const res = session.dispatch({ type: 'unlockPlot', plotId: plot.id });
-      if (!res.ok) return { ok: false, message: res.error.message };
+      if (!res.ok) {
+        sound.playError();
+        return { ok: false, message: res.error.message };
+      }
+      sound.playOrderDelivered();
       const center = gridToWorld((plot.x0 + plot.x1 + 1) / 2, (plot.y0 + plot.y1 + 1) / 2);
       fieldEffects.spawnBurstAt(center.x, center.y, 0x8be063, 'Neues Land! +40 XP');
       return { ok: true };
@@ -540,6 +590,7 @@ async function start(): Promise<void> {
   const atlasHit = createAtlasAlphaSampler();
 
   session.subscribe((events, state) => {
+    sound.setSettings(state.settings.sfx, state.settings.music);
     const sig = objectSig(state.objects);
     if (sig !== lastObjectSig) {
       lastObjectSig = sig;
@@ -554,6 +605,9 @@ async function start(): Promise<void> {
       groundDeco.update(state.objects, currentPaths);
       coverView();
     }
+    atmosphere.sync(state.objects);
+    atmosphere.setLighting(state.settings.lighting, new Date());
+    root.dataset['licht'] = atmosphere.currentLighting;
     fieldView.sync(state.objects, Date.now(), currentDepths);
     animalView.sync(state.objects, currentDepths);
     stationBadges.sync(state.objects);
@@ -565,8 +619,29 @@ async function start(): Promise<void> {
     buildDrawer.refresh();
     hud.update(state, Date.now());
     hudMenus.refresh();
+    let gondolaBonusShown = false;
     for (const ev of events) {
-      if (ev.type === 'levelUp') hud.showLevelUp(ev.level, ev.coinBonus);
+      if (ev.type === 'levelUp') {
+        hud.showLevelUp(ev.level, ev.coinBonus);
+        sound.playLevelUp();
+      } else if (ev.type === 'orderFulfilled') {
+        sound.playOrderDelivered();
+      } else if (ev.type === 'offerClosed' && ev.accepted) {
+        sound.playOrderDelivered();
+        const board = state.objects.find((o) => o.type === 'wishlistBoard');
+        if (board) fieldEffects.spawnBurst(board, 0xffd76a, 'Besuch bedient!');
+      } else if (ev.type === 'gondolaCrateFilled') {
+        sound.playGondolaCrate();
+      } else if (ev.type === 'gondolaBonusClaimed') {
+        gondolaBonusShown = true;
+        sound.playGondolaDepart();
+        const sleighObj = state.objects.find((o) => o.type === 'sleigh');
+        if (sleighObj) fieldEffects.spawnBurst(sleighObj, 0xffd76a, `Bergbahn-Bonus! +${ev.xp} XP`);
+      } else if (ev.type === 'gondolaDeparted' && !gondolaBonusShown) {
+        sound.playGondolaDepart();
+      } else if (ev.type === 'objectPlaced' || ev.type === 'objectMoved') {
+        sound.playPlace();
+      }
     }
     placementCtrl.refresh();
   });
@@ -631,6 +706,7 @@ async function start(): Promise<void> {
         return;
       }
       if (hit.kind === 'station' && !hit.wrapped) {
+        sound.playTap();
         fieldTool.close();
         objectBar.close();
         objectView.triggerPop(hit.id);
@@ -638,12 +714,14 @@ async function start(): Promise<void> {
         return;
       }
       if (hit.kind === 'prop' && hit.type === 'farmStand') {
+        sound.playTap();
         fieldTool.close();
         objectBar.close();
         objectView.triggerPop(hit.id);
         standModal.open();
         return;
       }
+      sound.playTap();
       fieldTool.close();
       closeGameplayOverlays();
       objectView.triggerPop(hit.id);
@@ -662,6 +740,8 @@ async function start(): Promise<void> {
     }
   });
   root.dataset['raster'] = grid.shown ? '1' : '0';
+  atmosphere.setLighting(session.state.settings.lighting, new Date());
+  root.dataset['licht'] = atmosphere.currentLighting;
 
   const trace: { t: number; cx: number; cy: number; z: number }[] | null = import.meta.env.DEV ? [] : null;
   if (trace) (window as unknown as { __kameraSpur: typeof trace }).__kameraSpur = trace;
@@ -675,9 +755,15 @@ async function start(): Promise<void> {
   }
 
   let paused = false;
+  const syncSoundPause = (): void => {
+    sound.setPaused(paused || document.visibilityState === 'hidden');
+  };
   window.setInterval(() => { if (!paused) session.tick(); }, 1000);
   window.addEventListener('pagehide', () => session.flush());
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') session.flush(); });
+  document.addEventListener('visibilitychange', () => {
+    syncSoundPause();
+    if (document.visibilityState === 'hidden') session.flush();
+  });
 
   app.ticker.add((t) => {
     const dt = t.deltaMS / 1000;
@@ -698,6 +784,7 @@ async function start(): Promise<void> {
     placeControls.tick();
     applyCamera(world.root, camera, app.renderer.resolution, app.screen.width, app.screen.height);
     coverView();
+    atmosphere.update(dt, currentViewRect);
     if (root.dataset['kamera'] !== camera.state) root.dataset['kamera'] = camera.state;
     if (trace) { const v = camera.view; trace.push({ t: performance.now(), cx: v.cx, cy: v.cy, z: v.zoom }); if (trace.length > 20000) trace.splice(0, 10000); }
   });
@@ -706,6 +793,7 @@ async function start(): Promise<void> {
 
   watchOrientation((portrait) => {
     paused = portrait;
+    syncSoundPause();
     if (portrait) app.ticker.stop(); else app.ticker.start();
     root.dataset['pausiert'] = portrait ? '1' : '0';
   });
@@ -723,6 +811,7 @@ async function start(): Promise<void> {
   fieldView.enableAmbient();
   animalView.enableAmbient();
   stationBadges.enableAmbient();
+  atmosphere.enableAmbient();
   root.dataset['bereit'] = '1';
   void registerServiceWorker(q, () => { root.dataset['sw'] = 'bereit'; });
 }

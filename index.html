@@ -127,7 +127,7 @@
       transition: opacity 0.14s ease, transform 0.14s ease;
     }
     #feld-werkzeug { z-index: 5; pointer-events: none; }
-    #feld-werkzeug[hidden], #objekt-leiste[hidden], #platzier-leiste[hidden], #bau-knopf[hidden], #bau-schublade[hidden], #halte-ring[hidden], .pl-btn[hidden], #hud[hidden], #hud-modal-hintergrund[hidden], #hud-levelup[hidden], .hud-badge[hidden], #werkstatt-panel[hidden], #hofladen-hintergrund[hidden], #land-leiste[hidden] { display: none; }
+    #feld-werkzeug[hidden], #objekt-leiste[hidden], #platzier-leiste[hidden], #bau-knopf[hidden], #bau-schublade[hidden], #halte-ring[hidden], .pl-btn[hidden], #hud[hidden], #hud-besuch[hidden], #hud-modal-hintergrund[hidden], #hud-levelup[hidden], .hud-badge[hidden], #werkstatt-panel[hidden], #hofladen-hintergrund[hidden], #land-leiste[hidden] { display: none; }
     #feld-werkzeug.ziehen, #platzier-leiste.ziehen { opacity: 0.16; pointer-events: none; }
 
     /* Ruhiges, hochwertiges 9-Slice-Alpen-Holz-&-Pergament-Brett (Entsch. 88) */
@@ -441,6 +441,20 @@
       width: 130px; min-height: 44px; padding: 4px 10px; border-radius: 12px;
       border: 2px solid #9c612c; background: #fffdf8; color: var(--tinte); font: inherit; font-size: 13px; font-weight: 800;
     }
+    .hm-besuch { background: linear-gradient(180deg, #fff9dc 0%, #fae7b2 100%); border-color: #d4962a; }
+    .hm-besuch .hm-k-kopf strong { display: inline-flex; align-items: center; gap: 6px; }
+    .hm-gondel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px; }
+    .hm-kiste {
+      padding: 8px 10px; border-radius: 14px; background: rgba(255, 253, 246, 0.9); border: 2px solid #dfbe84;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .hm-kiste.voll { background: #eafbe0; border-color: #79c456; }
+    .hm-kiste-kopf { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12.5px; }
+    .hm-kiste-fuss { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .hm-kiste-fuss .ob-btn { min-height: 44px; padding: 4px 12px; }
+    .hm-licht-gruppe { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+    .hm-licht-gruppe .ob-btn { min-height: 44px; padding: 4px 10px; font-size: 11.5px; }
+    #hud-besuch { min-width: 58px; }
 
     /* Bau-Schublade (Geschnitzte Holz-Werkbank + Pergamentkarten mit echten Sprite-Thumbnails) */
     #bau-schublade {

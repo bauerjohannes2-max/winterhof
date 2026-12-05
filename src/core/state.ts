@@ -70,6 +70,7 @@ export function createNewGame(nowMs: number, seed = 0x5eed1234): GameState {
     stand: Array.from({ length: CONTENT.stand.slots }, () => null),
     villagerOffer: null,
     nextOfferAt: nowMs + CONTENT.villagerOffers.intervalSeconds * 1000,
+    gondola: null,
     daily: { lastDay: null, streak: 0 },
     discovered: Object.keys(s.inventory),
     stats: emptyStats(),

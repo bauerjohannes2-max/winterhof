@@ -46,5 +46,22 @@ describe('hud – computeHudSnapshot', () => {
     const snap = computeHudSnapshot(s, now);
     expect(snap.fulfillableOrdersCount).toBe(1);
     expect(snap.readyGoalsCount).toBeGreaterThanOrEqual(0);
+    expect(snap.hasVillagerOffer).toBe(false);
+    expect(snap.gondolaFillableCount).toBe(0);
+
+    s.villagerOffer = { npc: 'hilde', item: 'wheat', qty: 1, coins: 10, xp: 5, expiresAt: now + 60_000 };
+    s.gondola = {
+      status: 'docked',
+      untilAt: now + 60_000,
+      bonusClaimed: false,
+      deliveries: 0,
+      crates: [
+        { item: 'wheat', qty: 1, coins: 5, xp: 5, filled: false },
+        { item: 'berries', qty: 99, coins: 10, xp: 5, filled: false }
+      ]
+    };
+    const snap2 = computeHudSnapshot(s, now);
+    expect(snap2.hasVillagerOffer).toBe(true);
+    expect(snap2.gondolaFillableCount).toBe(1);
   });
 });

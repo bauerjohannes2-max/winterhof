@@ -26,6 +26,7 @@ export interface ObjectBarCallbacks {
   onMove(obj: MapObject): void;
   onStoreDeco(obj: MapObject): void;
   onOpenOrders?(): void;
+  onOpenGondola?(): void;
 }
 
 const PROP_NAMES: Record<string, string> = {
@@ -215,6 +216,16 @@ export class ObjectBar {
       } else if (obj.type === 'wishlistBoard' && this.cb.onOpenOrders) {
         sub = 'Lieferungen';
         buttons.push('<button type="button" class="ob-btn gold" data-aktion="auftraege"><span>Aufträge</span><span class="ob-sub">Öffnen</span></button>');
+      } else if (obj.type === 'sleigh' && (this.cb.onOpenOrders || this.cb.onOpenGondola)) {
+        sub = 'Fest am Hofplatz';
+        if (this.cb.onOpenOrders) buttons.push('<button type="button" class="ob-btn gold" data-aktion="auftraege"><span>Aufträge</span><span class="ob-sub">Liefern</span></button>');
+        if (this.cb.onOpenGondola) {
+          const unlocked = state.level >= CONTENT.gondola.unlockLevel;
+          buttons.push(`<button type="button" class="ob-btn${unlocked ? ' gruen' : ' knapp'}" data-aktion="bergbahn"><span>Bergbahn</span><span class="ob-sub">${unlocked ? 'Gondel' : `Ab St. ${CONTENT.gondola.unlockLevel}`}</span></button>`);
+        }
+      } else if (obj.type === 'mailbox' && this.cb.onOpenOrders) {
+        sub = 'Fest am Hofplatz';
+        buttons.push('<button type="button" class="ob-btn gold" data-aktion="auftraege"><span>Aufträge</span><span class="ob-sub">Öffnen</span></button>');
       } else {
         sub = isMovableObject(obj) ? 'Tippen oder lang halten' : 'Fest am Hofplatz';
       }
@@ -273,6 +284,7 @@ export class ObjectBar {
         else if (act === 'station-abholen' && cur.kind === 'station') this.cb.onCollectStation(cur);
         else if (act === 'oeffnen') this.cb.onClaimDaily();
         else if (act === 'auftraege') { this.close(); this.cb.onOpenOrders?.(); }
+        else if (act === 'bergbahn') { this.close(); this.cb.onOpenGondola?.(); }
         else if (act === 'raeumen') this.cb.onClearObstacle(cur, btn.dataset['buy'] === '1');
         else if (act === 'land-ansehen') {
           const pid = btn.dataset['plotId'];

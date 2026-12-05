@@ -7,6 +7,7 @@ import { CONTENT, footprintOf } from './content';
 import { clearCost, decoPrice, nextPlotPrice, obstacleDef, plotStatus } from './land';
 import { buildOccupancy, canPlace, isPlotOwned, tileKey } from './map';
 import { composeOrder, makeableItems } from './orders';
+import { createDockedGondola, isGondolaFull, rollGondolaBonusMaterials } from './gondola';
 import { nextRandom, pick, randInt } from './rng';
 import { terrainMap } from './terrain';
 import {
@@ -180,6 +181,7 @@ export function advanceTime(state: GameState, nowRaw: number): { state: GameStat
 
   fillOrders(c);
   growDrifts(c);
+  tickGondola(c);
 
   for (const g of allGoals()) if (goalReady(s, g) && !state.claimedGoals.includes(g.id) && !goalReady(state, g)) {
     c.ev.push({ type: 'goalReady', goalId: g.id });
@@ -224,6 +226,25 @@ function growDrifts(c: Ctx) {
     const id = newId(c.s, 'ob');
     c.s.objects.push({ id, kind: 'obstacle', type: r.type, gx: at.gx, gy: at.gy });
     c.ev.push({ type: 'obstacleSpawned', obstacleId: id });
+  }
+}
+
+function tickGondola(c: Ctx) {
+  const cfg = CONTENT.gondola;
+  if (c.s.level < cfg.unlockLevel) return;
+  if (!c.s.gondola) {
+    c.s.gondola = createDockedGondola(c.s, c.now, 0);
+    c.ev.push({ type: 'gondolaArrived' });
+    return;
+  }
+  if (c.s.gondola.status === 'docked' && c.now >= c.s.gondola.untilAt) {
+    c.s.gondola.status = 'away';
+    c.s.gondola.untilAt = c.s.gondola.untilAt + cfg.cooldownSeconds * 1000;
+    c.ev.push({ type: 'gondolaDeparted', deliveries: c.s.gondola.deliveries });
+  }
+  if (c.s.gondola.status === 'away' && c.now >= c.s.gondola.untilAt) {
+    c.s.gondola = createDockedGondola(c.s, c.now, c.s.gondola.deliveries);
+    c.ev.push({ type: 'gondolaArrived' });
   }
 }
 
@@ -668,6 +689,38 @@ function run(c: Ctx, cmd: Command): void {
       s.claimedGifts.push(cmd.parcelId);
       addXp(c, 18);
       c.ev.push({ type: 'giftReceived', parcelId: cmd.parcelId, items });
+      return;
+    }
+    case 'fillGondolaCrate': {
+      const cfg = CONTENT.gondola;
+      requireLevel(s, cfg.unlockLevel, 'Bergbahn');
+      const g = s.gondola && s.gondola.status === 'docked' ? s.gondola : fail('not_ready', 'Die Bergbahn ist gerade unterwegs.');
+      const crate = g.crates[cmd.crateIndex] ?? fail('not_found', 'Kiste nicht gefunden.');
+      if (crate.filled) fail('already_done', 'Diese Kiste ist schon beladen.');
+      spend(c, { [crate.item]: crate.qty });
+      crate.filled = true;
+      addCoins(c, crate.coins, 'gondola');
+      addXp(c, crate.xp, 'gondola');
+      stat(c, 'gondolaCrates');
+      c.ev.push({ type: 'gondolaCrateFilled', crateIndex: cmd.crateIndex, item: crate.item, qty: crate.qty });
+      return;
+    }
+    case 'launchGondola': {
+      const cfg = CONTENT.gondola;
+      requireLevel(s, cfg.unlockLevel, 'Bergbahn');
+      const g = s.gondola && s.gondola.status === 'docked' ? s.gondola : fail('not_ready', 'Die Bergbahn ist gerade unterwegs.');
+      if (isGondolaFull(g) && !g.bonusClaimed) {
+        const items = rollGondolaBonusMaterials(s);
+        gain(c, items, 'gondola');
+        g.bonusClaimed = true;
+        addXp(c, cfg.bonusXp, 'gondola');
+        c.ev.push({ type: 'gondolaBonusClaimed', items, xp: cfg.bonusXp });
+      }
+      g.status = 'away';
+      g.untilAt = c.now + cfg.cooldownSeconds * 1000;
+      g.deliveries++;
+      stat(c, 'gondolaSent');
+      c.ev.push({ type: 'gondolaDeparted', deliveries: g.deliveries });
       return;
     }
     default: {
