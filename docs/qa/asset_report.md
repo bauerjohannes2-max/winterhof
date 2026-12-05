@@ -11,6 +11,7 @@
 - **GRÜN** `reindeer_sleigh` → `sleigh`
 - **GRÜN** `treasure_chest` → `dailyChest`
 - **GRÜN** `deco_pine` → `pine`
+- **GRÜN** `deco_pine_2` → `pine`
 - **GRÜN** `deco_snowman` → `snowman`
 - **GRÜN** `deco_lantern` → `lantern`
 - **GRÜN** `animal_chicken` → `chicken`
@@ -46,10 +47,13 @@
 - **GRÜN** `obs_drift_small` → `drift_small`
 - **GRÜN** `obs_drift_large` → `drift_large`
 - **GRÜN** `obs_rock_small` → `rock_small`
+- **GRÜN** `obs_rock_small_2` → `rock_small`
 - **GRÜN** `obs_rock_large` → `rock_large`
+- **GRÜN** `obs_rock_large_2` → `rock_large`
 - **GRÜN** `obs_ice_small` → `ice_small`
 - **GRÜN** `obs_ice_large` → `ice_large`
 - **GRÜN** `obs_pine_small` → `pine_small`
+- **GRÜN** `obs_pine_small_2` → `pine_small`
 
 ## Katalog-Einträge ohne Bild (Klötzchen in der Aufstellung)
 - keine

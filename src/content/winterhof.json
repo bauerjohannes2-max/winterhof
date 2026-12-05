@@ -3336,13 +3336,13 @@
       "group": "building",
       "w": 2,
       "h": 2,
-      "heightTiles": 1.9
+      "heightTiles": 1.92
     },
     "farmStand": {
       "group": "building",
       "w": 2,
       "h": 2,
-      "heightTiles": 1.4
+      "heightTiles": 1.54
     },
     "christmasTree": {
       "group": "landmark",
@@ -3906,7 +3906,7 @@
       "farm_stand": {
         "file": "farm_stand.png",
         "size": "farmStand",
-        "anchorY": 0.629,
+        "anchorY": 0.67,
         "shadow": "kontakt"
       },
       "apple_stand": {
@@ -3924,19 +3924,19 @@
       "wreath_shop": {
         "file": "wreath_shop.png",
         "size": "wreath_shop",
-        "anchorY": 0.692,
+        "anchorY": 0.72,
         "shadow": "kontakt"
       },
       "wichtel_post": {
         "file": "wichtel_post.png",
         "size": "wichtel_post",
-        "anchorY": 0.708,
+        "anchorY": 0.74,
         "shadow": "kontakt"
       },
       "toy_workshop": {
         "file": "toy_workshop.png",
         "size": "toy_workshop",
-        "anchorY": 0.723,
+        "anchorY": 0.74,
         "shadow": "kontakt"
       },
       "pen_chicken": {
@@ -3948,7 +3948,7 @@
       "pen_owl": {
         "file": "pen_owl.png",
         "size": "owl_pen",
-        "anchorY": 0.591,
+        "anchorY": 0.60,
         "shadow": "kontakt"
       },
       "pen_sheep": {
@@ -3960,13 +3960,13 @@
       "pen_reindeer": {
         "file": "pen_reindeer.png",
         "size": "reindeer_pen",
-        "anchorY": 0.569,
+        "anchorY": 0.57,
         "shadow": "kontakt"
       },
       "pen_donkey": {
         "file": "pen_donkey.png",
         "size": "donkey_pen",
-        "anchorY": 0.569,
+        "anchorY": 0.57,
         "shadow": "kontakt"
       },
       "deco_pine_large": {
