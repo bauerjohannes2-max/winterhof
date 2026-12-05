@@ -13,13 +13,13 @@ import { isVisibleInView, placement, spriteDefs } from './objects';
 
 const CROP_ANCHOR_Y = 0.84;
 const STAGE_HEIGHT_TILES: Record<CropStage, number> = {
-  0: 0.36,
-  1: 0.50,
-  2: 0.62,
-  3: 0.78
+  0: 0.17,
+  1: 0.25,
+  2: 0.33,
+  3: 0.42
 };
-/** Nachsicht nach oben für hohe reife Ähren/Büsche beim Antippen */
-const CANOPY_TOLERANCE_TILES = 0.35;
+/** Nachsicht nach oben für reife Ähren/Büsche beim Antippen */
+const CANOPY_TOLERANCE_TILES = 0.22;
 
 /** Reine Funktion: Feld unter einer Rasterkoordinate (exakte Grundfläche). */
 export function fieldAtGrid(objects: readonly MapObject[], gx: number, gy: number): FieldObject | null {
@@ -93,7 +93,7 @@ interface FieldVisual {
   culled: boolean;
 }
 
-const FURROW_GRID = [0.16, 0.39, 0.61, 0.84] as const;
+const FURROW_GRID = [0.22, 0.50, 0.78] as const;
 
 function hash2(a: number, b: number): number {
   const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453123;

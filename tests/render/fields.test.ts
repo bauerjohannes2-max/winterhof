@@ -12,39 +12,39 @@ const mkField = (id: string, gx: number, gy: number, crop: string | null = 'whea
 
 describe('Felder (Baustein 9, Entscheidung 69)', () => {
   const startFields: MapObject[] = [
-    mkField('f_1', 2, 5, 'wheat'),
+    mkField('f_1', 3, 5, 'wheat'),
     mkField('f_2', 4, 5, 'wheat'),
-    mkField('f_3', 2, 7, null),
-    mkField('f_4', 4, 7, 'berries')
+    mkField('f_3', 3, 6, null),
+    mkField('f_4', 4, 6, 'berries')
   ];
 
-  test('fieldAtGrid und fieldAtWorld treffen exakte 2×2-Felder und hohe Pflanzen-Spitzen', () => {
-    expect(fieldAtGrid(startFields, 2.5, 5.5)?.id).toBe('f_1');
-    expect(fieldAtGrid(startFields, 4.1, 7.9)?.id).toBe('f_4');
-    expect(fieldAtGrid(startFields, 1.9, 5.5)).toBeNull();
+  test('fieldAtGrid und fieldAtWorld treffen exakte 1×1-Felder und Pflanzen-Spitzen', () => {
+    expect(fieldAtGrid(startFields, 3.5, 5.5)?.id).toBe('f_1');
+    expect(fieldAtGrid(startFields, 4.1, 6.9)?.id).toBe('f_4');
+    expect(fieldAtGrid(startFields, 2.9, 5.5)).toBeNull();
 
-    const mid = gridToWorld(3, 6);
+    const mid = gridToWorld(3.5, 5.5);
     expect(fieldAtWorld(startFields, mid.x, mid.y)?.id).toBe('f_1');
 
     // Knapp über der oberen Rautenkante eines bepflanzten Felds greift die Pflanzen-Toleranz
-    const topEdge = gridToWorld(2.2, 5.05);
-    expect(fieldAtWorld(startFields, topEdge.x, topEdge.y - 12)?.id).toBe('f_1');
+    const topEdge = gridToWorld(3.2, 5.05);
+    expect(fieldAtWorld(startFields, topEdge.x, topEdge.y - 10)?.id).toBe('f_1');
   });
 
   test('fieldsAlongSegment überspringt beim schnellen Wischen kein Feld und liefert keine Duplikate', () => {
-    const a = gridToWorld(2.5, 5.5);
-    const b = gridToWorld(5.5, 8.5);
+    const a = gridToWorld(3.5, 5.5);
+    const b = gridToWorld(4.5, 6.5);
     const hits = fieldsAlongSegment(startFields, a, b, 20);
     expect(hits.map((f) => f.id)).toEqual(['f_1', 'f_4']);
 
-    const horizA = gridToWorld(2.5, 5.5);
-    const horizB = gridToWorld(5.5, 5.5);
+    const horizA = gridToWorld(3.5, 5.5);
+    const horizB = gridToWorld(4.5, 5.5);
     expect(fieldsAlongSegment(startFields, horizA, horizB, 20).map((f) => f.id)).toEqual(['f_1', 'f_2']);
   });
 
   test('Tiefensortierung: Bäckerei hinter Feldern, Wunschtafel davor', () => {
     const bakery = placement({ type: 'bakery', gx: 1, gy: 2 }).depth;
-    const feld = fieldCropDepth(mkField('f_1', 2, 5));
+    const feld = fieldCropDepth(mkField('f_1', 3, 5));
     const board = placement({ type: 'wishlistBoard', gx: 6, gy: 8 }).depth;
     expect(feld).toBeGreaterThan(bakery);
     expect(board).toBeGreaterThan(feld);

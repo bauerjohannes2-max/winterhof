@@ -3282,25 +3282,25 @@
       "group": "building",
       "w": 3,
       "h": 3,
-      "heightTiles": 2.3
+      "heightTiles": 2.42
     },
     "bakery": {
       "group": "building",
       "w": 2,
       "h": 2,
-      "heightTiles": 1.7
+      "heightTiles": 1.85
     },
     "patisserie": {
       "group": "building",
       "w": 2,
       "h": 2,
-      "heightTiles": 1.7
+      "heightTiles": 1.8
     },
     "gift_workshop": {
       "group": "building",
       "w": 2,
       "h": 2,
-      "heightTiles": 1.7
+      "heightTiles": 1.8
     },
     "wreath_shop": {
       "group": "building",
@@ -3312,7 +3312,7 @@
       "group": "building",
       "w": 2,
       "h": 2,
-      "heightTiles": 1.5
+      "heightTiles": 1.65
     },
     "apple_stand": {
       "group": "building",
@@ -3348,7 +3348,7 @@
       "group": "landmark",
       "w": 2,
       "h": 2,
-      "heightTiles": 2.8
+      "heightTiles": 2.9
     },
     "wishlistBoard": {
       "group": "prop",
@@ -3376,9 +3376,9 @@
     },
     "field": {
       "group": "field",
-      "w": 2,
-      "h": 2,
-      "heightTiles": 1.15
+      "w": 1,
+      "h": 1,
+      "heightTiles": 0.58
     },
     "chicken_pen": {
       "group": "pen",
@@ -3436,7 +3436,7 @@
     },
     "crop": {
       "group": "crop",
-      "heightTiles": 0.5
+      "heightTiles": 0.42
     },
     "pine": {
       "group": "deco",
@@ -3658,7 +3658,7 @@
         "kind": "field",
         "type": "field",
         "id": "f_1",
-        "gx": 2,
+        "gx": 3,
         "gy": 5,
         "crop": "wheat",
         "ripe": true
@@ -3676,8 +3676,8 @@
         "kind": "field",
         "type": "field",
         "id": "f_3",
-        "gx": 2,
-        "gy": 7,
+        "gx": 3,
+        "gy": 6,
         "crop": "wheat",
         "ripe": true
       },
@@ -3686,7 +3686,7 @@
         "type": "field",
         "id": "f_4",
         "gx": 4,
-        "gy": 7,
+        "gy": 6,
         "crop": "wheat",
         "ripe": true
       },

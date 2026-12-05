@@ -79,7 +79,7 @@ test('Verschieben mit Grün/Rot-Vorschau, Ziehen & Speichern über Reload', asyn
   const root = page.locator('#neu-root');
   await expect(root).toHaveAttribute('data-bereit', '1');
 
-  // Laterne d_2 bei (10, 7) steht frei im Vordergrund; auf freie Wiese (0.5, 3.5) verschieben, vorher kurz auf Chalet (2, 2) = ROT
+  // Laterne d_2 bei (10, 7) steht frei im Vordergrund; auf freie Wiese (9.5, 2.5) verschieben, vorher kurz auf Chalet (2, 2) = ROT
   const lanternPt = await startScreenPoint(page, 10.5, 7.1);
   await page.mouse.click(lanternPt.x, lanternPt.y);
 
@@ -102,8 +102,8 @@ test('Verschieben mit Grün/Rot-Vorschau, Ziehen & Speichern über Reload', asyn
   await expect(root).toHaveAttribute('data-platz-gueltig', '0');
   await expect(okBtn).toBeDisabled();
 
-  // 2. Auf freie Wiese (0.5, 3.5) tippen → Vorschau GRÜN, OK-Taste aktiv
-  const freePt = await startScreenPoint(page, 0.5, 3.5);
+  // 2. Auf freie Wiese (9.5, 2.5) tippen (seitlich frei vom Chalet/Platzier-Leiste) → Vorschau GRÜN, OK-Taste aktiv
+  const freePt = await startScreenPoint(page, 9.5, 2.5);
   await page.mouse.click(freePt.x, freePt.y);
   await expect(root).toHaveAttribute('data-platz-gueltig', '1');
   await expect(okBtn).toBeEnabled();
@@ -116,12 +116,12 @@ test('Verschieben mit Grün/Rot-Vorschau, Ziehen & Speichern über Reload', asyn
     const s = JSON.parse(localStorage.getItem('winterhof_save_v8') || '{}');
     const l = (s.objects || []).find((o: { id: string }) => o.id === 'd_2');
     return l ? { gx: l.gx, gy: l.gy } : null;
-  }), { timeout: 5000 }).toEqual({ gx: 0, gy: 3 });
+  }), { timeout: 5000 }).toEqual({ gx: 9, gy: 2 });
 
   // Reload bestätigt neuen Standort
   await page.reload();
   await expect(root).toHaveAttribute('data-bereit', '1');
-  const movedPt = await startScreenPoint(page, 0.5, 3.5);
+  const movedPt = await startScreenPoint(page, 9.5, 2.1);
   await page.mouse.click(movedPt.x, movedPt.y);
   await expect(bar).toHaveAttribute('data-objekt-id', 'd_2');
   expect(fehler).toEqual([]);

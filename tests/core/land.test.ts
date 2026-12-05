@@ -248,7 +248,7 @@ describe('Migration Spielstand v9 → v10 (Baustein 5b, Entsch. 44)', () => {
     return { ...s, schemaVersion: 9, ownedPlots: owned, objects: oldObjects(), coins: 777 };
   }
 
-  it('Felder 2×2 mit Saat, Tiere ins Gehege, nichts geht verloren, alles gültig', () => {
+  it('Felder 1×1 mit Saat, Tiere ins Gehege, nichts geht verloren, alles gültig', () => {
     const r = deserialize(JSON.stringify(v9State()), T0);
     const s = r.state;
     expect(r.source).toBe('v9');
@@ -256,7 +256,7 @@ describe('Migration Spielstand v9 → v10 (Baustein 5b, Entsch. 44)', () => {
     expect(s.coins).toBe(777);
     expectNothingLost(s, oldObjects());
     expect(validateLayout(s)).toEqual([]);
-    for (const f of s.objects.filter((o) => o.kind === 'field')) expect(footprintOf(f)).toEqual({ w: 2, h: 2 });
+    for (const f of s.objects.filter((o) => o.kind === 'field')) expect(footprintOf(f)).toEqual({ w: 1, h: 1 });
     // je Tierart ein Gehege
     const pens = s.objects.filter((o) => o.kind === 'pen');
     expect(pens.map((p) => p.type).sort()).toEqual(['chicken_pen', 'reindeer_pen']);

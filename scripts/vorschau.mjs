@@ -1,7 +1,9 @@
 // Handy-Vorschau hochladen (Hannes 24.11.: WLAN-Link scheitert an der Firmen-Firewall).
 // Baut das Spiel und legt den Stand von dist/ als einzigen Commit auf den Zweig gh-pages
 // von winterhof-vorschau. Feste Adresse: https://bauerjohannes2-max.github.io/winterhof-vorschau/
-// Live-Spiel (winterhof) bleibt eingefroren (Entscheidung 15).
+// Entsch. 87: Ausschließlich in der Handy-Vorschau wird einmalig je neuer Version eine strukturierte
+// Schau-Wiese (Asset-Zoo) angelegt, damit Hannes jedes Objekt & alle Proportionen direkt sehen kann.
+// Live-Spiel (winterhof / main) bleibt 100 % unverändert!
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -13,30 +15,216 @@ const root = process.cwd();
 const run = (cmd, args, cwd = root) => execFileSync(cmd, args, { cwd, stdio: 'inherit', shell: false });
 const out = (cmd, args) => execFileSync(cmd, args, { cwd: root, encoding: 'utf8' }).trim();
 
-run(process.execPath, ['./scripts/schatten_backen.mjs']);
-run(process.execPath, ['./node_modules/@assetpack/core/bin/index.js']);
-run(process.execPath, ['./node_modules/vite/bin/vite.js', 'build']);
+export function buildZooState(content, nowMs) {
+  const s = content.start;
+  const sizes = content.sizes;
+  const objects = [];
+  const used = new Set();
 
-const dist = path.join(root, 'dist');
-if (!fs.existsSync(path.join(dist, 'index.html'))) throw new Error('dist/index.html fehlt');
+  const occupy = (label, type, gx, gy) => {
+    const sz = sizes[type];
+    if (!sz) throw new Error(`Schau-Wiese: Größe fehlt für ${type}`);
+    const w = sz.w ?? 1, h = sz.h ?? 1;
+    for (let dy = 0; dy < h; dy++) {
+      for (let dx = 0; dx < w; dx++) {
+        const key = `${gx + dx},${gy + dy}`;
+        if (used.has(key)) throw new Error(`Schau-Wiese Kollision bei ${label} (${type}) auf (${gx + dx},${gy + dy})`);
+        used.add(key);
+      }
+    }
+  };
 
-const commit = out('git', ['rev-parse', '--short', 'HEAD']);
-const authorName = out('git', ['log', '-1', '--format=%an']);
-const authorEmail = out('git', ['log', '-1', '--format=%ae']);
-const dirty = out('git', ['status', '--porcelain', '--', 'src', 'index.html']) ? '+lokal' : '';
-const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
-fs.writeFileSync(path.join(dist, '.nojekyll'), '');
-fs.writeFileSync(path.join(dist, 'version.txt'), `${commit}${dirty} ${stamp}\n`);
+  // Hofplatz & Zufahrt blockieren
+  const surf = content.map.surface;
+  const org = content.map.origin;
+  for (let r = 0; r < surf.length; r++) {
+    for (let c = 0; c < surf[r].length; c++) {
+      if (surf[r][c] !== '.') used.add(`${org.gx + c},${org.gy + r}`);
+    }
+  }
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'winterhof-vorschau-'));
-try {
-  fs.cpSync(dist, tmp, { recursive: true });
-  run('git', ['init', '-q', '-b', 'gh-pages'], tmp);
-  run('git', ['config', 'core.autocrlf', 'false'], tmp);
-  run('git', ['add', '-A'], tmp);
-  run('git', ['-c', `user.name=${authorName}`, '-c', `user.email=${authorEmail}`, 'commit', '-q', '-m', `Vorschau ${commit}${dirty} ${stamp}`], tmp);
-  run('git', ['push', '-q', '-f', REPO, 'gh-pages'], tmp);
-} finally {
-  fs.rmSync(tmp, { recursive: true, force: true });
+  // 1. Echter Start-Hof in der Mitte (unverändert zum Prüfen des Spielstarts)
+  for (const o of s.objects) {
+    occupy(o.id, o.type, o.gx, o.gy);
+    const base = { id: o.id, type: o.type, gx: o.gx, gy: o.gy };
+    if (o.kind === 'field') {
+      const crop = o.crop ?? null;
+      const grow = crop ? content.items[crop]?.growTime ?? 0 : 0;
+      objects.push({ ...base, kind: 'field', crop, plantedAt: o.ripe ? nowMs - grow * 1000 : nowMs });
+    } else if (o.kind === 'pen') {
+      objects.push({
+        ...base, kind: 'pen',
+        animals: (o.animals ?? []).map((a) => ({ id: a.id, nick: a.nick, state: a.ready ? 'ready' : 'hungry', readyAt: nowMs, lastPet: 0 }))
+      });
+    } else if (o.kind === 'station') {
+      objects.push({ ...base, kind: 'station', wrapped: false, queue: [], ready: [], craftedCount: 0 });
+    } else {
+      objects.push({ ...base, kind: o.kind });
+    }
+  }
+
+  // 2. Strukturierte Schau-Wiese (oben & links neben dem Start-Hof, streng außerhalb von -1..10)
+  let seq = 1;
+  const addZoo = (obj) => {
+    const id = `zoo_${seq++}_${obj.type}`;
+    occupy(id, obj.type, obj.gx, obj.gy);
+    objects.push({ id, ...obj });
+  };
+
+  // Reihe 1 (gy=-12): Gebäude & Werkstätten
+  const row1Stations = [
+    ['chalet', 'prop', -12],
+    ['bakery', 'station', -8],
+    ['teahouse', 'station', -5],
+    ['patisserie', 'station', -2],
+    ['gift_workshop', 'station', 1],
+    ['wreath_shop', 'station', 4],
+    ['apple_stand', 'station', 7],
+    ['almond_hut', 'station', 10],
+    ['wichtel_post', 'station', 13]
+  ];
+  for (const [type, kind, gx] of row1Stations) {
+    if (kind === 'station') addZoo({ kind: 'station', type, gx, gy: -12, wrapped: false, queue: [], ready: [], craftedCount: 0 });
+    else addZoo({ kind: 'prop', type, gx, gy: -12 });
+  }
+
+  // Reihe 2 (gy=-9): restliche Gebäude, Wahrzeichen, Hof-Objekte & Felder
+  addZoo({ kind: 'station', type: 'toy_workshop', gx: -12, gy: -9, wrapped: false, queue: [], ready: [], craftedCount: 0 });
+  addZoo({ kind: 'prop', type: 'farmStand', gx: -9, gy: -9 });
+  addZoo({ kind: 'prop', type: 'christmasTree', gx: -6, gy: -9 });
+  addZoo({ kind: 'prop', type: 'wishlistBoard', gx: -3, gy: -9 });
+  addZoo({ kind: 'prop', type: 'sleigh', gx: 0, gy: -9 });
+  addZoo({ kind: 'prop', type: 'mailbox', gx: 3, gy: -9 });
+  addZoo({ kind: 'prop', type: 'dailyChest', gx: 5, gy: -9 });
+
+  const zooCrops = [
+    [null, 0], ['wheat', 1], ['berries', 1], ['matcha', 1], ['cocoa', 0.5], ['candycane', 1]
+  ];
+  zooCrops.forEach(([crop, frac], i) => {
+    const grow = crop ? (content.items[crop]?.growTime ?? 60) * 1000 : 0;
+    addZoo({ kind: 'field', type: 'field', gx: 7 + i, gy: -9, crop, plantedAt: crop ? nowMs - Math.round(grow * frac) : nowMs });
+  });
+
+  // Reihe 3 (gy=-6): Alle 5 Gehege mit Tieren in allen Zuständen
+  const zooPens = [
+    ['chicken_pen', -12, 6],
+    ['owl_pen', -8, 6],
+    ['sheep_pen', -4, 6],
+    ['reindeer_pen', 1, 4],
+    ['donkey_pen', 6, 4]
+  ];
+  const stOrder = ['ready', 'producing', 'hungry', 'ready', 'producing', 'hungry'];
+  for (const [type, gx, count] of zooPens) {
+    const animals = Array.from({ length: count }, (_, idx) => {
+      const state = stOrder[idx % stOrder.length];
+      return {
+        id: `za_${seq}_${idx}`,
+        nick: `Schau ${idx + 1}`,
+        state,
+        readyAt: state === 'producing' ? nowMs + 120_000 : nowMs,
+        lastPet: 0
+      };
+    });
+    addZoo({ kind: 'pen', type, gx, gy: -6, animals });
+  }
+
+  // Reihe 4 (links neben Start-Hof, gx=-12..-2): Dekos & Wegplatten
+  const rowDeco1 = [['pine', -12], ['pine_large', -10], ['snowman', -7], ['lantern', -5], ['giftpile', -3]];
+  for (const [type, gx] of rowDeco1) addZoo({ kind: 'deco', type, gx, gy: 0 });
+  const rowDeco2 = [['light_reindeer', -12], ['big_nutcracker', -10], ['bench', -8], ['lightarch', -5], ['gingerbread_gate', -12, 3]];
+  for (const [type, gx, gy = 2] of rowDeco2) addZoo({ kind: 'deco', type, gx, gy });
+
+  const paths = ['path_snow', 'path_gravel', 'path_planks', 'path_cobble', 'path_flagstone', 'path_star'];
+  paths.forEach((type, i) => addZoo({ kind: 'deco', type, gx: -9 + i, gy: 4 }));
+
+  // Reihe 5 (gy=6 & 9): Alle 7 Hindernis-Typen
+  const obs1 = [['rock_small', -12], ['rock_large', -10], ['pine_small', -7], ['drift_small', -5], ['drift_large', -3]];
+  for (const [type, gx] of obs1) addZoo({ kind: 'obstacle', type, gx, gy: 6 });
+  addZoo({ kind: 'obstacle', type: 'ice_small', gx: -12, gy: 9 });
+  addZoo({ kind: 'obstacle', type: 'ice_large', gx: -10, gy: 9 });
+
+  // Alle 25 Landstücke (5×5) freigeschaltet + gut gefülltes Lager
+  const ownedPlots = [];
+  for (let r = 0; r < content.map.plots.rows; r++) {
+    for (let c = 0; c < content.map.plots.cols; c++) ownedPlots.push(`${c},${r}`);
+  }
+  const inv = { ...s.inventory, wheat: 25, berries: 20, egg: 15, wool: 10, shovel: 12, pickaxe: 12, mallet: 12, land_deed: 12, nail: 12, board: 12 };
+
+  return {
+    schemaVersion: 10,
+    createdAt: nowMs,
+    clockMaxMs: nowMs,
+    rngState: 0x5eed1234,
+    nextId: 1000,
+    villageName: 'Winterhof Schau',
+    playerName: 'Hannes',
+    coins: 50000,
+    xp: 20000,
+    level: 15,
+    inventory: inv,
+    storage: { silo: 500, barn: 500 },
+    objects,
+    storedDecos: {},
+    ownedPlots,
+    nextDriftAt: nowMs + content.drifts.everySeconds * 1000,
+    orders: [],
+    stand: Array.from({ length: content.stand.slots }, () => null),
+    villagerOffer: null,
+    nextOfferAt: nowMs + content.villagerOffers.intervalSeconds * 1000,
+    daily: { lastDay: null, streak: 0 },
+    discovered: Object.keys(inv),
+    stats: {},
+    claimedGoals: [],
+    claimedGifts: [],
+    lastTipAt: 0,
+    settings: { sfx: true, music: false, lighting: 'day' }
+  };
 }
-console.log(`\nVorschau hochgeladen (${commit}${dirty}). In 1–2 Minuten unter ${URL}`);
+
+function injectPreviewZoo(html, zooState, versionTag) {
+  const payload = JSON.stringify(zooState).replace(/</g, '\\u003c');
+  const script = `<script>(function(){try{var k='winterhof_vorschau_ver',v=${JSON.stringify(versionTag)};if(localStorage.getItem(k)!==v){localStorage.setItem('winterhof_save_v8',${JSON.stringify(payload)});localStorage.setItem(k,v);}}catch(e){}})();</script>`;
+  const idx = html.indexOf('<script type="module"');
+  if (idx < 0) throw new Error('index.html: Modul-Skript für Vorschau-Injektion fehlt');
+  return html.slice(0, idx) + script + html.slice(idx);
+}
+
+function main() {
+  run(process.execPath, ['./scripts/schatten_backen.mjs']);
+  run(process.execPath, ['./node_modules/@assetpack/core/bin/index.js']);
+  run(process.execPath, ['./node_modules/vite/bin/vite.js', 'build']);
+
+  const dist = path.join(root, 'dist');
+  if (!fs.existsSync(path.join(dist, 'index.html'))) throw new Error('dist/index.html fehlt');
+
+  const content = JSON.parse(fs.readFileSync(path.join(root, 'src/content/winterhof.json'), 'utf8'));
+  const zoo = buildZooState(content, Date.now());
+
+  const commit = out('git', ['rev-parse', '--short', 'HEAD']);
+  const authorName = out('git', ['log', '-1', '--format=%an']);
+  const authorEmail = out('git', ['log', '-1', '--format=%ae']);
+  const dirty = out('git', ['status', '--porcelain', '--', 'src', 'index.html']) ? '+lokal' : '';
+  const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  const versionTag = `${commit}${dirty} ${stamp}`;
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'winterhof-vorschau-'));
+  try {
+    fs.cpSync(dist, tmp, { recursive: true });
+    fs.writeFileSync(path.join(tmp, '.nojekyll'), '');
+    fs.writeFileSync(path.join(tmp, 'version.txt'), `${versionTag}\n`);
+    const html = fs.readFileSync(path.join(tmp, 'index.html'), 'utf8');
+    fs.writeFileSync(path.join(tmp, 'index.html'), injectPreviewZoo(html, zoo, versionTag), 'utf8');
+
+    run('git', ['init', '-q', '-b', 'gh-pages'], tmp);
+    run('git', ['config', 'core.autocrlf', 'false'], tmp);
+    run('git', ['add', '-A'], tmp);
+    run('git', ['-c', `user.name=${authorName}`, '-c', `user.email=${authorEmail}`, 'commit', '-q', '-m', `Vorschau ${versionTag}`], tmp);
+    run('git', ['push', '-q', '-f', REPO, 'gh-pages'], tmp);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  console.log(`\nVorschau mit Schau-Wiese hochgeladen (${versionTag}). In 1–2 Minuten unter ${URL}`);
+}
+
+const entry = process.argv[1] ? path.resolve(process.argv[1]) : '';
+if (entry && entry.endsWith(`${path.sep}vorschau.mjs`)) main();

@@ -30,6 +30,8 @@ const VELOCITY_WINDOW = 0.1;
 const HOLD_STILL = 0.08;
 /** Ganz rein: so viele Kacheln passen in die Bildschirmbreite (Hay-Day-Nahansicht) */
 export const MAX_ZOOM_TILES = 4.5;
+/** Ganz raus: höchstens so viele Kacheln breit (Hay-Day-Weitblick, kein Miniatur-Tal) */
+export const MIN_ZOOM_TILES = 22;
 
 export interface CameraConfig {
   /** Bis hierhin darf der Bildschirm zeigen (Tal + Kulissenstreifen), Welt */
@@ -102,7 +104,8 @@ export class Camera {
 
   zoomLimits(): { min: number; max: number } {
     const f = this.cfg.fit;
-    const min = Math.min(this.vw / (f.x1 - f.x0), this.vh / (f.y1 - f.y0));
+    const fitMin = Math.min(this.vw / (f.x1 - f.x0), this.vh / (f.y1 - f.y0));
+    const min = Math.max(fitMin, this.vw / (MIN_ZOOM_TILES * TILE_W));
     const max = Math.max(min, Math.min(maxZoomForWidth(this.vw), this.cfg.maxSharpZoom ?? Infinity));
     return { min, max };
   }

@@ -59,7 +59,7 @@ describe('hitTest – Front-to-Back Silhouette, Durchfall & Grundflächen-Fallba
   it('vorderes Gebäude gewinnt auf opaker Silhouette, transparente Ecke fällt auf Feld dahinter durch', () => {
     const s = createNewGame(1, 1_000_000);
     const objs: MapObject[] = [
-      { id: 'f_back', kind: 'field', type: 'field', gx: 2, gy: 2, crop: 'wheat', plantedAt: 1_000_000 },
+      { id: 'f_back', kind: 'field', type: 'field', gx: 2, gy: 3, crop: 'wheat', plantedAt: 1_000_000 },
       { id: 'd_front', kind: 'deco', type: 'lantern', gx: 4, gy: 4 }
     ];
     const depths = computeDepthOrder(boxesForObjects(objs));
@@ -76,7 +76,7 @@ describe('hitTest – Front-to-Back Silhouette, Durchfall & Grundflächen-Fallba
     expect(hitLantern?.id).toBe('d_front');
 
     // 2) Treffer in der transparenten linken Ecke der Laterne über dem Feld dahinter → Feld gewinnt
-    const fp = gridToWorld(3, 3);
+    const fp = gridToWorld(2.5, 3.5);
     const hitField = pickObjectAtWorld(lp.ground.x - lp.height * 0.35, fp.y, objs, depths, sampler, aspect);
     expect(hitField?.id).toBe('f_back');
 

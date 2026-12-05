@@ -8,6 +8,24 @@ function collectErrors(page: Page): string[] {
   return fehler;
 }
 
+async function startScreenPoint(page: Page, gx: number, gy: number): Promise<{ x: number; y: number }> {
+  return page.evaluate(({ tx, ty }) => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const g2w = (x: number, y: number) => ({ x: (x - y) * 64, y: (x + y) * 32 });
+    const top = g2w(-1, -1);
+    const right = g2w(11, -1);
+    const bottom = g2w(11, 11);
+    const left = g2w(-1, 11);
+    const rx0 = left.x, ry0 = top.y, rx1 = right.x, ry1 = bottom.y;
+    const cx = (rx0 + rx1) / 2;
+    const cy = (ry0 + ry1) / 2;
+    const zoom = Math.min(vw / (rx1 - rx0), vh / (ry1 - ry0)) * 0.92;
+    const p = g2w(tx, ty);
+    return { x: vw / 2 + (p.x - cx) * zoom, y: vh / 2 + (p.y - cy) * zoom };
+  }, { tx: gx, ty: gy });
+}
+
 test('Tippen auf reifes Feld → Sichel → Wisch-Ernte über alle 4 Startfelder + Aussaat + Reload-Speicherstand', async ({ page }, info) => {
   const fehler = collectErrors(page);
   await page.goto('/');
@@ -15,30 +33,14 @@ test('Tippen auf reifes Feld → Sichel → Wisch-Ernte über alle 4 Startfelder
   await expect(root).toHaveAttribute('data-bereit', '1');
 
   const touch = info.project.name === 'handy-quer';
-  // 4 Startfelder (f_1..f_4) durch kurzes Suchen im sichtbaren Hofbereich antippen:
-  // Im Startbild liegen die Felder auf der linken Hofhälfte. Wir ermitteln die exakten 4 Feldmitten sauber über eine kurze Raster-Suche?
-  // Nein – besser: ein einziges Mal über die feste Start-Kamera-Mathematik aus `mapView.ts` im Test rechnen, ohne Spielcode-Sonderweg!
-  const pts = await page.evaluate(() => {
-    // Exakte Kopie der deterministischen startView-Formel für die Start-Ansicht (kein Eingriff in Spielcode!)
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    // Hofzentrum aus winterhof.json: Start-Plot 2,2..3,3 -> x0=-1,y0=-1..x1=10,y1=10, Hofplatz (5..8, 9..10)
-    // Start-Kamera: fit = gridAreaBounds(-1, -1, 10, 10) mit Rand, wir testen direkt über Klickpunkte im linken Hofdrittel,
-    // oder suchen mit einem echten Klick in einem 5x5-Raster bis #feld-werkzeug aufgeht? Noch besser: wir klicken in 1–3 gezielten Punkten!
-    return { vw, vh };
-  });
+  const pts = await page.evaluate(() => ({ vw: window.innerWidth, vh: window.innerHeight }));
+  const f1 = await startScreenPoint(page, 3.5, 5.5);
+  const f2 = await startScreenPoint(page, 4.5, 5.5);
+  const f4 = await startScreenPoint(page, 4.5, 6.5);
+  const f3 = await startScreenPoint(page, 3.5, 6.5);
 
-  // Startfelder f_1..f_4 liegen bei beiden Viewports (844x390 und 1280x720) im linken unteren Drittel des Start-Hofs.
-  // Wir klicken gezielt auf ein Raster von Kandidatenpunkten, bis #feld-werkzeug[data-feld-werkzeug="sichel"] aufgeht.
   const tool = page.locator('#feld-werkzeug');
-  const candidates: [number, number][] = [
-    [0.38, 0.44], [0.44, 0.50], [0.32, 0.50], [0.38, 0.56]
-  ];
-
-  for (const [rx, ry] of candidates) {
-    await page.mouse.click(pts.vw * rx, pts.vh * ry);
-    if (await tool.isVisible()) break;
-  }
+  await page.mouse.click(f1.x, f1.y);
   await expect(tool).toBeVisible();
   await expect(tool).toHaveAttribute('data-feld-werkzeug', 'sichel');
 
@@ -51,15 +53,15 @@ test('Tippen auf reifes Feld → Sichel → Wisch-Ernte über alle 4 Startfelder
   expect(box.x + box.width).toBeLessThanOrEqual(pts.vw);
   expect(box.y + box.height).toBeLessThanOrEqual(pts.vh);
 
-  // Sichel über alle 4 Startfelder ziehen (f_1 oben, f_2 rechts, f_4 unten, f_3 links)
+  // Sichel über alle 4 Startfelder ziehen (f_1, f_2, f_4, f_3)
   const sx = box.x + box.width / 2;
   const sy = box.y + box.height / 2;
   const sweep: [number, number][] = [
-    [pts.vw * 0.38, pts.vh * 0.44],
-    [pts.vw * 0.44, pts.vh * 0.50],
-    [pts.vw * 0.38, pts.vh * 0.56],
-    [pts.vw * 0.32, pts.vh * 0.50],
-    [pts.vw * 0.38, pts.vh * 0.44]
+    [f1.x, f1.y],
+    [f2.x, f2.y],
+    [f4.x, f4.y],
+    [f3.x, f3.y],
+    [f1.x, f1.y]
   ];
   if (touch) {
     const cdp = await page.context().newCDPSession(page);
@@ -93,10 +95,7 @@ test('Tippen auf reifes Feld → Sichel → Wisch-Ernte über alle 4 Startfelder
   // Reload bestätigt Persistenz: nach Neuladen öffnet Tippen auf das Feld die Saat-Leiste (nicht Sichel)
   await page.reload();
   await expect(root).toHaveAttribute('data-bereit', '1');
-  for (const [rx, ry] of candidates) {
-    await page.mouse.click(pts.vw * rx, pts.vh * ry);
-    if (await tool.isVisible()) break;
-  }
+  await page.mouse.click(f1.x, f1.y);
   await expect(tool).toHaveAttribute('data-feld-werkzeug', 'saat');
   await expect(tool.locator('[data-crop="wheat"]')).toBeVisible();
   await expect(tool.locator('[data-crop="berries"]')).toBeVisible();
@@ -119,10 +118,7 @@ test('Tippen auf reifes Feld → Sichel → Wisch-Ernte über alle 4 Startfelder
   }), { timeout: 5000 }).toBe(4);
 
   // Wachsendes Feld antippen → Wachstums-Anzeige mit Restzeit
-  for (const [rx, ry] of candidates) {
-    await page.mouse.click(pts.vw * rx, pts.vh * ry);
-    if (await tool.isVisible()) break;
-  }
+  await page.mouse.click(f1.x, f1.y);
   await expect(tool).toHaveAttribute('data-feld-werkzeug', 'wachstum');
   await expect(tool.locator('[data-zeit]')).not.toHaveText('');
   expect(fehler).toEqual([]);
@@ -146,13 +142,9 @@ test('Volles Silo: Ernten blockiert sauber ohne Verlust und ohne Fehler', async 
   await page.reload();
   await expect(root).toHaveAttribute('data-bereit', '1');
 
-  const vw = await page.evaluate(() => window.innerWidth);
-  const vh = await page.evaluate(() => window.innerHeight);
+  const f1 = await startScreenPoint(page, 3.5, 5.5);
   const tool = page.locator('#feld-werkzeug');
-  for (const [rx, ry] of [[0.38, 0.44], [0.44, 0.50], [0.32, 0.50], [0.38, 0.56]] as [number, number][]) {
-    await page.mouse.click(vw * rx, vh * ry);
-    if (await tool.isVisible()) break;
-  }
+  await page.mouse.click(f1.x, f1.y);
   await expect(tool).toHaveAttribute('data-feld-werkzeug', 'sichel');
   await tool.locator('[data-tool="sichel"]').click();
 

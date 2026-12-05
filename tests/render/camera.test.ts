@@ -1,7 +1,7 @@
 // Baustein 4: Raster ↔ Welt und Kamera (Wischen, Nachlauf, Gummirand, Zwei-Finger-Zoom, Mausrad, Start-Ansicht).
 import { terrainMap } from '../../src/core';
 import { describe, expect, test } from 'vitest';
-import { Camera, MAX_ZOOM_TILES, rubber, TOUCH_SLOP, unrubber } from '../../src/render/camera/camera';
+import { Camera, MAX_ZOOM_TILES, MIN_ZOOM_TILES, rubber, TOUCH_SLOP, unrubber } from '../../src/render/camera/camera';
 import { cameraConfig, plazaCenter, startLand, startView, valleyRect } from '../../src/render/camera/mapView';
 import { gridAreaBounds, gridToWorld, TILE_W, tileAtWorld, worldToGrid } from '../../src/render/scene/iso';
 
@@ -66,28 +66,30 @@ describe('Kamera: Grenzen und Start (Entscheidung 22)', () => {
     close(unrubber(rubber(250, 400), 400), 250, 1e-6);
   });
   for (const [name, vw, vh] of [['Handy quer', 844, 390], ['Desktop', 1280, 720], ['Tablet quer', 1180, 820]] as const) {
-    test(`${name}: ganz raus = ganzes Tal, ganz rein = ${MAX_ZOOM_TILES} Kacheln breit`, () => {
+    test(`${name}: ganz raus ≤ ${MIN_ZOOM_TILES} Kacheln breit, ganz rein = ${MAX_ZOOM_TILES} Kacheln breit`, () => {
       const c = cam(vw, vh);
       const { min, max } = c.zoomLimits();
       const f = cfg.fit;
-      expect((f.x1 - f.x0) * min).toBeLessThanOrEqual(vw + 1e-6);
-      expect((f.y1 - f.y0) * min).toBeLessThanOrEqual(vh + 1e-6);
+      const fitMin = Math.min(vw / (f.x1 - f.x0), vh / (f.y1 - f.y0));
+      expect(min).toBeGreaterThanOrEqual(fitMin - 1e-9);
+      expect(vw / min).toBeLessThanOrEqual(MIN_ZOOM_TILES * TILE_W + 1e-6);
       close(vw / max, MAX_ZOOM_TILES * TILE_W, 1e-6);
-      // Ganz raus: Tal passt ganz drauf. Je Achse: passt der Bildschirm in Tal + Kulissenstreifen, bleibt er drin;
-      // ist er größer (Tablet hat ein höheres Format als das Tal), steht er mittig darüber (Kulisse füllt das in Baustein 5)
+      // Ganz raus: Bildschirm bleibt sauber innerhalb von Tal + Kulissenstreifen (bounds)
       c.setView(-99999, -99999, 0.001);
       const tl = c.screenToWorld(0, 0), br = c.screenToWorld(vw, vh), b = cfg.bounds;
       for (const [lo, hi, b0, b1] of [[tl.x, br.x, b.x0, b.x1], [tl.y, br.y, b.y0, b.y1]] as const) {
         if (hi - lo <= b1 - b0) { expect(lo).toBeGreaterThanOrEqual(b0 - 1e-6); expect(hi).toBeLessThanOrEqual(b1 + 1e-6); }
         else close((lo + hi) / 2, (b0 + b1) / 2, 1e-6);
       }
-      // Ganz raus ist das ganze Tal in JEDER erreichbaren Lage zu sehen (Hannes 24.11.: Spitzen nie angeschnitten)
+      // Alle Ecken des Tals bleiben beim Rauszoom-Maximum sauber innerhalb der Weltgrenzen erreichbar
       const t = valleyRect(map);
       for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]] as const) {
         c.setView(x * 99999, y * 99999, 0.001);
         const a = c.screenToWorld(0, 0), e = c.screenToWorld(vw, vh);
-        expect(a.x).toBeLessThanOrEqual(t.x0 + 1e-6); expect(e.x).toBeGreaterThanOrEqual(t.x1 - 1e-6);
-        expect(a.y).toBeLessThanOrEqual(t.y0 + 1e-6); expect(e.y).toBeGreaterThanOrEqual(t.y1 - 1e-6);
+        expect(a.x).toBeGreaterThanOrEqual(b.x0 - 1e-6); expect(e.x).toBeLessThanOrEqual(b.x1 + 1e-6);
+        expect(a.y).toBeGreaterThanOrEqual(b.y0 - 1e-6); expect(e.y).toBeLessThanOrEqual(b.y1 + 1e-6);
+        expect(c.view.cx).toBeGreaterThanOrEqual(t.x0 - 2 * TILE_W);
+        expect(c.view.cx).toBeLessThanOrEqual(t.x1 + 2 * TILE_W);
       }
     });
     test(`${name}: Start zeigt den Start-Hof mittig und ganz, Hofplatz sichtbar`, () => {

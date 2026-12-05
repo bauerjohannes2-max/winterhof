@@ -26,11 +26,11 @@ describe('Karte als Daten (Alpental)', () => {
     expect(plotIdAt(17, 0)).toBeNull();
   });
 
-  it('ein Landstück fasst 9 Felder (2×2) wie Hay Day', () => {
+  it('ein Landstück fasst 36 Felder (1×1) wie Hay Day', () => {
     const fp = footprintOf({ type: 'field' });
     const size = CONTENT.map.plots.size;
-    expect([fp.w, fp.h]).toEqual([2, 2]);
-    expect((size / fp.w) * (size / fp.h)).toBe(9);
+    expect([fp.w, fp.h]).toEqual([1, 1]);
+    expect((size / fp.w) * (size / fp.h)).toBe(36);
   });
 
   it('Landschaft: Berge hinten, Wald, See rechts, Kulisse ist nie bebaubar', () => {
