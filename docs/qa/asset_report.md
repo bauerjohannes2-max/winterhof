@@ -20,6 +20,7 @@
 - **GRÜN** `animal_donkey` → `donkey`
 - **GRÜN** `animal_reindeer` → `reindeer`
 - **GRÜN** `animal_bee` → `bee`
+- **GRÜN** `animal_husky` → `husky`
 - **GRÜN** `alpine_villager` → `person`
 - **GRÜN** `alpine_villager_green` → `person`
 - **GRÜN** `alpine_villager_navy` → `person`
@@ -35,12 +36,15 @@
 - **GRÜN** `toy_workshop` → `toy_workshop`
 - **GRÜN** `candle_workshop` → `candle_workshop`
 - **GRÜN** `chocolate_factory` → `chocolate_factory`
+- **GRÜN** `gingerbread_house` → `gingerbread_house`
+- **GRÜN** `bell_foundry` → `bell_foundry`
 - **GRÜN** `pen_chicken` → `chicken_pen`
 - **GRÜN** `pen_owl` → `owl_pen`
 - **GRÜN** `pen_sheep` → `sheep_pen`
 - **GRÜN** `pen_reindeer` → `reindeer_pen`
 - **GRÜN** `pen_donkey` → `donkey_pen`
 - **GRÜN** `pen_bee` → `bee_pen`
+- **GRÜN** `pen_husky` → `husky_pen`
 - **GRÜN** `deco_pine_large` → `pine_large`
 - **GRÜN** `deco_giftpile` → `giftpile`
 - **GRÜN** `deco_light_reindeer` → `light_reindeer`
@@ -50,6 +54,7 @@
 - **GRÜN** `deco_gingerbread_gate` → `gingerbread_gate`
 - **GRÜN** `deco_giant_candle` → `giant_candle`
 - **GRÜN** `deco_nativity_scene` → `nativity_scene`
+- **GRÜN** `deco_bell_tower` → `bell_tower`
 - **GRÜN** `obs_drift_small` → `drift_small`
 - **GRÜN** `obs_drift_large` → `drift_large`
 - **GRÜN** `obs_rock_small` → `rock_small`

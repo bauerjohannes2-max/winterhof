@@ -516,11 +516,16 @@ describe('Baumaterial (ab Stufe 6)', () => {
 });
 
 describe('Inhaltsplan', () => {
-  it('Jede Stufe 2–12 bringt mindestens 1 Neuheit', () => {
+  it('Jede Stufe 2–19 bringt mindestens 1 Neuheit', () => {
     const unlocks = [
       ...Object.values(CONTENT.items), ...Object.values(CONTENT.animals), ...Object.values(CONTENT.stations),
       ...Object.values(CONTENT.decorations)
-    ].map((x) => x.unlockLevel).concat(CONTENT.land.fromLevel, ...Object.values(CONTENT.map.plots.levels));
-    for (let l = 2; l <= 12; l++) expect(unlocks.includes(l), `Stufe ${l} ohne Neuheit`).toBe(true);
+    ].map((x) => x.unlockLevel).concat(
+      CONTENT.land.fromLevel,
+      CONTENT.fishing.unlockLevel,
+      CONTENT.mine.unlockLevel,
+      ...Object.values(CONTENT.map.plots.levels)
+    );
+    for (let l = 2; l <= 19; l++) expect(unlocks.includes(l), `Stufe ${l} ohne Neuheit`).toBe(true);
   });
 });

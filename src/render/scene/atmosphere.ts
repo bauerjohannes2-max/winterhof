@@ -39,7 +39,9 @@ export const CHIMNEY_OFFSETS: Record<string, { dx: number; dy: number }> = {
   wichtel_post: { dx: 0.13, dy: 0.12 },
   toy_workshop: { dx: 0.16, dy: 0.13 },
   candle_workshop: { dx: 0.15, dy: 0.12 },
-  chocolate_factory: { dx: 0.16, dy: 0.12 }
+  chocolate_factory: { dx: 0.16, dy: 0.12 },
+  gingerbread_house: { dx: 0.15, dy: 0.13 },
+  bell_foundry: { dx: 0.16, dy: 0.12 }
 };
 
 /** Lichtpunkt-Versätze für Abend- & Nacht-Lichtstimmung */
@@ -57,11 +59,14 @@ const LIGHT_OFFSETS: Record<string, { dx: number; dy: number; r: number }> = {
   toy_workshop: { dx: 0, dy: 0.50, r: 175 },
   candle_workshop: { dx: 0, dy: 0.50, r: 170 },
   chocolate_factory: { dx: 0, dy: 0.50, r: 175 },
+  gingerbread_house: { dx: 0, dy: 0.50, r: 175 },
+  bell_foundry: { dx: 0, dy: 0.52, r: 185 },
   lantern: { dx: 0, dy: 0.26, r: 135 },
   light_reindeer: { dx: 0, dy: 0.42, r: 130 },
   lightarch: { dx: 0, dy: 0.44, r: 185 },
   giant_candle: { dx: 0, dy: 0.14, r: 140 },
-  nativity_scene: { dx: 0, dy: 0.45, r: 160 }
+  nativity_scene: { dx: 0, dy: 0.45, r: 160 },
+  bell_tower: { dx: 0, dy: 0.42, r: 175 }
 };
 
 /** Bestimmt die aktive Lichtstimmung aus der Einstellung und Tagesstunde (0–23). */

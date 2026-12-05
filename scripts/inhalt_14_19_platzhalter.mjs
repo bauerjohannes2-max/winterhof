@@ -288,6 +288,125 @@ const SPRITE_BUILDERS = {
       `<polygon points="${round1(lx)},${round1(ly - 16)} ${round1(lx + 11)},${round1(ly + 2)} ${round1(lx - 11)},${round1(ly + 2)}" fill="#fde047" stroke="#b45309" stroke-width="1.5"/>`
     ].join('');
     return { file: 'deco_nativity_scene.png', svg: c.wrap(body), anchorY: c.anchorY };
+  },
+
+  // ---------------- Baustein 21: Stufe 17–19 ----------------
+  gingerbread_house: () => {
+    const c = makeCanvas('gingerbread_house', 1.02);
+    const [hx, hy] = c.iso(0, 0.72, 0.94);
+    const body = [
+      drawStoneBase(c, -0.95, -0.95, 0.95, 0.95),
+      c.box(-0.78, -0.74, 0.78, 0.60, 0.08, 0.76, '#a66232', '#bf753f', '#874c22', '#592e13', 1.4),
+      // Zuckerguss-Ecken
+      c.box(-0.80, 0.56, -0.68, 0.62, 0.08, 0.76, '#fffdf5', '#f1f5f9', '#e2e8f0'),
+      c.box(0.68, 0.56, 0.80, 0.62, 0.08, 0.76, '#fffdf5', '#f1f5f9', '#e2e8f0'),
+      c.winGlow(-0.38, 0.60, 0.42, 'left', 0.22, 0.22),
+      c.winGlow(0.38, 0.60, 0.42, 'left', 0.22, 0.22),
+      c.door(0, 0.60, 0.08, 0.46, 0.24, 'left'),
+      // Zuckerstangen-Pfosten vor der Tür
+      c.box(-0.24, 0.62, -0.14, 0.72, 0.08, 0.52, '#ef4444', '#dc2626', '#991b1b'),
+      c.box(0.14, 0.62, 0.24, 0.72, 0.08, 0.52, '#ef4444', '#dc2626', '#991b1b'),
+      c.gableRoof(-0.92, -0.82, 0.92, 0.74, 0.76, 1.38, 'u', '#f8fafc', '#cbd5e1', '#d99a5b', true),
+      c.box(0.30, -0.58, 0.56, -0.32, 1.06, 1.48, '#b91c1c', '#dc2626', '#991b1b', '#591512', 1.2),
+      // Lebkuchenherz-Schild am Giebel
+      `<circle cx="${round1(hx - 6)}" cy="${round1(hy)}" r="${round1(c.pxTile * 0.11)}" fill="#dc2626" stroke="#fffdf5" stroke-width="2.5"/>`,
+      `<circle cx="${round1(hx + 6)}" cy="${round1(hy)}" r="${round1(c.pxTile * 0.11)}" fill="#dc2626" stroke="#fffdf5" stroke-width="2.5"/>`,
+      `<polygon points="${round1(hx - 15)},${round1(hy + 4)} ${round1(hx + 15)},${round1(hy + 4)} ${round1(hx)},${round1(hy + 22)}" fill="#dc2626" stroke="#fffdf5" stroke-width="2"/>`
+    ].join('');
+    return { file: 'gingerbread_house.png', svg: c.wrap(body), anchorY: c.anchorY };
+  },
+
+  bell_foundry: () => {
+    const c = makeCanvas('bell_foundry', 1.02);
+    const [bx, by] = c.iso(-0.04, 0.74, 0.96);
+    const body = [
+      drawStoneBase(c, -0.95, -0.95, 0.95, 0.95),
+      c.box(-0.78, -0.74, 0.78, 0.62, 0.08, 0.78, '#64748b', '#7f8ea3', '#475569', '#1e293b', 1.5),
+      // Glühendes Schmelz-Tor vorn
+      c.box(-0.26, 0.58, 0.26, 0.66, 0.08, 0.46, '#f97316', '#fb923c', '#ea580c', '#451a03', 1.5),
+      c.winGlow(-0.46, 0.62, 0.44, 'left', 0.18, 0.20),
+      c.winGlow(0.46, 0.62, 0.44, 'left', 0.18, 0.20),
+      // Amboss & Kohlehaufen vor dem Tor
+      c.box(-0.72, 0.66, -0.42, 0.88, 0.08, 0.26, '#334155', '#475569', '#1e293b'),
+      c.box(0.42, 0.64, 0.74, 0.86, 0.08, 0.30, '#334155', '#1e293b', '#0f172a'),
+      c.gableRoof(-0.92, -0.82, 0.92, 0.74, 0.78, 1.38, 'v', '#9a3412', '#7c2d12', '#94a3b8', true),
+      c.box(0.28, -0.60, 0.58, -0.30, 1.06, 1.54, '#475569', '#64748b', '#334155', '#1e293b', 1.4),
+      // Star-Merkmal: Große goldene Glocke am Giebel
+      `<path d="M${round1(bx)} ${round1(by - 16)} C${round1(bx - 16)} ${round1(by - 14)}, ${round1(bx - 18)} ${round1(by + 10)}, ${round1(bx - 22)} ${round1(by + 16)} H${round1(bx + 22)} C${round1(bx + 18)} ${round1(by + 10)}, ${round1(bx + 16)} ${round1(by - 14)}, ${round1(bx)} ${round1(by - 16)} Z" fill="#fbbf24" stroke="#78350f" stroke-width="2.5" stroke-linejoin="round"/>`,
+      `<circle cx="${round1(bx)}" cy="${round1(by + 19)}" r="5" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>`
+    ].join('');
+    return { file: 'bell_foundry.png', svg: c.wrap(body), anchorY: c.anchorY };
+  },
+
+  pen_husky: () => {
+    const c = makeCanvas('husky_pen', 1.02);
+    const body = drawPenBase(c, '#d7e3ee', '#8ca4ba', () => [
+      // Gemütliche verschneite Schlittenhunde-Hütte hinten links (lässt Weide-Freizone frei)
+      c.box(-1.68, -1.68, -0.30, -0.44, 0.055, 0.50, '#2d5a88', '#3a70a8', '#1f4163', '#152b42', 1.4),
+      c.door(-1.00, -0.44, 0.055, 0.34, 0.36, 'left'),
+      c.gableRoof(-1.78, -1.78, -0.20, -0.32, 0.50, 0.86, 'u', '#8b4524', '#632e16', '#dbeafe', true),
+      // Wassernapf & Holzsäule
+      c.box(0.28, -1.48, 0.90, -0.96, 0.055, 0.24, '#38bdf8', '#0284c7', '#0369a1')
+    ].join(''));
+    return { file: 'pen_husky.png', svg: c.wrap(body), anchorY: c.anchorY };
+  },
+
+  animal_husky: () => {
+    const W = 248, H = 228;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+      <defs>
+        <linearGradient id="hCoat" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#64748b"/>
+          <stop offset="100%" stop-color="#334155"/>
+        </linearGradient>
+      </defs>
+      <!-- Flauschige Rute hinten links -->
+      <path d="M50 128 C14 96, 18 58, 44 66 C56 72, 54 108, 60 124 Z" fill="#475569" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+      <!-- Hintere Beine -->
+      <rect x="68" y="148" width="18" height="62" rx="8" fill="#cbd5e1" stroke="#334155" stroke-width="2.5"/>
+      <rect x="136" y="150" width="18" height="62" rx="8" fill="#cbd5e1" stroke="#334155" stroke-width="2.5"/>
+      <!-- Körper & weißer Bauch -->
+      <ellipse cx="108" cy="130" rx="64" ry="38" fill="url(#hCoat)" stroke="#1e293b" stroke-width="3"/>
+      <ellipse cx="114" cy="144" rx="48" ry="22" fill="#f8fafc"/>
+      <!-- Vordere Beine -->
+      <rect x="52" y="150" width="19" height="66" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2.5"/>
+      <rect x="150" y="152" width="19" height="66" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2.5"/>
+      <!-- Rotes Schlittengeschirr mit Goldglöckchen -->
+      <path d="M84 96 L146 112 L138 148 L78 134 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="152" cy="120" r="8" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+      <!-- Spitze Ohren -->
+      <polygon points="154,54 146,16 172,44" fill="#475569" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="178,50 186,12 198,48" fill="#334155" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+      <!-- Kopf & helle Maske (blickt nach rechts) -->
+      <ellipse cx="178" cy="70" rx="32" ry="26" fill="url(#hCoat)" stroke="#1e293b" stroke-width="3"/>
+      <ellipse cx="186" cy="76" rx="24" ry="18" fill="#f8fafc"/>
+      <ellipse cx="212" cy="80" rx="14" ry="11" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+      <circle cx="222" cy="76" r="4.5" fill="#0f172a"/>
+      <!-- Eisblaues Husky-Auge -->
+      <circle cx="190" cy="64" r="7" fill="#bae6fd" stroke="#1e293b" stroke-width="2"/>
+      <circle cx="191.5" cy="64.5" r="3.5" fill="#0f172a"/>
+      <circle cx="189.5" cy="62.5" r="1.5" fill="#ffffff"/>
+    </svg>`;
+    return { file: 'animal_husky.png', svg, anchorY: 0.88 };
+  },
+
+  deco_bell_tower: () => {
+    const c = makeCanvas('bell_tower', 1.0, 0.83);
+    const [bx, by] = c.iso(0, 0, 1.38);
+    const body = [
+      drawStoneBase(c, -0.78, -0.78, 0.78, 0.78),
+      c.box(-0.62, -0.62, 0.62, 0.62, 0.08, 1.08, '#9e6232', '#b8763e', '#7a481e', '#45230b', 1.4),
+      c.winGlow(0, 0.62, 0.62, 'left', 0.22, 0.26),
+      c.door(0, 0.62, 0.08, 0.44, 0.24, 'left'),
+      // Offener Glockenstuhl oben
+      c.fencePost(-0.54, -0.54, 1.72, '#6e3f1d', false),
+      c.fencePost(0.54, -0.54, 1.72, '#593215', false),
+      c.fencePost(-0.54, 0.54, 1.72, '#7d4822', false),
+      c.fencePost(0.54, 0.54, 1.72, '#633818', false),
+      `<path d="M${round1(bx)} ${round1(by - 20)} C${round1(bx - 16)} ${round1(by - 18)}, ${round1(bx - 18)} ${round1(by + 10)}, ${round1(bx - 22)} ${round1(by + 16)} H${round1(bx + 22)} C${round1(bx + 18)} ${round1(by + 10)}, ${round1(bx + 16)} ${round1(by - 18)}, ${round1(bx)} ${round1(by - 20)} Z" fill="#fbbf24" stroke="#78350f" stroke-width="2.5" stroke-linejoin="round"/>`,
+      c.gableRoof(-0.74, -0.74, 0.74, 0.74, 1.66, 2.24, 'u', '#b8322b', '#87211c', '#d9a468', true)
+    ].join('');
+    return { file: 'deco_bell_tower.png', svg: c.wrap(body), anchorY: c.anchorY };
   }
 };
 
@@ -295,6 +414,12 @@ const OVERLAY_BUILDERS = {
   badge_honeycomb: () => wrapBadge(`
     <polygon points="48,22 66,33 66,55 48,66 30,55 30,33" fill="#f59e0b" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/>
     <polygon points="48,29 59,36 59,51 48,58 37,51 37,36" fill="#fde047"/>
+  `),
+  badge_sled_charm: () => wrapBadge(`
+    <circle cx="48" cy="46" r="19" fill="#fbbf24" stroke="#92400e" stroke-width="3.2"/>
+    <path d="M36 48 Q48 56 60 48" fill="none" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="48" cy="54" r="4" fill="#78350f"/>
+    <rect x="42" y="23" width="12" height="7" rx="3" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
   `)
 };
 

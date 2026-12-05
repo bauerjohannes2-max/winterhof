@@ -6,7 +6,7 @@
 // ============================================================================
 import {
   allGoals, CONTENT, goalReady, gondolaFilledCount, isGondolaFull, isMineReady, mineMissingCost,
-  storageFree, storageOf, storageUpgradeCost, storageUpgradeMaterials, storageUsed,
+  sledDogBonusFactor, storageFree, storageOf, storageUpgradeCost, storageUpgradeMaterials, storageUsed,
   type Command, type CommandResult, type GameState, type StorageKind
 } from '../../core';
 import type { HudMenuKind } from './hud';
@@ -249,8 +249,13 @@ export class HudMenus {
         </div>`;
       }).join('');
 
+      const tipPct = Math.round(sledDogBonusFactor(state) * 100);
+      const tipHtml = tipPct > 0
+        ? `<div class="hm-meldung">+${tipPct} % Schlittenhunde-Trinkgeld auf alle Wunschzettel aktiv</div>`
+        : '';
+
       this.modal.innerHTML = `${this.headerHtml(ordersIconSvg(24), 'Wunschtafel', tabs)}
-        <div class="hm-inhalt">${offerHtml}${cards || '<div class="hm-leer">Keine offenen Aufträge.</div>'}</div>`;
+        <div class="hm-inhalt">${tipHtml}${offerHtml}${cards || '<div class="hm-leer">Keine offenen Aufträge.</div>'}</div>`;
 
       this.wireCommon();
       this.modal.querySelector('[data-offer-accept]')?.addEventListener('click', () => {
@@ -372,6 +377,9 @@ export class HudMenus {
       </div>`;
     }).join('');
 
+    const tipPct = Math.round(sledDogBonusFactor(state) * 100);
+    const tipNote = tipPct > 0 ? ` · +${tipPct} % Schlittenhunde-Trinkgeld` : '';
+
     this.modal.innerHTML = `${this.headerHtml(gondolaIconSvg(26), 'Bergbahn-Lieferungen', tabs)}
       <div class="hm-kapazitaet">
         <span>Geladen: ${filled} / ${total} Kisten · Abfahrt in ${formatDuration(g.untilAt - now)}</span>
@@ -381,7 +389,7 @@ export class HudMenus {
       <div class="hm-ausbau">
         <div>
           <strong>${full ? 'Alle 6 Kisten bereit!' : `Bonus bei 6/6: ${cfg.bonusMaterialsMin}–${cfg.bonusMaterialsMax} Baumaterial + ${cfg.bonusXp} XP`}</strong>
-          <div class="hm-sub">Bisherige Bergdorf-Lieferungen: ${g.deliveries}</div>
+          <div class="hm-sub">Bisherige Bergdorf-Lieferungen: ${g.deliveries}${tipNote}</div>
         </div>
         <button type="button" class="ob-btn ${full ? 'gold' : ''}" data-gondola-launch>
           <span>${full ? 'Gondel absenden & Bonus!' : 'Vorzeitig absenden'}</span>

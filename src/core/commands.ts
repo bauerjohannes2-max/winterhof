@@ -14,7 +14,7 @@ import { nextRandom, pick, randInt } from './rng';
 import { terrainMap } from './terrain';
 import {
   allGoals, animalPrice, craftSeconds, dayKey, getObject, goalReady, isFieldReady, levelForXp, nextPen,
-  storageFree, storageOf, storageUpgradeCost, storageUpgradeMaterials, countObjects
+  sledDogTipCoins, storageFree, storageOf, storageUpgradeCost, storageUpgradeMaterials, countObjects
 } from './state';
 import type {
   AnimalDef, Command, CommandError, CommandResult, ErrorCode, GameEvent, GameState, Inventory,
@@ -525,7 +525,8 @@ function run(c: Ctx, cmd: Command): void {
       const ord = s.orders[idx] ?? fail('not_found', 'Auftrag nicht gefunden.');
       if (c.now < ord.availableAt) fail('not_ready', 'Auftrag ist noch unterwegs.');
       spend(c, Object.fromEntries(ord.lines.map((l) => [l.item, l.qty])));
-      addCoins(c, ord.coins, 'sleigh');
+      const tip = sledDogTipCoins(s, ord.coins);
+      addCoins(c, ord.coins + tip, 'sleigh');
       addXp(c, ord.xp, 'sleigh');
       stat(c, 'ordersDone');
       s.orders.splice(idx, 1);
@@ -727,7 +728,8 @@ function run(c: Ctx, cmd: Command): void {
       if (crate.filled) fail('already_done', 'Diese Kiste ist schon beladen.');
       spend(c, { [crate.item]: crate.qty });
       crate.filled = true;
-      addCoins(c, crate.coins, 'gondola');
+      const tip = sledDogTipCoins(s, crate.coins);
+      addCoins(c, crate.coins + tip, 'gondola');
       addXp(c, crate.xp, 'gondola');
       stat(c, 'gondolaCrates');
       c.ev.push({ type: 'gondolaCrateFilled', crateIndex: cmd.crateIndex, item: crate.item, qty: crate.qty });

@@ -254,3 +254,14 @@ export function animalPrice(state: GameState, animalType: string): number {
   if (!def) return 0;
   return Math.round(def.cost * (1 + CONTENT.animalCostStep * animalCount(state, animalType)) / 5) * 5;
 }
+
+/** Lieferbonus-Faktor der Schlittenhunde (+3 % je Husky, max. +30 %, docs/INHALTSPLAN.md Stufe 18). */
+export function sledDogBonusFactor(state: Readonly<GameState>): number {
+  return Math.min(0.30, animalCount(state, 'husky') * 0.03);
+}
+
+/** Zusätzliches Münz-Trinkgeld durch aktive Schlittenhunde (0 ohne Huskies). */
+export function sledDogTipCoins(state: Readonly<GameState>, baseCoins: number): number {
+  const f = sledDogBonusFactor(state);
+  return f > 0 ? Math.max(5, Math.round(baseCoins * f)) : 0;
+}

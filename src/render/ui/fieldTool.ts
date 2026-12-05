@@ -32,7 +32,8 @@ const CROP_TINTS: Record<string, string> = {
   almonds: '#dfb06f',
   fir_greens: '#43964d',
   walnuts: '#b28249',
-  oranges: '#f97316'
+  oranges: '#f97316',
+  spices: '#92400e'
 };
 
 function seedSvg(cropId: string, size = 24): string {

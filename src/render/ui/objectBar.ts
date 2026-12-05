@@ -4,7 +4,7 @@
 // Alle Tippziele ≥ 48×48 px, Viewport-geklemmt, automatische Status-Aktualisierung.
 // ============================================================================
 import {
-  animalPrice, clearCost, CONTENT, dayKey, isPlotOwned, obstacleDef, plotIdAt, terrainMap,
+  animalPrice, clearCost, CONTENT, dayKey, isPlotOwned, obstacleDef, plotIdAt, sledDogBonusFactor, terrainMap,
   type GameState, type MapObject, type PenObject, type StationObject
 } from '../../core';
 import type { Camera } from '../camera/camera';
@@ -155,7 +155,8 @@ export class ObjectBar {
       const ready = obj.animals.filter((a) => a.state === 'ready').length;
       const hungry = obj.animals.filter((a) => a.state === 'hungry').length;
       const producing = obj.animals.filter((a) => a.state === 'producing');
-      sub = `${obj.animals.length}/${pdef?.capacity ?? 6} ${adef?.name ?? 'Tiere'}`;
+      const tipPct = obj.type === 'husky_pen' ? Math.round(sledDogBonusFactor(state) * 100) : 0;
+      sub = `${obj.animals.length}/${pdef?.capacity ?? 6} ${adef?.name ?? 'Tiere'}${tipPct > 0 ? ` · +${tipPct} % Trinkgeld` : ''}`;
 
       if (ready > 0 && adef) {
         const prodName = CONTENT.items[adef.produceItem]?.name ?? adef.produceItem;

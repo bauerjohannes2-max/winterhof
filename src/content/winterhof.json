@@ -2172,6 +2172,141 @@
       "color": "#FACC15",
       "desc": "Seltene Goldader tief im Schneestollen.",
       "storage": "barn"
+    },
+    "spices": {
+      "id": "spices",
+      "name": "Nelken & Kardamom",
+      "category": "crop",
+      "growTime": 1800,
+      "seedCost": 70,
+      "sellPrice": 210,
+      "xp": 28,
+      "unlockLevel": 17,
+      "color": "#92400E",
+      "desc": "Aromatische Wintergewürze für Printen und Lebkuchenhäuser.",
+      "storage": "silo",
+      "harvestYield": 2
+    },
+    "honey_cake": {
+      "id": "honey_cake",
+      "name": "Honigkuchen",
+      "category": "crafted",
+      "station": "gingerbread_house",
+      "craftTime": 720,
+      "ingredients": {
+        "wheat": 2,
+        "honeycomb": 2,
+        "spices": 1
+      },
+      "sellPrice": 620,
+      "xp": 62,
+      "unlockLevel": 17,
+      "color": "#B45309",
+      "desc": "Saftiger Gewürzkuchen mit reinem Winterbienen-Honig.",
+      "storage": "barn"
+    },
+    "printen": {
+      "id": "printen",
+      "name": "Aachener Printen",
+      "category": "crafted",
+      "station": "gingerbread_house",
+      "craftTime": 840,
+      "ingredients": {
+        "spices": 2,
+        "almonds": 1,
+        "honeycomb": 1,
+        "cocoa": 1
+      },
+      "sellPrice": 1020,
+      "xp": 102,
+      "unlockLevel": 17,
+      "color": "#78350F",
+      "desc": "Knusprig gewürzte Mandel-Printen mit dunkler Schokolade.",
+      "storage": "barn"
+    },
+    "gingerbread_mansion": {
+      "id": "gingerbread_mansion",
+      "name": "Lebkuchenhaus",
+      "category": "crafted",
+      "station": "gingerbread_house",
+      "craftTime": 1080,
+      "ingredients": {
+        "honey_cake": 1,
+        "candycane": 2,
+        "spices": 1,
+        "egg": 2
+      },
+      "sellPrice": 1580,
+      "xp": 158,
+      "unlockLevel": 17,
+      "color": "#DC2626",
+      "desc": "Prachtvolles Lebkuchenhaus mit Zuckerguss und Zuckerstangen.",
+      "storage": "barn"
+    },
+    "sled_charm": {
+      "id": "sled_charm",
+      "name": "Schlittenglöckchen",
+      "category": "animal",
+      "sellPrice": 120,
+      "xp": 16,
+      "unlockLevel": 18,
+      "color": "#EAB308",
+      "desc": "Klingender Glücksbringer, den die Schlittenhunde von jeder Fahrt mitbringen.",
+      "storage": "barn"
+    },
+    "sleigh_bells": {
+      "id": "sleigh_bells",
+      "name": "Schlittenglocken",
+      "category": "crafted",
+      "station": "bell_foundry",
+      "craftTime": 780,
+      "ingredients": {
+        "silver_ore": 1,
+        "coal": 2,
+        "firewood": 1
+      },
+      "sellPrice": 460,
+      "xp": 46,
+      "unlockLevel": 19,
+      "color": "#CBD5E1",
+      "desc": "Hell klingender Glockenkranz für den Weihnachtsschlitten.",
+      "storage": "barn"
+    },
+    "little_bell": {
+      "id": "little_bell",
+      "name": "Weihnachtsglöckchen",
+      "category": "crafted",
+      "station": "bell_foundry",
+      "craftTime": 900,
+      "ingredients": {
+        "silver_ore": 1,
+        "coal": 1,
+        "gold_ore": 1
+      },
+      "sellPrice": 610,
+      "xp": 61,
+      "unlockLevel": 19,
+      "color": "#FACC15",
+      "desc": "Fein gegossenes Silber-Gold-Glöckchen für den Christbaum.",
+      "storage": "barn"
+    },
+    "star_lantern": {
+      "id": "star_lantern",
+      "name": "Sternlaterne",
+      "category": "crafted",
+      "station": "bell_foundry",
+      "craftTime": 1080,
+      "ingredients": {
+        "rock_crystal": 2,
+        "coal": 1,
+        "advent_candle": 1
+      },
+      "sellPrice": 1250,
+      "xp": 125,
+      "unlockLevel": 19,
+      "color": "#38BDF8",
+      "desc": "Funkelnde Messing-Kristall-Laterne mit Bienenwachskerze.",
+      "storage": "barn"
     }
   },
   "cropIds": [
@@ -2185,7 +2320,8 @@
     "almonds",
     "fir_greens",
     "walnuts",
-    "oranges"
+    "oranges",
+    "spices"
   ],
   "animals": {
     "chicken": {
@@ -2271,6 +2407,20 @@
       "unlockLevel": 14,
       "soundPitch": 1.6,
       "desc": "Sammelt Winterblüten-Nektar für Honig und Wachs (7 Min.)."
+    },
+    "husky": {
+      "id": "husky",
+      "name": "Schlittenhund",
+      "defaultNick": "Balto",
+      "sprite": "animal_husky",
+      "feedItem": "apples",
+      "feedQty": 1,
+      "produceItem": "sled_charm",
+      "produceTime": 540,
+      "cost": 1200,
+      "unlockLevel": 18,
+      "soundPitch": 0.95,
+      "desc": "Zieht den Lieferschlitten und erhöht jedes Liefer-Trinkgeld um +3 % (9 Min.)."
     }
   },
   "pens": {
@@ -2368,6 +2518,22 @@
         1400,
         6000,
         18000
+      ]
+    },
+    "husky_pen": {
+      "id": "husky_pen",
+      "name": "Schlittenhunde-Gehege",
+      "animal": "husky",
+      "capacity": 6,
+      "levels": [
+        18,
+        24,
+        29
+      ],
+      "costs": [
+        2000,
+        8000,
+        24000
       ]
     }
   },
@@ -2703,6 +2869,66 @@
       ],
       "queueSlots": 3,
       "readySlots": 6
+    },
+    "gingerbread_house": {
+      "id": "gingerbread_house",
+      "name": "Lebkuchen-Manufaktur",
+      "desc": "Backt Honigkuchen, Aachener Printen und prachtvolle Lebkuchenhäuser.",
+      "sprite": "gingerbread_house",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "unlockLevel": 17,
+      "cost": 28000,
+      "recipes": [
+        "honey_cake",
+        "printen",
+        "gingerbread_mansion"
+      ],
+      "chimneyOffset": {
+        "x": 0.16,
+        "y": -0.74
+      },
+      "glowPoints": [
+        {
+          "x": 0,
+          "y": -0.34,
+          "r": 0.36
+        }
+      ],
+      "queueSlots": 3,
+      "readySlots": 6
+    },
+    "bell_foundry": {
+      "id": "bell_foundry",
+      "name": "Glockengießerei",
+      "desc": "Schmiedet aus Stollen-Erzen Schlittenglocken, Glöckchen und Sternlaternen.",
+      "sprite": "bell_foundry",
+      "footprint": {
+        "w": 2,
+        "h": 2
+      },
+      "unlockLevel": 19,
+      "cost": 36000,
+      "recipes": [
+        "sleigh_bells",
+        "little_bell",
+        "star_lantern"
+      ],
+      "chimneyOffset": {
+        "x": 0.18,
+        "y": -0.76
+      },
+      "glowPoints": [
+        {
+          "x": 0,
+          "y": -0.36,
+          "r": 0.42
+        }
+      ],
+      "queueSlots": 3,
+      "readySlots": 6
     }
   },
   "paths": {
@@ -2877,6 +3103,22 @@
         "r": 0.6
       },
       "desc": "Geschnitzte Holzkrippe mit warmem Stall-Laternchen."
+    },
+    "bell_tower": {
+      "id": "bell_tower",
+      "name": "Glockenturm",
+      "theme": "Weihnachten",
+      "sprite": "deco_bell_tower",
+      "cost": 1400,
+      "xp": 65,
+      "unlockLevel": 19,
+      "glow": true,
+      "glowOffset": {
+        "x": 0,
+        "y": -0.7,
+        "r": 0.65
+      },
+      "desc": "Alpenländischer Holzturm mit großer goldener Weihnachtsglocke."
     },
     "path_snow": {
       "id": "path_snow",
@@ -3181,21 +3423,21 @@
       "xpNeeded": 54560,
       "coinBonus": 95,
       "treeStage": 3,
-      "unlockText": "Stufe 17 erreicht."
+      "unlockText": "Freigeschaltet: Nelken & Kardamom und die Lebkuchen-Manufaktur."
     },
     {
       "level": 18,
       "xpNeeded": 66010,
       "coinBonus": 100,
       "treeStage": 3,
-      "unlockText": "Stufe 18 erreicht."
+      "unlockText": "Freigeschaltet: Schlittenhunde (+3 % Trinkgeld pro Hund auf Lieferungen)."
     },
     {
       "level": 19,
       "xpNeeded": 79010,
       "coinBonus": 105,
       "treeStage": 3,
-      "unlockText": "Stufe 19 erreicht."
+      "unlockText": "Freigeschaltet: Glockengießerei und Glockenturm."
     },
     {
       "level": 20,
@@ -3748,6 +3990,18 @@
       "h": 2,
       "heightTiles": 1.85
     },
+    "gingerbread_house": {
+      "group": "building",
+      "w": 2,
+      "h": 2,
+      "heightTiles": 1.9
+    },
+    "bell_foundry": {
+      "group": "building",
+      "w": 2,
+      "h": 2,
+      "heightTiles": 1.9
+    },
     "farmStand": {
       "group": "building",
       "w": 2,
@@ -3826,6 +4080,12 @@
       "h": 3,
       "heightTiles": 1.85
     },
+    "husky_pen": {
+      "group": "pen",
+      "w": 4,
+      "h": 4,
+      "heightTiles": 2.4
+    },
     "chicken": {
       "group": "animal",
       "heightTiles": 0.36
@@ -3833,6 +4093,10 @@
     "bee": {
       "group": "animal",
       "heightTiles": 0.34
+    },
+    "husky": {
+      "group": "animal",
+      "heightTiles": 0.72
     },
     "owl": {
       "group": "animal",
@@ -3929,6 +4193,12 @@
       "w": 2,
       "h": 1,
       "heightTiles": 1.3
+    },
+    "bell_tower": {
+      "group": "deco",
+      "w": 2,
+      "h": 2,
+      "heightTiles": 2.5
     },
     "path_snow": {
       "group": "path",
@@ -4301,6 +4571,12 @@
         "anchorY": 0.88,
         "shadow": "fleck"
       },
+      "animal_husky": {
+        "file": "animal_husky.png",
+        "size": "husky",
+        "anchorY": 0.88,
+        "shadow": "fleck"
+      },
       "alpine_villager": {
         "file": "alpine_villager.png",
         "size": "person",
@@ -4391,6 +4667,18 @@
         "anchorY": 0.716,
         "shadow": "kontakt"
       },
+      "gingerbread_house": {
+        "file": "gingerbread_house.png",
+        "size": "gingerbread_house",
+        "anchorY": 0.723,
+        "shadow": "kontakt"
+      },
+      "bell_foundry": {
+        "file": "bell_foundry.png",
+        "size": "bell_foundry",
+        "anchorY": 0.723,
+        "shadow": "kontakt"
+      },
       "pen_chicken": {
         "file": "pen_chicken.png",
         "size": "chicken_pen",
@@ -4425,6 +4713,12 @@
         "file": "pen_bee.png",
         "size": "bee_pen",
         "anchorY": 0.581,
+        "shadow": "kontakt"
+      },
+      "pen_husky": {
+        "file": "pen_husky.png",
+        "size": "husky_pen",
+        "anchorY": 0.569,
         "shadow": "kontakt"
       },
       "deco_pine_large": {
@@ -4479,6 +4773,12 @@
         "file": "deco_nativity_scene.png",
         "size": "nativity_scene",
         "anchorY": 0.72,
+        "shadow": "kontakt"
+      },
+      "deco_bell_tower": {
+        "file": "deco_bell_tower.png",
+        "size": "bell_tower",
+        "anchorY": 0.83,
         "shadow": "kontakt"
       },
       "obs_drift_small": {
@@ -4563,6 +4863,9 @@
       },
       "badge_honeycomb": {
         "file": "badge_honeycomb.png"
+      },
+      "badge_sled_charm": {
+        "file": "badge_sled_charm.png"
       }
     }
   },

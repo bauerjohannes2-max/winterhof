@@ -36,6 +36,34 @@ describe('Tiere im Gehege (Baustein 11, Entscheidung 74)', () => {
     expect(heights[3]).toBeLessThan(CONTENT.sizes['person']!.heightTiles);
   });
 
+  test('Biene (Stufe 14) & Schlittenhund (Stufe 18) haben Katalog-Daten und bleiben im Gehege', () => {
+    const defs = spriteDefs();
+    const overlays = (CONTENT as unknown as { art: { overlays?: Record<string, { file: string }> } }).art.overlays ?? {};
+    for (const [sp, w, h] of [['bee', 3, 3], ['husky', 4, 4]] as const) {
+      const animalDef = CONTENT.animals[sp];
+      expect(animalDef, sp).toBeDefined();
+      const key = spriteFor(sp);
+      expect(key, `Sprite für ${sp} fehlt`).not.toBeNull();
+      expect(defs[key!]?.shadow, sp).toBe('fleck');
+      expect(ANIMAL_FACING[sp]).toBeTypeOf('number');
+
+      const badgeKey = ANIMAL_BADGE[animalDef!.produceItem];
+      expect(badgeKey, `Badge für ${animalDef!.produceItem}`).toBeDefined();
+      expect(overlays[badgeKey!]?.file).toBe(`${badgeKey}.png`);
+      expect(CONTENT.sizes[sp]?.heightTiles ?? 0, sp).toBeGreaterThan(0);
+
+      const sims = Array.from({ length: 6 }, (_, i) => createAnimalSim(`p_${sp}`, `${sp}_${i}`, i, w, h));
+      for (let step = 0; step < 60; step++) {
+        for (let i = 0; i < sims.length; i++) {
+          const sim = sims[i]!;
+          const peers = sims.filter((_, j) => j !== i).map((s) => ({ u: s.u, v: s.v }));
+          stepAnimalSim(sim, 'producing', w, h, 0.1, peers, sp);
+          expect(isInPenWalkZone(sim.u, sim.v, w, h), `${sp} Schritt ${step}`).toBe(true);
+        }
+      }
+    }
+  });
+
   test('6 Tiere je Gehege (3×3 und 4×4) starten deterministisch, halten Abstand und bleiben in der Weide-Freizone', () => {
     for (const [penId, w, h] of [['pen_3', 3, 3], ['pen_4', 4, 4]] as const) {
       const placedA: { u: number; v: number }[] = [];

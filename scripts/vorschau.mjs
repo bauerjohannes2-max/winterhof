@@ -98,7 +98,7 @@ export function buildZooState(content, nowMs) {
   addZoo({ kind: 'prop', type: 'dailyChest', gx: 5, gy: -9 });
 
   const zooCrops = [
-    [null, 0], ['wheat', 1], ['berries', 1], ['matcha', 1], ['cocoa', 0.5], ['candycane', 1]
+    [null, 0], ['wheat', 1], ['berries', 1], ['matcha', 1], ['cocoa', 0.5], ['candycane', 1], ['oranges', 1], ['spices', 1]
   ];
   zooCrops.forEach(([crop, frac], i) => {
     const grow = crop ? (content.items[crop]?.growTime ?? 60) * 1000 : 0;
@@ -152,6 +152,35 @@ export function buildZooState(content, nowMs) {
   addZoo({ kind: 'obstacle', type: 'ice_large', gx: -7, gy: 9 });
   addZoo({ kind: 'obstacle', type: 'drift_large', gx: -4, gy: 9 });
 
+  // Reihe 6 (Ostseite, gx=12..16): Inhalte Stufe 14–19 (Manufakturen, Gehege & Wahrzeichen)
+  for (const [type, gx, gy] of [
+    ['candle_workshop', 12, -2],
+    ['chocolate_factory', 15, -2],
+    ['gingerbread_house', 12, 1],
+    ['bell_foundry', 15, 1]
+  ]) {
+    addZoo({ kind: 'station', type, gx, gy, wrapped: false, queue: [], ready: [], craftedCount: 0 });
+  }
+  for (const [type, gx, gy, count] of [
+    ['bee_pen', 12, 4, 6],
+    ['husky_pen', 12, 8, 6]
+  ]) {
+    const animals = Array.from({ length: count }, (_, idx) => {
+      const state = stOrder[idx % stOrder.length];
+      return {
+        id: `za_${seq}_${idx}`,
+        nick: `Schau ${idx + 1}`,
+        state,
+        readyAt: state === 'producing' ? nowMs + 120_000 : nowMs,
+        lastPet: 0
+      };
+    });
+    addZoo({ kind: 'pen', type, gx, gy, animals });
+  }
+  addZoo({ kind: 'deco', type: 'giant_candle', gx: 12, gy: 13 });
+  addZoo({ kind: 'deco', type: 'nativity_scene', gx: 14, gy: 13 });
+  addZoo({ kind: 'deco', type: 'bell_tower', gx: 12, gy: 14 });
+
   // Alle 25 Landstücke (5×5) freigeschaltet + gut gefülltes Lager
   const ownedPlots = [];
   for (let r = 0; r < content.map.plots.rows; r++) {
@@ -160,7 +189,8 @@ export function buildZooState(content, nowMs) {
   const inv = {
     ...s.inventory,
     wheat: 25, berries: 20, egg: 15, wool: 10, butterplaetzchen: 8, starmilk: 8,
-    shovel: 12, pickaxe: 12, mallet: 12, land_deed: 12, nail: 12, board: 12, ice_auger: 2
+    apples: 10, honeycomb: 6, oranges: 6, spices: 6, coal: 6, rock_crystal: 4, silver_ore: 4, gold_ore: 2,
+    shovel: 12, pickaxe: 12, mallet: 12, land_deed: 12, nail: 12, board: 12, ice_auger: 2, mine_lamp: 3
   };
 
   return {
@@ -172,8 +202,8 @@ export function buildZooState(content, nowMs) {
     villageName: 'Winterhof Schau',
     playerName: 'Hannes',
     coins: 50000,
-    xp: 20000,
-    level: 15,
+    xp: 82000,
+    level: 19,
     inventory: inv,
     storage: { silo: 500, barn: 500 },
     objects,
@@ -207,6 +237,13 @@ export function buildZooState(content, nowMs) {
       ],
       totalCaught: 4,
       treasuresFound: 1
+    },
+    mine: {
+      status: 'ready',
+      readyAt: nowMs - 5_000,
+      pendingLoot: { coal: 2, rock_crystal: 1, silver_ore: 1, gold_ore: 1 },
+      tripsCompleted: 2,
+      totalFinds: 8
     },
     daily: { lastDay: null, streak: 0 },
     discovered: Object.keys(inv),
