@@ -25,18 +25,18 @@ const SCALE = 0.5;
 const K = {
   shiftX: 0.018,     // Licht oben links → leichter Versatz nach rechts (× T)
   shiftY: 0.035,     // leichter Versatz nach unten (× T)
-  blur: 0.036,       // Kontakt: Weichzeichnung (× T)
+  blur: 0.040,       // Kontakt: Weichzeichnung (× T)
   colBand: 0.18,     // spaltenlokales Kontaktband über colFoot[x] (× T)
   colFade: 0.10,     // weiches Auslaufen des Spaltenbands (× T)
   riseFade: 0.14,    // weiches Auslaufen bei sehr steilen/hohen Silhouetten (× T)
-  contact: 1.0,      // Kontakt: Stärke
+  contact: 0.72,     // Kontakt: Stärke (Entsch. 89: weicherer Kontakt)
   fleckRight: 0.10,  // Fleck: Mitte rechts vom Bild (× T)
   fleckUp: 0.10,     // Fleck: Mitte über dem Fuß (× Breite)
   fleckRx: 0.50,     // Fleck: Halbachsen (× Breite)
   fleckRy: 0.17,
   fleckBlur: 0.07,   // Fleck: Weichzeichnung (× T)
-  fleck: 0.30,       // Fleck: Stärke
-  max: 0.65          // höchste Deckkraft
+  fleck: 0.22,       // Fleck: Stärke (Entsch. 89)
+  max: 0.43          // höchste Deckkraft (Entsch. 89: statt 0.65)
 };
 
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);

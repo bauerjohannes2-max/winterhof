@@ -45,7 +45,7 @@ Vorbild: Hay Day (Bilder bringen ihren Boden mit) und Clash of Clans (jede Grund
 - Nichts ragt auf Wege oder fremde Grundflächen (prüft der Kern).
 
 ## 5. Licht und Schatten
-- Licht immer von **oben links**. Schatten fallen nach unten rechts, kühles Blaugrau (nie Schwarz), weicher Rand, Deckkraft ungefähr 35 %.
+- Licht immer von **oben links**. Schatten fallen nach unten rechts, kühles Blaugrau (nie Schwarz), weicher Rand, Deckkraft ungefähr 35 % (abgestimmt in schatten_backen.mjs auf weichen Kontakt bis max. 43 % Deckkraft, Entsch. 89).
 - Abends und nachts: Ein Farbfilter über die ganze Welt plus warme Lichtpunkte an Fenstern und Laternen. Kein Objekt hat eine eigene Lichtrichtung.
 
 ## 6. Texturen und Bilder

@@ -16,7 +16,7 @@ const ART = (CONTENT as unknown as { art: { sprites: Record<string, SpriteDef> }
 const SIZES = CONTENT.sizes as unknown as Record<string, SizeDef>;
 
 /** Kühles Blaugrau, nie Schwarz (GRAFIK_TECHNIK §5); Deckkraft steckt im Schattenbild */
-export const SHADOW_TINT = 0x283c46;
+export const SHADOW_TINT = 0x2d4452;
 /** Overlay-Bild für noch verpackte Werkstätten (wrapped: true) */
 export const RIBBON_SPRITE = 'station_ribbon';
 
