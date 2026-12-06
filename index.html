@@ -127,7 +127,7 @@
       transition: opacity 0.14s ease, transform 0.14s ease;
     }
     #feld-werkzeug { z-index: 5; pointer-events: none; }
-    #feld-werkzeug[hidden], #objekt-leiste[hidden], #platzier-leiste[hidden], #bau-knopf[hidden], #bau-schublade[hidden], #halte-ring[hidden], .pl-btn[hidden], #hud[hidden], #hud-besuch[hidden], #hud-modal-hintergrund[hidden], #hud-levelup[hidden], .hud-badge[hidden], #werkstatt-panel[hidden], #hofladen-hintergrund[hidden], #land-leiste[hidden] { display: none; }
+    #feld-werkzeug[hidden], #objekt-leiste[hidden], #platzier-leiste[hidden], #bau-knopf[hidden], #bau-schublade[hidden], #halte-ring[hidden], .pl-btn[hidden], #hud[hidden], #hud-besuch[hidden], #hud-modal-hintergrund[hidden], #hud-levelup[hidden], .hud-badge[hidden], #werkstatt-panel[hidden], #hofladen-hintergrund[hidden], #land-leiste[hidden], #starthilfe[hidden] { display: none; }
     #feld-werkzeug.ziehen, #platzier-leiste.ziehen { opacity: 0.16; pointer-events: none; }
 
     /* Ruhiges, hochwertiges 9-Slice-Alpen-Holz-&-Pergament-Brett (Entsch. 88) */
@@ -407,7 +407,6 @@
     .hm-titel { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 900; margin-right: auto; white-space: nowrap; }
     .hm-tabs { display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none; }
     .hm-tabs::-webkit-scrollbar { display: none; }
-    .hm-tabs .bd-tab { padding: 0 7px; font-size: 11px; min-height: 38px; }
     @media (max-height: 460px) {
       #hud-modal { padding: 9px 12px; gap: 6px; }
       .hm-inhalt { max-height: 55vh; }
@@ -478,6 +477,56 @@
       background: radial-gradient(circle, #ffffff 10%, #eed7a8 100%); border: 1.5px solid #dfbe84; padding: 2px; flex-shrink: 0;
     }
     #hud-besuch { min-width: 58px; }
+
+    /* 60-Sekunden-Starthilfe (Baustein 25): unaufdringlich in der oberen HUD-Lücke */
+    #starthilfe {
+      position: fixed; top: max(10px, env(safe-area-inset-top)); left: 176px; right: 274px;
+      margin: 0 auto; width: fit-content; max-width: 390px; z-index: 4;
+      display: flex; align-items: center; gap: 6px; padding: 3px 5px 3px 6px;
+      border-radius: 16px; border: 2.5px solid #7d441b;
+      background: linear-gradient(180deg, #fff9ec 0%, #f3deb3 100%);
+      box-shadow: inset 0 0 0 1px #e4b97c, 0 0 0 2px var(--holz-rand), 0 4px 10px rgba(24, 10, 2, 0.30);
+      font-family: var(--schrift); color: var(--tinte); box-sizing: border-box;
+    }
+    .sh-haupt {
+      background: none; border: none; padding: 2px 4px; min-height: 36px; min-width: 0;
+      display: flex; align-items: center; gap: 7px; cursor: pointer; touch-action: none;
+      text-align: left; color: var(--tinte); font: inherit; flex: 1 1 auto;
+    }
+    .sh-haupt:active { transform: translateY(1px); }
+    .sh-schritt {
+      min-width: 28px; height: 26px; padding: 0 5px; border-radius: 999px; flex-shrink: 0;
+      background: linear-gradient(180deg, var(--gold-hell) 0%, var(--gold-mitte) 100%);
+      border: 2px solid var(--holz-rand); font-size: 11px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+    }
+    .sh-texte { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+    .sh-titel { font-size: 12px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sh-hint { font-size: 10.5px; font-weight: 800; color: var(--tinte-sanft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sh-zu {
+      width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; padding: 0;
+      border: 2px solid var(--holz-rand); cursor: pointer; touch-action: none;
+      background: linear-gradient(180deg, #d79c63 0%, #a6622b 100%);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 0 var(--holz-dunkel);
+    }
+    .sh-zu:active { transform: translateY(1.5px); }
+    .hm-tabs .bd-tab { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; font-size: 11.5px; min-height: 38px; flex-shrink: 0; }
+    .hm-tabs .bd-tab.gesperrt { opacity: 0.68; }
+    .hm-tab-dot {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px;
+      padding: 0 4px; border-radius: 999px; background: #df3530; color: #fff; font-size: 10px;
+      font-weight: 900; border: 1.5px solid var(--holz-rand); line-height: 1; text-shadow: none; box-sizing: border-box;
+    }
+    @media (max-width: 900px) {
+      #starthilfe { left: 168px; right: 266px; max-width: 400px; }
+      .sh-titel { font-size: 11.5px; }
+      .sh-hint { font-size: 10px; }
+      .hm-titel { font-size: 13.5px; gap: 4px; }
+      .hm-titel svg { width: 20px; height: 20px; }
+      .hm-tabs { gap: 3px; }
+      .hm-tabs .bd-tab { padding: 0 6px; font-size: 10.5px; min-height: 36px; }
+    }
 
     /* Bau-Schublade (Geschnitzte Holz-Werkbank + Pergamentkarten mit echten Sprite-Thumbnails) */
     #bau-schublade {

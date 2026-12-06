@@ -273,11 +273,14 @@ test('Weihnachtsmarkt-Fest (Stufe 20): Tabs einzeilig, Aufgabe liefern & Fest-De
   await modal.locator('[data-hm-open="fest"]').click();
   await expect(modal).toContainText('Fest-Sterne: 4 · Aufgaben: 0');
 
-  // Kopfzeile und alle 6 Tabs bleiben auf Desktop & Handy-Quer einzeilig
+  // Kopfzeile und alle 6 Tabs bleiben auf Desktop & Handy-Quer einzeilig und unbeschnitten
   const headWrap = await modal.locator('.hm-kopf').evaluate((el) => el.getBoundingClientRect().height);
   expect(headWrap).toBeLessThan(65);
   const tabRects = await modal.locator('.hm-tabs .bd-tab').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
   expect(new Set(tabRects.map((t) => Math.round(t))).size).toBe(1);
+  const tabsOverflow = await modal.locator('.hm-tabs').evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(tabsOverflow).toBeLessThanOrEqual(2);
+  await expect(modal.locator('.hm-tabs [data-hm-open="fest"] .hm-tab-dot')).toHaveText('2');
 
   // Aufgabe liefern (+3 Sterne -> 7 Sterne)
   const doBtn = modal.locator('[data-fest-do="ft_e2e_1"]');

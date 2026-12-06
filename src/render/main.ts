@@ -7,8 +7,8 @@
 // ============================================================================
 import { Application, Assets, type Container, type Texture, type WebGLRenderer } from 'pixi.js';
 import {
-  buildPathField, CONTENT, GameSession, isPlotOwned, meadow, pathTiles, plotIdAt, plotStatus, terrainMap,
-  type FieldObject, type MapObject
+  buildPathField, CONTENT, footprintOf, GameSession, isFieldReady, isPlotOwned, meadow, pathTiles, plotIdAt,
+  plotStatus, terrainMap, type FieldObject, type MapObject
 } from '../core';
 import { Camera, maxZoomForWidth } from './camera/camera';
 import { attachCameraInput } from './camera/input';
@@ -45,6 +45,7 @@ import { PlaceControls } from './ui/placeControls';
 import { PlacementController } from './ui/placementController';
 import { PlotBar } from './ui/plotBar';
 import { StandModal } from './ui/standModal';
+import { StartGuideView, type GuideTarget } from './ui/startGuide';
 import { StationPanel } from './ui/stationPanel';
 
 const SLOW_KEY = 'winterhof_grafik_leicht';
@@ -221,6 +222,7 @@ async function start(): Promise<void> {
   let stationPanelRef: StationPanel | null = null;
   let standModalRef: StandModal | null = null;
   let plotBarRef: PlotBar | null = null;
+  let startGuideRef: StartGuideView | null = null;
 
   const closeGameplayOverlays = (): void => {
     stationPanelRef?.close();
@@ -572,6 +574,12 @@ async function start(): Promise<void> {
     getNow: () => Date.now(),
     isGridShown: () => grid.shown,
     toggleGrid: () => { grid.setShown(!grid.shown); root.dataset['raster'] = grid.shown ? '1' : '0'; },
+    isGuideDismissed: () => startGuideRef?.isDismissed() ?? false,
+    toggleGuide: () => {
+      if (!startGuideRef) return;
+      if (startGuideRef.isDismissed()) startGuideRef.resetDismissed(session.state, Date.now());
+      else startGuideRef.dismiss();
+    },
     dispatch: (cmd) => session.dispatch(cmd),
     onBeforeOpen: () => {
       fieldTool.close();
@@ -586,6 +594,51 @@ async function start(): Promise<void> {
     onOpenMenu: (kind) => hudMenus.open(kind)
   });
   hudRef = hud;
+
+  const focusGuideTarget = (target: GuideTarget): void => {
+    if (target === 'open_ziele') {
+      sound.playTap();
+      hudMenus.open('ziele');
+      return;
+    }
+    if (target === 'open_auftraege') {
+      sound.playTap();
+      hudMenus.open('auftraege');
+      return;
+    }
+    const now = Date.now();
+    const objs = session.state.objects;
+    let obj: MapObject | undefined;
+    if (target === 'ripe_field') {
+      obj = objs.find((o): o is FieldObject => o.kind === 'field' && isFieldReady(o, now)) ?? objs.find((o) => o.kind === 'field');
+    } else if (target === 'empty_field') {
+      obj = objs.find((o): o is FieldObject => o.kind === 'field' && !o.crop) ?? objs.find((o) => o.kind === 'field');
+    } else if (target === 'pen_chicken') {
+      obj = objs.find((o) => o.kind === 'pen' && o.type === 'chicken_pen') ?? objs.find((o) => o.kind === 'pen');
+    } else if (target === 'bakery') {
+      obj = objs.find((o) => o.kind === 'station' && o.type === 'bakery');
+    }
+    if (!obj) return;
+    const fp = footprintOf(obj);
+    const pt = gridToWorld(obj.gx + fp.w / 2, obj.gy + fp.h / 2);
+    camera.setView(pt.x, pt.y, Math.max(camera.view.zoom, camera.zoomLimits().min * 1.15));
+    sound.playTap();
+    if (obj.kind === 'field') fieldView.triggerPop(obj.id);
+    else objectView.triggerPop(obj.id);
+    fieldEffects.spawnBurst(obj, 0xffd76a, 'Hier tippen!');
+  };
+
+  const startGuide = new StartGuideView(session.state, Date.now(), {
+    onFocus: focusGuideTarget
+  });
+  startGuideRef = startGuide;
+
+  const syncGuideSuppressed = (): void => {
+    startGuide.setSuppressed(
+      placementCtrl.isActive || hudMenus.isOpen || buildDrawer.isOpen || stationPanel.isOpen ||
+      standModal.isOpen || plotBar.isOpen || fieldTool.isOpen || objectBar.isOpen
+    );
+  };
 
   const atlasHit = createAtlasAlphaSampler();
 
@@ -619,6 +672,8 @@ async function start(): Promise<void> {
     buildDrawer.refresh();
     hud.update(state, Date.now());
     hudMenus.refresh();
+    startGuide.update(state, Date.now());
+    syncGuideSuppressed();
     let gondolaBonusShown = false;
     for (const ev of events) {
       if (ev.type === 'levelUp') {
@@ -769,7 +824,12 @@ async function start(): Promise<void> {
   const syncSoundPause = (): void => {
     sound.setPaused(paused || document.visibilityState === 'hidden');
   };
-  window.setInterval(() => { if (!paused) session.tick(); }, 1000);
+  window.setInterval(() => {
+    if (!paused) {
+      session.tick();
+      startGuide.update(session.state, Date.now());
+    }
+  }, 1000);
   window.addEventListener('pagehide', () => session.flush());
   document.addEventListener('visibilitychange', () => {
     syncSoundPause();
@@ -793,6 +853,7 @@ async function start(): Promise<void> {
     stationPanel.tick(now);
     standModal.tick(now);
     placeControls.tick();
+    syncGuideSuppressed();
     applyCamera(world.root, camera, app.renderer.resolution, app.screen.width, app.screen.height);
     coverView();
     atmosphere.update(dt, currentViewRect);

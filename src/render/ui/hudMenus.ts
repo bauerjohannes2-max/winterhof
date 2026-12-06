@@ -5,8 +5,9 @@
 // - Einstellungen: Hof umbenennen, Ton/Musik-Schalter, Hilfsraster & Hofstatistik
 // ============================================================================
 import {
-  allGoals, CONTENT, festivalPhaseRemainingMs, goalReady, gondolaFilledCount, isGondolaFull, isMineReady, levelProgress,
-  mineMissingCost, sledDogBonusFactor, storageFree, storageOf, storageUpgradeCost, storageUpgradeMaterials, storageUsed,
+  allGoals, CONTENT, festivalClaimableCount, festivalFulfillableCount, festivalPhaseRemainingMs, fishingReadyCount,
+  goalReady, gondolaFilledCount, isGondolaFull, isMineReady, levelProgress, mineMissingCost, sledDogBonusFactor,
+  storageFree, storageOf, storageUpgradeCost, storageUpgradeMaterials, storageUsed,
   type Command, type CommandResult, type GameState, type StorageKind
 } from '../../core';
 import type { HudMenuKind } from './hud';
@@ -20,8 +21,42 @@ export interface HudMenusDeps {
   getNow(): number;
   isGridShown(): boolean;
   toggleGrid(): void;
+  isGuideDismissed?(): boolean;
+  toggleGuide?(): void;
   dispatch(cmd: Command): CommandResult;
   onBeforeOpen?(): void;
+}
+
+export interface OrderTabBadges {
+  readonly auftraege: number;
+  readonly bergbahn: number;
+  readonly sternsee: number;
+  readonly stollen: number;
+  readonly fest: number;
+  readonly ziele: number;
+}
+
+/** Berechnet Live-Status-Zähler für alle 6 Tabs der Wunschtafel deterministisch aus dem Spielstand. */
+export function computeOrderTabBadges(state: Readonly<GameState>, now: number): OrderTabBadges {
+  const auftraege = state.orders.filter(
+    (o) => now >= o.availableAt && o.lines.every((l) => (state.inventory[l.item] ?? 0) >= l.qty)
+  ).length + (state.villagerOffer && now < state.villagerOffer.expiresAt ? 1 : 0);
+
+  let bergbahn = 0;
+  if (state.gondola?.status === 'docked') {
+    bergbahn = isGondolaFull(state.gondola)
+      ? 1
+      : state.gondola.crates.filter((c) => !c.filled && (state.inventory[c.item] ?? 0) >= c.qty).length;
+  }
+
+  return {
+    auftraege,
+    bergbahn,
+    sternsee: fishingReadyCount(state.fishing, now),
+    stollen: isMineReady(state.mine, now) ? 1 : 0,
+    fest: festivalFulfillableCount(state, now) + festivalClaimableCount(state),
+    ziele: allGoals().filter((g) => goalReady(state, g)).length
+  };
 }
 
 function formatDuration(ms: number): string {
@@ -201,14 +236,22 @@ export class HudMenus {
   }
 
   private renderOrdersOrGoals(tab: 'auftraege' | 'bergbahn' | 'sternsee' | 'stollen' | 'fest' | 'ziele', state: Readonly<GameState>, now: number): void {
-    const tabs = `<div class="hm-tabs">
-      <button type="button" class="bd-tab${tab === 'auftraege' ? ' aktiv' : ''}" data-hm-open="auftraege">Aufträge</button>
-      <button type="button" class="bd-tab${tab === 'bergbahn' ? ' aktiv' : ''}" data-hm-open="bergbahn">Bergbahn</button>
-      <button type="button" class="bd-tab${tab === 'sternsee' ? ' aktiv' : ''}" data-hm-open="sternsee">Sternsee</button>
-      <button type="button" class="bd-tab${tab === 'stollen' ? ' aktiv' : ''}" data-hm-open="stollen">Stollen</button>
-      <button type="button" class="bd-tab${tab === 'fest' ? ' aktiv' : ''}" data-hm-open="fest">Fest</button>
-      <button type="button" class="bd-tab${tab === 'ziele' ? ' aktiv' : ''}" data-hm-open="ziele">Ziele</button>
-    </div>`;
+    const badges = computeOrderTabBadges(state, now);
+    const tabDefs: readonly { id: 'auftraege' | 'bergbahn' | 'sternsee' | 'stollen' | 'fest' | 'ziele'; label: string; badge: number; locked: boolean }[] = [
+      { id: 'auftraege', label: 'Aufträge', badge: badges.auftraege, locked: false },
+      { id: 'bergbahn', label: 'Bergbahn', badge: badges.bergbahn, locked: state.level < CONTENT.gondola.unlockLevel },
+      { id: 'sternsee', label: 'Sternsee', badge: badges.sternsee, locked: state.level < CONTENT.fishing.unlockLevel },
+      { id: 'stollen', label: 'Stollen', badge: badges.stollen, locked: state.level < CONTENT.mine.unlockLevel },
+      { id: 'fest', label: 'Fest', badge: badges.fest, locked: state.level < CONTENT.festival.unlockLevel },
+      { id: 'ziele', label: 'Ziele', badge: badges.ziele, locked: false }
+    ];
+    const renderTab = (t: typeof tabDefs[number]): string => {
+      const dot = !t.locked && t.badge > 0
+        ? `<span class="hm-tab-dot" aria-label="${t.badge} bereit">${t.badge}</span>`
+        : '';
+      return `<button type="button" class="bd-tab${tab === t.id ? ' aktiv' : ''}${t.locked ? ' gesperrt' : ''}" data-hm-open="${t.id}"><span>${t.label}</span>${dot}</button>`;
+    };
+    const tabs = `<div class="hm-tabs">${tabDefs.map(renderTab).join('')}</div>`;
 
     if (tab === 'auftraege') {
       const offer = state.villagerOffer && now < state.villagerOffer.expiresAt ? state.villagerOffer : null;
@@ -648,7 +691,7 @@ export class HudMenus {
   private renderFestival(state: Readonly<GameState>, now: number, tabs: string): void {
     const cfg = CONTENT.festival;
     if (state.level < cfg.unlockLevel) {
-      this.modal.innerHTML = `${this.headerHtml(festivalIconSvg(24), 'Weihnachtsmarkt-Fest', tabs)}
+      this.modal.innerHTML = `${this.headerHtml(festivalIconSvg(24), 'Weihnachtsmarkt', tabs)}
         <div class="hm-inhalt">
           <div class="hm-karte">
             <div class="hm-k-kopf">
@@ -730,7 +773,7 @@ export class HudMenus {
       </div>`;
     }).join('');
 
-    this.modal.innerHTML = `${this.headerHtml(festivalIconSvg(24), 'Weihnachtsmarkt-Fest', tabs)}
+    this.modal.innerHTML = `${this.headerHtml(festivalIconSvg(24), 'Weihnachtsmarkt', tabs)}
       <div class="hm-kapazitaet">
         <div class="hm-see-kopfzeile">
           <span>${active ? `Festtage aktiv · noch ${remTxt}` : `Nächstes Fest in ${remTxt}`}</span>
@@ -767,6 +810,14 @@ export class HudMenus {
 
   private renderSettings(state: Readonly<GameState>): void {
     const gridOn = this.deps.isGridShown();
+    const showGuideToggle = state.level < 3 && !state.claimedGoals.includes('ch_1') && Boolean(this.deps.toggleGuide);
+    const guideOn = showGuideToggle ? !(this.deps.isGuideDismissed?.() ?? false) : false;
+    const guideHtml = showGuideToggle
+      ? `<div class="hm-zeile">
+          <div class="hm-z-info"><strong>Starthilfe</strong><span>Kurze Tipps für den Start</span></div>
+          <button type="button" class="ob-btn ${guideOn ? 'gruen' : ''}" data-toggle-guide>${guideOn ? 'An' : 'Aus'}</button>
+        </div>`
+      : '';
     const lightOptions: readonly ['day' | 'dusk' | 'night' | 'auto', string][] = [
       ['day', 'Tag'], ['dusk', 'Abend'], ['night', 'Nacht'], ['auto', 'Auto']
     ];
@@ -802,6 +853,7 @@ export class HudMenus {
           <div class="hm-z-info"><strong>Hilfsraster</strong><span>Kacheln dauerhaft einblenden</span></div>
           <button type="button" class="ob-btn ${gridOn ? 'gruen' : ''}" data-toggle-grid>${gridOn ? 'An' : 'Aus'}</button>
         </div>
+        ${guideHtml}
         <div class="hm-stats">
           <span>Stufe ${state.level}${levelProgress(state.xp).nextXp === null ? ' (Meister)' : ''}</span> · <span>Landstücke: ${state.ownedPlots.length}</span> · <span>Objekte: ${state.objects.length}</span>${state.stats.gondolaSent > 0 ? ` · <span>Bergbahn: ${state.stats.gondolaSent}</span>` : ''}${state.stats.villagerDeals > 0 ? ` · <span>Hof-Besuche: ${state.stats.villagerDeals}</span>` : ''}
         </div>
@@ -827,6 +879,10 @@ export class HudMenus {
     }
     this.modal.querySelector('[data-toggle-grid]')?.addEventListener('click', () => {
       this.deps.toggleGrid();
+      this.render();
+    });
+    this.modal.querySelector('[data-toggle-guide]')?.addEventListener('click', () => {
+      this.deps.toggleGuide?.();
       this.render();
     });
   }

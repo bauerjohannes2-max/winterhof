@@ -114,6 +114,46 @@ test('Silo-Ausbau, Aufträge & Einstellungen funktionieren und speichern über R
   expect(fehler).toEqual([]);
 });
 
+test('60-Sekunden-Starthilfe überlappt kein HUD, blendet bei Menüs aus und bleibt nach Schließen weg', async ({ page }) => {
+  const fehler = collectErrors(page);
+  await page.goto('/');
+  await expect(page.locator('#neu-root')).toHaveAttribute('data-bereit', '1');
+
+  const guide = page.locator('#starthilfe');
+  await expect(guide).toBeVisible();
+  await expect(guide).toHaveAttribute('data-step', 'harvest');
+  await expect(guide).toContainText('1/4');
+
+  const vw = await page.evaluate(() => window.innerWidth);
+  const vh = await page.evaluate(() => window.innerHeight);
+  const gBox = (await guide.boundingBox())!;
+  expect(gBox.x).toBeGreaterThanOrEqual(0);
+  expect(gBox.y).toBeGreaterThanOrEqual(0);
+  expect(gBox.x + gBox.width).toBeLessThanOrEqual(vw + 1);
+  expect(gBox.y + gBox.height).toBeLessThanOrEqual(vh + 1);
+
+  for (const sel of ['#hud-links', '[data-hud="silo"]', '[data-hud="scheune"]', '[data-hud="auftraege"]', '[data-hud="menue"]', '#bau-knopf']) {
+    const b = (await page.locator(sel).boundingBox())!;
+    const overlapX = Math.min(gBox.x + gBox.width, b.x + b.width) - Math.max(gBox.x, b.x);
+    const overlapY = Math.min(gBox.y + gBox.height, b.y + b.height) - Math.max(gBox.y, b.y);
+    expect(overlapX > 2 && overlapY > 2, `#starthilfe überlappt ${sel}`).toBe(false);
+  }
+
+  // Bei offenem Menü blendet die Starthilfe sauber aus
+  await page.locator('[data-hud="auftraege"]').click();
+  await expect(guide).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(guide).toBeVisible();
+
+  // Schließen speichert den Zustand dauerhaft über Reload
+  await guide.locator('[data-sh-zu]').click();
+  await expect(guide).toBeHidden();
+  await page.reload();
+  await expect(page.locator('#neu-root')).toHaveAttribute('data-bereit', '1');
+  await expect(guide).toBeHidden();
+  expect(fehler).toEqual([]);
+});
+
 test('Nah-Zoom reicht näher als 6 Kacheln heran', async ({ page }) => {
   const fehler = collectErrors(page);
   await page.goto('/');
