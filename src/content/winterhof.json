@@ -3120,6 +3120,57 @@
       },
       "desc": "Alpenländischer Holzturm mit großer goldener Weihnachtsglocke."
     },
+    "market_stall": {
+      "id": "market_stall",
+      "name": "Weihnachtsmarkt-Bude",
+      "theme": "Fest",
+      "sprite": "deco_market_stall",
+      "cost": 0,
+      "xp": 0,
+      "unlockLevel": 20,
+      "festivalOnly": true,
+      "glow": true,
+      "glowOffset": {
+        "x": 0,
+        "y": -0.45,
+        "r": 0.7
+      },
+      "desc": "Festlich geschmückte Holzbude vom Weihnachtsmarkt-Fest."
+    },
+    "star_carousel": {
+      "id": "star_carousel",
+      "name": "Weihnachts-Karussell",
+      "theme": "Fest",
+      "sprite": "deco_star_carousel",
+      "cost": 0,
+      "xp": 0,
+      "unlockLevel": 20,
+      "festivalOnly": true,
+      "glow": true,
+      "glowOffset": {
+        "x": 0,
+        "y": -0.6,
+        "r": 0.78
+      },
+      "desc": "Goldenes Holz-Karussell mit leuchtender Sternenkrone."
+    },
+    "market_plaza": {
+      "id": "market_plaza",
+      "name": "Weihnachtsmarkt-Platz",
+      "theme": "Fest",
+      "sprite": "deco_market_plaza",
+      "cost": 0,
+      "xp": 0,
+      "unlockLevel": 20,
+      "festivalOnly": true,
+      "glow": true,
+      "glowOffset": {
+        "x": 0,
+        "y": -0.65,
+        "r": 0.9
+      },
+      "desc": "Prächtiger Marktplatz mit Schwibbogen, Buden und Lichterbaum."
+    },
     "path_snow": {
       "id": "path_snow",
       "name": "Schneepfad",
@@ -3444,7 +3495,7 @@
       "xpNeeded": 93670,
       "coinBonus": 110,
       "treeStage": 3,
-      "unlockText": "Stufe 20 erreicht."
+      "unlockText": "Freigeschaltet: Weihnachtsmarkt-Fest (Fest-Sterne, Marktbuden & Wahrzeichen-Platz)."
     },
     {
       "level": 21,
@@ -4200,6 +4251,24 @@
       "h": 2,
       "heightTiles": 2.5
     },
+    "market_stall": {
+      "group": "deco",
+      "w": 2,
+      "h": 2,
+      "heightTiles": 1.75
+    },
+    "star_carousel": {
+      "group": "deco",
+      "w": 2,
+      "h": 2,
+      "heightTiles": 2.1
+    },
+    "market_plaza": {
+      "group": "deco",
+      "w": 3,
+      "h": 3,
+      "heightTiles": 2.35
+    },
     "path_snow": {
       "group": "path",
       "w": 1,
@@ -4441,7 +4510,8 @@
     "Volle Scheune? Im Hofladen bekommst du mehr als beim Händler.",
     "Ab Stufe 13 kannst du ans Ufer des Sternsees.",
     "Teigköder am Sternsee bringen seltene Fische und manchmal Schätze.",
-    "Ab Stufe 16 warten Kohle, Kristall, Silber und Gold im Schneestollen."
+    "Ab Stufe 16 warten Kohle, Kristall, Silber und Gold im Schneestollen.",
+    "Ab Stufe 20 öffnet alle 7 Tage das Weihnachtsmarkt-Fest mit seltenen Fest-Dekos."
   ],
   "market": {
     "sellFactor": 0.3
@@ -4781,6 +4851,24 @@
         "anchorY": 0.83,
         "shadow": "kontakt"
       },
+      "deco_market_stall": {
+        "file": "deco_market_stall.png",
+        "size": "market_stall",
+        "anchorY": 0.706,
+        "shadow": "kontakt"
+      },
+      "deco_star_carousel": {
+        "file": "deco_star_carousel.png",
+        "size": "star_carousel",
+        "anchorY": 0.754,
+        "shadow": "kontakt"
+      },
+      "deco_market_plaza": {
+        "file": "deco_market_plaza.png",
+        "size": "market_plaza",
+        "anchorY": 0.673,
+        "shadow": "kontakt"
+      },
       "obs_drift_small": {
         "file": "obs_drift_small.png",
         "size": "drift_small",
@@ -4939,6 +5027,27 @@
       { "item": "rock_crystal", "weight": 28 },
       { "item": "silver_ore", "weight": 22 },
       { "item": "gold_ore", "weight": 8 }
+    ]
+  },
+  "festival": {
+    "unlockLevel": 20,
+    "cycleSeconds": 604800,
+    "activeSeconds": 259200,
+    "taskSlots": 4,
+    "skipRefillSeconds": 900,
+    "coinFactor": 1.3,
+    "xpFactor": 1.35,
+    "booths": [
+      { "id": "gluhwein", "name": "Punsch- & Glühwein-Bude" },
+      { "id": "lebkuchen", "name": "Lebkuchen-Stand" },
+      { "id": "spielzeug", "name": "Holzspielzeug-Bude" },
+      { "id": "sterne", "name": "Sternen- & Kerzen-Stand" }
+    ],
+    "rewards": [
+      { "id": "fest_market_stall", "name": "Weihnachtsmarkt-Bude", "costStars": 6, "deco": "market_stall", "xp": 80 },
+      { "id": "fest_chest", "name": "Fest-Überraschungskiste", "costStars": 8, "materialsCount": 2, "coins": 350, "xp": 60, "repeatable": true },
+      { "id": "fest_star_carousel", "name": "Weihnachts-Karussell", "costStars": 12, "deco": "star_carousel", "xp": 140 },
+      { "id": "fest_market_plaza", "name": "Weihnachtsmarkt-Platz", "costStars": 20, "deco": "market_plaza", "xp": 240 }
     ]
   }
 }

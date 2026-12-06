@@ -646,6 +646,10 @@ async function start(): Promise<void> {
         sound.playClear();
       } else if (ev.type === 'mineTripCollected') {
         sound.playOrderDelivered();
+      } else if (ev.type === 'festivalTaskDone') {
+        sound.playOrderDelivered();
+      } else if (ev.type === 'festivalRewardClaimed') {
+        sound.playCollect();
       } else if (ev.type === 'objectPlaced' || ev.type === 'objectMoved') {
         sound.playPlace();
       }

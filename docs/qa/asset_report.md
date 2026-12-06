@@ -55,6 +55,9 @@
 - **GRÜN** `deco_giant_candle` → `giant_candle`
 - **GRÜN** `deco_nativity_scene` → `nativity_scene`
 - **GRÜN** `deco_bell_tower` → `bell_tower`
+- **GRÜN** `deco_market_stall` → `market_stall`
+- **GRÜN** `deco_star_carousel` → `star_carousel`
+- **GRÜN** `deco_market_plaza` → `market_plaza`
 - **GRÜN** `obs_drift_small` → `drift_small`
 - **GRÜN** `obs_drift_large` → `drift_large`
 - **GRÜN** `obs_rock_small` → `rock_small`

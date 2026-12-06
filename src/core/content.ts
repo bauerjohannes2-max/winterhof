@@ -3,7 +3,7 @@
 // ============================================================================
 import raw from '../content/winterhof.json';
 import type {
-  AnimalDef, DecoDef, DriftRules, FishingRules, Footprint, GoalDef, GondolaRules, ItemDef, LandRules, LevelDef,
+  AnimalDef, DecoDef, DriftRules, FestivalRules, FishingRules, Footprint, GoalDef, GondolaRules, ItemDef, LandRules, LevelDef,
   MapObject, MaterialRules, MineRules, ObstacleDef, OrderRules, PenDef, SizeDef, StationDef, StorageDef, StorageKind, ToolRules
 } from './types';
 
@@ -30,6 +30,7 @@ export interface ContentPack {
   gondola: GondolaRules;
   fishing: FishingRules;
   mine: MineRules;
+  festival: FestivalRules;
   orders: OrderRules;
   /** Jedes weitere Tier derselben Art kostet cost * (1 + animalCostStep * Anzahl) */
   animalCostStep: number;
@@ -195,6 +196,16 @@ export function validateContent(c: ContentPack = CONTENT): string[] {
     for (const costId of Object.keys(mn.costItems)) if (!c.items[costId]) errs.push(`mine: Kosten-Item ${costId} fehlt`);
     if (mn.loot.length === 0 || mn.loot.some((x) => !c.items[x.item] || !(x.weight > 0))) {
       errs.push('mine: loot ungültig');
+    }
+  }
+  const fv = c.festival;
+  if (!(fv && fv.unlockLevel >= 1 && fv.cycleSeconds > 0 && fv.activeSeconds > 0 && fv.activeSeconds < fv.cycleSeconds && fv.taskSlots >= 1)) {
+    errs.push('festival: Grundregeln ungültig');
+  } else {
+    if (fv.booths.length === 0) errs.push('festival: booths fehlen');
+    for (const r of fv.rewards) {
+      if (!(r.costStars >= 1)) errs.push(`festival: Belohnung ${r.id} ohne Sternpreis`);
+      if (r.deco && !c.decorations[r.deco]) errs.push(`festival: Deko ${r.deco} unbekannt`);
     }
   }
   return errs;

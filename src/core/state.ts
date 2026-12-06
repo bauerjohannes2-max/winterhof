@@ -73,6 +73,7 @@ export function createNewGame(nowMs: number, seed = 0x5eed1234): GameState {
     gondola: null,
     fishing: null,
     mine: null,
+    festival: null,
     daily: { lastDay: null, streak: 0 },
     discovered: Object.keys(s.inventory),
     stats: emptyStats(),

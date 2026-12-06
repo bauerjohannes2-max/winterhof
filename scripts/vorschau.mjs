@@ -181,6 +181,11 @@ export function buildZooState(content, nowMs) {
   addZoo({ kind: 'deco', type: 'nativity_scene', gx: 14, gy: 13 });
   addZoo({ kind: 'deco', type: 'bell_tower', gx: 12, gy: 14 });
 
+  // Reihe 7 (Suedwest, gy=12..14): Baustein 22 Weihnachtsmarkt-Fest (Stufe 20)
+  addZoo({ kind: 'deco', type: 'market_stall', gx: -12, gy: 13 });
+  addZoo({ kind: 'deco', type: 'star_carousel', gx: -9, gy: 13 });
+  addZoo({ kind: 'deco', type: 'market_plaza', gx: -6, gy: 12 });
+
   // Alle 25 Landstücke (5×5) freigeschaltet + gut gefülltes Lager
   const ownedPlots = [];
   for (let r = 0; r < content.map.plots.rows; r++) {
@@ -202,8 +207,8 @@ export function buildZooState(content, nowMs) {
     villageName: 'Winterhof Schau',
     playerName: 'Hannes',
     coins: 50000,
-    xp: 82000,
-    level: 19,
+    xp: 96000,
+    level: 20,
     inventory: inv,
     storage: { silo: 500, barn: 500 },
     objects,
@@ -244,6 +249,22 @@ export function buildZooState(content, nowMs) {
       pendingLoot: { coal: 2, rock_crystal: 1, silver_ore: 1, gold_ore: 1 },
       tripsCompleted: 2,
       totalFinds: 8
+    },
+    festival: {
+      cycleIndex: 1,
+      cycleStartedAt: nowMs - 3_600_000,
+      status: 'active',
+      stars: 12,
+      cycleStars: 12,
+      totalStars: 12,
+      tasksDone: 3,
+      tasks: [
+        { id: 'ft_schau_1', booth: 'gluhwein', lines: [{ item: 'wheat', qty: 4 }], stars: 3, coins: 22, xp: 14, availableAt: nowMs - 1000 },
+        { id: 'ft_schau_2', booth: 'lebkuchen', lines: [{ item: 'butterplaetzchen', qty: 1 }], stars: 3, coins: 42, xp: 24, availableAt: nowMs - 1000 },
+        { id: 'ft_schau_3', booth: 'spielzeug', lines: [{ item: 'egg', qty: 2 }, { item: 'berries', qty: 3 }], stars: 5, coins: 58, xp: 34, availableAt: nowMs - 1000 },
+        { id: 'ft_schau_4', booth: 'sterne', lines: [{ item: 'starmilk', qty: 2 }], stars: 3, coins: 38, xp: 22, availableAt: nowMs - 1000 }
+      ],
+      claimedRewards: []
     },
     daily: { lastDay: null, streak: 0 },
     discovered: Object.keys(inv),

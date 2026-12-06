@@ -254,6 +254,17 @@ export function mineIconSvg(size = 24): string {
   </svg>`;
 }
 
+/** Festliche Weihnachtsmarkt-Bude mit goldenem Fest-Stern (Stufe 20). */
+export function festivalIconSvg(size = 24): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
+    <path d="M4 11.5 L14 5.5 L24 11.5 L22.5 13 H5.5 Z" fill="#cf352e" stroke="#3a1906" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M6.5 13 V23 H21.5 V13" fill="#a8622b" stroke="#3a1906" stroke-width="1.8" stroke-linejoin="round"/>
+    <rect x="8.5" y="14" width="11" height="5" rx="1" fill="#fff3bd" stroke="#5c2f10" stroke-width="1.2"/>
+    <path d="M7.5 13 L10 10.5 L12.5 13 L15.5 10.5 L18 13 L20.5 10.5" fill="none" stroke="#fff7e2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M14 2.5 L15.4 5.4 L18.6 5.8 L16.2 8 L16.8 11.2 L14 9.7 L11.2 11.2 L11.8 8 L9.4 5.8 L12.6 5.4 Z" fill="#ffd54a" stroke="#3a1906" stroke-width="1.3" stroke-linejoin="round"/>
+  </svg>`;
+}
+
 const PATH_PALETTES: Record<string, { top: string; edge: string; speck: string }> = {
   path_snow: { top: '#f2f8ff', edge: '#b8d3eb', speck: '#ffffff' },
   path_gravel: { top: '#d2c2aa', edge: '#968268', speck: '#efe4d2' },

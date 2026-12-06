@@ -66,7 +66,10 @@ const LIGHT_OFFSETS: Record<string, { dx: number; dy: number; r: number }> = {
   lightarch: { dx: 0, dy: 0.44, r: 185 },
   giant_candle: { dx: 0, dy: 0.14, r: 140 },
   nativity_scene: { dx: 0, dy: 0.45, r: 160 },
-  bell_tower: { dx: 0, dy: 0.42, r: 175 }
+  bell_tower: { dx: 0, dy: 0.42, r: 175 },
+  market_stall: { dx: 0, dy: 0.50, r: 165 },
+  star_carousel: { dx: 0, dy: 0.44, r: 190 },
+  market_plaza: { dx: 0, dy: 0.42, r: 230 }
 };
 
 /** Bestimmt die aktive Lichtstimmung aus der Einstellung und Tagesstunde (0–23). */

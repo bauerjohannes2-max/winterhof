@@ -10,6 +10,7 @@ import { composeOrder, makeableItems } from './orders';
 import { createDockedGondola, isGondolaFull, rollGondolaBonusMaterials } from './gondola';
 import { createInitialFishingState, rollFishCatch, rollFishingTreasure } from './fishing';
 import { createInitialMineState, mineMissingCost, rollMineLoot } from './mine';
+import { generateFestivalTask, syncFestivalState } from './festival';
 import { nextRandom, pick, randInt } from './rng';
 import { terrainMap } from './terrain';
 import {
@@ -186,6 +187,7 @@ export function advanceTime(state: GameState, nowRaw: number): { state: GameStat
   tickGondola(c);
   tickFishing(c);
   tickMine(c);
+  tickFestival(c);
 
   for (const g of allGoals()) if (goalReady(s, g) && !state.claimedGoals.includes(g.id) && !goalReady(state, g)) {
     c.ev.push({ type: 'goalReady', goalId: g.id });
@@ -274,6 +276,11 @@ function tickMine(c: Ctx) {
   if (c.s.mine.status === 'mining' && c.now >= c.s.mine.readyAt) {
     c.s.mine.status = 'ready';
   }
+}
+
+function tickFestival(c: Ctx) {
+  if (c.s.level < CONTENT.festival.unlockLevel) return;
+  syncFestivalState(c.s, c.now);
 }
 
 function tickStation(c: Ctx, st: StationObject) {
@@ -476,6 +483,7 @@ function run(c: Ctx, cmd: Command): void {
     }
     case 'buyDeco': {
       const def = CONTENT.decorations[cmd.decoType] ?? fail('invalid', 'Unbekannte Deko.');
+      if (def.festivalOnly) fail('locked', 'Nur als Belohnung beim Weihnachtsmarkt-Fest erhältlich.');
       requireLevel(s, def.unlockLevel, def.name);
       requirePlace(c, def.id, cmd.gx, cmd.gy);
       payCoins(c, decoPrice(s, def.id));
@@ -856,6 +864,74 @@ function run(c: Ctx, cmd: Command): void {
       stat(c, 'mineTrips');
       c.ev.push({ type: 'mineTripCollected', items, xp: totalXp });
       maybeFind(c, 'mine', CONTENT.materials.dropChance);
+      return;
+    }
+    case 'fulfillFestivalTask': {
+      const cfg = CONTENT.festival;
+      requireLevel(s, cfg.unlockLevel, 'Weihnachtsmarkt-Fest');
+      const f = syncFestivalState(s, c.now) ?? fail('not_ready', 'Das Fest hat noch nicht begonnen.');
+      if (f.status !== 'active') fail('not_ready', 'Die Markttage pausieren gerade.');
+      const idx = f.tasks.findIndex((t) => t.id === cmd.taskId);
+      const task = f.tasks[idx] ?? fail('not_found', 'Fest-Aufgabe nicht gefunden.');
+      if (c.now < task.availableAt) fail('not_ready', 'Diese Fest-Aufgabe ist noch unterwegs.');
+      spend(c, Object.fromEntries(task.lines.map((l) => [l.item, l.qty])));
+      const tip = sledDogTipCoins(s, task.coins);
+      const totalCoins = task.coins + tip;
+      addCoins(c, totalCoins);
+      addXp(c, task.xp);
+      f.stars += task.stars;
+      f.cycleStars += task.stars;
+      f.totalStars += task.stars;
+      f.tasksDone++;
+      stat(c, 'festivalTasks');
+      f.tasks[idx] = generateFestivalTask(s, c.now, idx, c.now);
+      c.ev.push({ type: 'festivalTaskDone', taskId: task.id, stars: task.stars, coins: totalCoins });
+      maybeFind(c, 'festival', CONTENT.materials.dropChance);
+      return;
+    }
+    case 'skipFestivalTask': {
+      const cfg = CONTENT.festival;
+      requireLevel(s, cfg.unlockLevel, 'Weihnachtsmarkt-Fest');
+      const f = syncFestivalState(s, c.now) ?? fail('not_ready', 'Das Fest hat noch nicht begonnen.');
+      if (f.status !== 'active') fail('not_ready', 'Die Markttage pausieren gerade.');
+      const idx = f.tasks.findIndex((t) => t.id === cmd.taskId);
+      if (idx < 0) fail('not_found', 'Fest-Aufgabe nicht gefunden.');
+      f.tasks[idx] = generateFestivalTask(s, c.now, idx, c.now + cfg.skipRefillSeconds * 1000);
+      c.ev.push({ type: 'festivalTaskSkipped', taskId: cmd.taskId });
+      return;
+    }
+    case 'claimFestivalReward': {
+      const cfg = CONTENT.festival;
+      requireLevel(s, cfg.unlockLevel, 'Weihnachtsmarkt-Fest');
+      const f = syncFestivalState(s, c.now) ?? fail('not_ready', 'Das Fest hat noch nicht begonnen.');
+      const reward = cfg.rewards.find((r) => r.id === cmd.rewardId) ?? fail('not_found', 'Fest-Belohnung nicht gefunden.');
+      if (!reward.repeatable && reward.deco === undefined && f.claimedRewards.includes(reward.id)) {
+        fail('already_done', 'Diese Fest-Belohnung hast du schon abgeholt.');
+      }
+      if (f.stars < reward.costStars) fail('missing_items', `Noch ${reward.costStars - f.stars} Fest-Sterne nötig.`);
+      let items: Inventory | undefined;
+      if (reward.materialsCount && reward.materialsCount > 0) {
+        if (storageFree(s, 'barn') < reward.materialsCount) {
+          fail('storage_full', 'Scheune ist voll.', { storage: 'barn' });
+        }
+        const matPool = [...CONTENT.materials.storage, ...CONTENT.materials.land];
+        items = {};
+        for (let i = 0; i < reward.materialsCount; i++) {
+          const mat = pick(s, matPool);
+          items[mat] = (items[mat] ?? 0) + 1;
+        }
+        gain(c, items, 'festival');
+      }
+      f.stars -= reward.costStars;
+      if (reward.deco) {
+        s.storedDecos[reward.deco] = (s.storedDecos[reward.deco] ?? 0) + 1;
+      }
+      if (!f.claimedRewards.includes(reward.id)) {
+        f.claimedRewards.push(reward.id);
+      }
+      if (reward.coins && reward.coins > 0) addCoins(c, reward.coins);
+      addXp(c, reward.xp);
+      c.ev.push({ type: 'festivalRewardClaimed', rewardId: reward.id, deco: reward.deco, items, coins: reward.coins });
       return;
     }
     default: {

@@ -148,6 +148,7 @@ export class BuildDrawer {
     }
 
     return Object.values(CONTENT.decorations)
+      .filter((d) => !d.festivalOnly)
       .slice()
       .sort((a, b) => a.unlockLevel - b.unlockLevel || a.cost - b.cost)
       .map((d) => {

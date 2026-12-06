@@ -234,3 +234,70 @@ test('Schneestollen (Stufe 16): Funde ausladen, neue Lore schicken & ueber Reloa
   expect(saved.inventory?.gold_ore).toBe(1);
   expect(fehler).toEqual([]);
 });
+
+test('Weihnachtsmarkt-Fest (Stufe 20): Tabs einzeilig, Aufgabe liefern & Fest-Deko einloesen ueber Reload', async ({ page }) => {
+  const fehler = collectErrors(page);
+  await page.goto('/');
+  const root = page.locator('#neu-root');
+  await expect(root).toHaveAttribute('data-bereit', '1');
+
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('winterhof_save_v8') || '{}');
+    s.level = 20;
+    s.xp = 94000;
+    s.storage = { silo: 400, barn: 400 };
+    s.inventory.wheat = 20;
+    s.inventory.berries = 20;
+    s.festival = {
+      cycleIndex: 1,
+      cycleStartedAt: Date.now() - 3600_000,
+      status: 'active',
+      stars: 4,
+      cycleStars: 4,
+      totalStars: 4,
+      tasksDone: 0,
+      tasks: [
+        { id: 'ft_e2e_1', booth: 'gluhwein', lines: [{ item: 'wheat', qty: 3 }], stars: 3, coins: 24, xp: 15, availableAt: Date.now() - 1000 },
+        { id: 'ft_e2e_2', booth: 'lebkuchen', lines: [{ item: 'berries', qty: 3 }], stars: 2, coins: 22, xp: 14, availableAt: Date.now() - 1000 }
+      ],
+      claimedRewards: []
+    };
+    localStorage.setItem('winterhof_save_v8', JSON.stringify(s));
+  });
+
+  await page.reload();
+  await expect(root).toHaveAttribute('data-bereit', '1');
+
+  await page.locator('[data-hud="auftraege"]').click();
+  const modal = page.locator('#hud-modal');
+  await modal.locator('[data-hm-open="fest"]').click();
+  await expect(modal).toContainText('Fest-Sterne: 4 · Aufgaben: 0');
+
+  // Kopfzeile und alle 6 Tabs bleiben auf Desktop & Handy-Quer einzeilig
+  const headWrap = await modal.locator('.hm-kopf').evaluate((el) => el.getBoundingClientRect().height);
+  expect(headWrap).toBeLessThan(65);
+  const tabRects = await modal.locator('.hm-tabs .bd-tab').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
+  expect(new Set(tabRects.map((t) => Math.round(t))).size).toBe(1);
+
+  // Aufgabe liefern (+3 Sterne -> 7 Sterne)
+  const doBtn = modal.locator('[data-fest-do="ft_e2e_1"]');
+  expect((await doBtn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await doBtn.click();
+  await expect(modal).toContainText('Fest-Sterne: 7 · Aufgaben: 1');
+
+  // 6-Sterne-Marktbude einloesen -> landet im Bau-Lager (1 Stern uebrig)
+  const claimBtn = modal.locator('[data-fest-claim="fest_market_stall"]');
+  expect((await claimBtn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await claimBtn.click();
+  await expect(modal).toContainText('Fest-Sterne: 1 · Aufgaben: 1');
+  await expect(modal).toContainText('(Im Besitz)');
+
+  // Reload bestaetigt Persistenz
+  await page.reload();
+  await expect(root).toHaveAttribute('data-bereit', '1');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('winterhof_save_v8') || '{}'));
+  expect(saved.festival?.stars).toBe(1);
+  expect(saved.festival?.tasksDone).toBe(1);
+  expect(saved.storedDecos?.market_stall).toBe(1);
+  expect(fehler).toEqual([]);
+});

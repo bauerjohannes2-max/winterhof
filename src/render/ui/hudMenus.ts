@@ -5,14 +5,14 @@
 // - Einstellungen: Hof umbenennen, Ton/Musik-Schalter, Hilfsraster & Hofstatistik
 // ============================================================================
 import {
-  allGoals, CONTENT, goalReady, gondolaFilledCount, isGondolaFull, isMineReady, mineMissingCost,
+  allGoals, CONTENT, festivalPhaseRemainingMs, goalReady, gondolaFilledCount, isGondolaFull, isMineReady, mineMissingCost,
   sledDogBonusFactor, storageFree, storageOf, storageUpgradeCost, storageUpgradeMaterials, storageUsed,
   type Command, type CommandResult, type GameState, type StorageKind
 } from '../../core';
 import type { HudMenuKind } from './hud';
 import {
-  barnIconSvg, coinIconSvg, crossIconSvg, fishingIconSvg, gondolaIconSvg, mineIconSvg, ordersIconSvg, settingsIconSvg, siloIconSvg,
-  starLevelIconSvg, visitorIconSvg
+  barnIconSvg, coinIconSvg, crossIconSvg, festivalIconSvg, fishingIconSvg, gondolaIconSvg, mineIconSvg,
+  ordersIconSvg, settingsIconSvg, siloIconSvg, spriteThumbnailUrl, starLevelIconSvg, visitorIconSvg
 } from './uiIcons';
 
 export interface HudMenusDeps {
@@ -28,8 +28,16 @@ function formatDuration(ms: number): string {
   const s = Math.max(0, Math.ceil(ms / 1000));
   if (s < 60) return `${s}s`;
   const m = Math.floor(s / 60);
-  const rest = s % 60;
-  return rest === 0 ? `${m}m` : `${m}m ${rest}s`;
+  if (m < 60) {
+    const rest = s % 60;
+    return rest === 0 ? `${m}m` : `${m}m ${rest}s`;
+  }
+  const h = Math.floor(m / 60);
+  const rm = m % 60;
+  if (h < 24) return rm === 0 ? `${h}h` : `${h}h ${rm}m`;
+  const d = Math.floor(h / 24);
+  const rh = h % 24;
+  return rh === 0 ? `${d}T` : `${d}T ${rh}h`;
 }
 
 export class HudMenus {
@@ -100,7 +108,7 @@ export class HudMenus {
       this.renderStorage(kind === 'silo' ? 'silo' : 'barn', state);
       return;
     }
-    if (kind === 'auftraege' || kind === 'bergbahn' || kind === 'sternsee' || kind === 'stollen' || kind === 'ziele') {
+    if (kind === 'auftraege' || kind === 'bergbahn' || kind === 'sternsee' || kind === 'stollen' || kind === 'fest' || kind === 'ziele') {
       this.renderOrdersOrGoals(kind, state, now);
       return;
     }
@@ -192,12 +200,13 @@ export class HudMenus {
     });
   }
 
-  private renderOrdersOrGoals(tab: 'auftraege' | 'bergbahn' | 'sternsee' | 'stollen' | 'ziele', state: Readonly<GameState>, now: number): void {
+  private renderOrdersOrGoals(tab: 'auftraege' | 'bergbahn' | 'sternsee' | 'stollen' | 'fest' | 'ziele', state: Readonly<GameState>, now: number): void {
     const tabs = `<div class="hm-tabs">
       <button type="button" class="bd-tab${tab === 'auftraege' ? ' aktiv' : ''}" data-hm-open="auftraege">Aufträge</button>
       <button type="button" class="bd-tab${tab === 'bergbahn' ? ' aktiv' : ''}" data-hm-open="bergbahn">Bergbahn</button>
       <button type="button" class="bd-tab${tab === 'sternsee' ? ' aktiv' : ''}" data-hm-open="sternsee">Sternsee</button>
       <button type="button" class="bd-tab${tab === 'stollen' ? ' aktiv' : ''}" data-hm-open="stollen">Stollen</button>
+      <button type="button" class="bd-tab${tab === 'fest' ? ' aktiv' : ''}" data-hm-open="fest">Fest</button>
       <button type="button" class="bd-tab${tab === 'ziele' ? ' aktiv' : ''}" data-hm-open="ziele">Ziele</button>
     </div>`;
 
@@ -291,6 +300,11 @@ export class HudMenus {
 
     if (tab === 'stollen') {
       this.renderMine(state, now, tabs);
+      return;
+    }
+
+    if (tab === 'fest') {
+      this.renderFestival(state, now, tabs);
       return;
     }
 
@@ -629,6 +643,126 @@ export class HudMenus {
     this.modal.querySelector('[data-mine-collect]')?.addEventListener('click', () => {
       this.run({ type: 'collectMineTrip' }, 'Stollen-Funde ausgeladen!');
     });
+  }
+
+  private renderFestival(state: Readonly<GameState>, now: number, tabs: string): void {
+    const cfg = CONTENT.festival;
+    if (state.level < cfg.unlockLevel) {
+      this.modal.innerHTML = `${this.headerHtml(festivalIconSvg(24), 'Weihnachtsmarkt-Fest', tabs)}
+        <div class="hm-inhalt">
+          <div class="hm-karte">
+            <div class="hm-k-kopf">
+              <strong>Ab Stufe ${cfg.unlockLevel} freigeschaltet</strong>
+              <span class="hm-belohnung">Alle 7 Tage · 3 Festtage</span>
+            </div>
+            <div class="hm-sub">Beliefere 4 festliche Marktbuden mit deinen Hofwaren, sammle Fest-Sterne und tausche sie gegen exklusive Weihnachtsmarkt-Dekos und den großen Weihnachtsmarkt-Platz!</div>
+          </div>
+        </div>`;
+      this.wireCommon();
+      return;
+    }
+
+    const f = state.festival;
+    const remMs = festivalPhaseRemainingMs(f, now);
+    const active = f?.status === 'active';
+    const remTxt = formatDuration(remMs);
+    const tipPct = Math.round(sledDogBonusFactor(state) * 100);
+    const tipBanner = tipPct > 0
+      ? `<div class="hm-meldung">+${tipPct} % Schlittenhunde-Trinkgeld auf alle Fest-Lieferungen aktiv</div>`
+      : '';
+
+    const tasksHtml = !f || !active
+      ? `<div class="hm-karte warten">
+          <strong>Marktbuden werden geschmückt</strong>
+          <span class="hm-sub">Das nächste 3-tägige Weihnachtsmarkt-Fest öffnet in ${remTxt}.</span>
+        </div>`
+      : `<div class="hm-fest-grid">${f.tasks.map((task) => {
+          const boothName = cfg.booths.find((b) => b.id === task.booth)?.name ?? task.booth;
+          if (now < task.availableAt) {
+            return `<div class="hm-kiste warten">
+              <strong>${boothName}</strong>
+              <span class="hm-sub">Neue Aufgabe in ${formatDuration(task.availableAt - now)}</span>
+            </div>`;
+          }
+          const canDeliver = task.lines.every((l) => (state.inventory[l.item] ?? 0) >= l.qty);
+          const linesHtml = task.lines.map((l) => {
+            const have = state.inventory[l.item] ?? 0;
+            const name = CONTENT.items[l.item]?.name ?? l.item;
+            return `<span class="hm-ware ${have >= l.qty ? 'da' : 'fehlt'}">${name}: ${have}/${l.qty}</span>`;
+          }).join('');
+          return `<div class="hm-kiste${canDeliver ? ' voll' : ''}">
+            <div class="hm-kiste-kopf">
+              <strong>${boothName}</strong>
+              <span class="hm-belohnung">+${task.stars} Sterne</span>
+            </div>
+            <div class="hm-waren">${linesHtml}</div>
+            <div class="hm-kiste-fuss">
+              <span class="hm-belohnung">${task.coins} ${coinIconSvg(12)} · +${task.xp} XP</span>
+              <div class="hm-k-tasten">
+                <button type="button" class="ob-btn" data-fest-skip="${task.id}"><span>Tausch</span></button>
+                <button type="button" class="ob-btn gruen${canDeliver ? '' : ' knapp'}" data-fest-do="${task.id}"><span>Liefern</span></button>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}</div>`;
+
+    const rewardsHtml = cfg.rewards.map((rw) => {
+      const stars = f?.stars ?? 0;
+      const owned = f?.claimedRewards.includes(rw.id) ?? false;
+      const done = !rw.repeatable && rw.deco === undefined && owned;
+      const canClaim = !done && stars >= rw.costStars;
+      const thumbUrl = rw.deco ? spriteThumbnailUrl(rw.deco) : null;
+      const thumb = thumbUrl ? `<img class="hm-fest-thumb" src="${thumbUrl}" alt="" />` : '';
+      const infoTxt = rw.deco
+        ? `Exklusive Deko · +${rw.xp} XP${owned ? ' (Im Besitz)' : ''}`
+        : `${rw.materialsCount ?? 2}× Baumaterial · ${rw.coins ?? 0} Münzen · +${rw.xp} XP`;
+      return `<div class="hm-zeile hm-fest-belohnung">
+        <div class="hm-fest-bel-info">
+          ${thumb}
+          <div class="hm-z-info">
+            <strong>${rw.name}</strong>
+            <span>${infoTxt}</span>
+          </div>
+        </div>
+        <button type="button" class="ob-btn gold${canClaim ? '' : ' knapp'}" data-fest-claim="${rw.id}" ${done ? 'disabled' : ''}>
+          <span>${done ? 'Abgeholt' : `${rw.costStars} Sterne`}</span>
+        </button>
+      </div>`;
+    }).join('');
+
+    this.modal.innerHTML = `${this.headerHtml(festivalIconSvg(24), 'Weihnachtsmarkt-Fest', tabs)}
+      <div class="hm-kapazitaet">
+        <div class="hm-see-kopfzeile">
+          <span>${active ? `Festtage aktiv · noch ${remTxt}` : `Nächstes Fest in ${remTxt}`}</span>
+          <span class="hm-belohnung">Fest-Sterne: ${f?.stars ?? 0} · Aufgaben: ${f?.tasksDone ?? 0}</span>
+        </div>
+      </div>
+      <div class="hm-inhalt">
+        ${tipBanner}
+        ${tasksHtml}
+        <div class="hm-fest-sektion">Fest-Belohnungen (landen im Bau-Lager)</div>
+        ${rewardsHtml}
+      </div>`;
+
+    this.wireCommon();
+    for (const b of Array.from(this.modal.querySelectorAll<HTMLButtonElement>('[data-fest-do]'))) {
+      b.addEventListener('click', () => {
+        const taskId = b.dataset['festDo'];
+        if (taskId) this.run({ type: 'fulfillFestivalTask', taskId }, 'Fest-Sterne gesammelt!');
+      });
+    }
+    for (const b of Array.from(this.modal.querySelectorAll<HTMLButtonElement>('[data-fest-skip]'))) {
+      b.addEventListener('click', () => {
+        const taskId = b.dataset['festSkip'];
+        if (taskId) this.run({ type: 'skipFestivalTask', taskId }, 'Neue Fest-Aufgabe unterwegs');
+      });
+    }
+    for (const b of Array.from(this.modal.querySelectorAll<HTMLButtonElement>('[data-fest-claim]'))) {
+      b.addEventListener('click', () => {
+        const rewardId = b.dataset['festClaim'];
+        if (rewardId) this.run({ type: 'claimFestivalReward', rewardId }, 'Fest-Belohnung erhalten!');
+      });
+    }
   }
 
   private renderSettings(state: Readonly<GameState>): void {

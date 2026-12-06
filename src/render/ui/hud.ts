@@ -6,13 +6,14 @@
 // - Reine Funktion `computeHudSnapshot` unabhängig vom DOM testbar
 // ============================================================================
 import {
-  allGoals, fishingReadyCount, goalReady, isMineReady, levelProgress, storageUsed, type GameState
+  allGoals, festivalClaimableCount, festivalFulfillableCount, fishingReadyCount, goalReady, isMineReady,
+  levelProgress, storageUsed, type GameState
 } from '../../core';
 import {
   barnIconSvg, coinIconSvg, ordersIconSvg, settingsIconSvg, siloIconSvg, starLevelIconSvg, visitorIconSvg
 } from './uiIcons';
 
-export type HudMenuKind = 'silo' | 'scheune' | 'auftraege' | 'bergbahn' | 'sternsee' | 'stollen' | 'ziele' | 'menue';
+export type HudMenuKind = 'silo' | 'scheune' | 'auftraege' | 'bergbahn' | 'sternsee' | 'stollen' | 'fest' | 'ziele' | 'menue';
 export type StorageStatus = 'ok' | 'warn' | 'full';
 
 export interface HudSnapshot {
@@ -34,6 +35,7 @@ export interface HudSnapshot {
   readonly gondolaFillableCount: number;
   readonly fishingReadyCount: number;
   readonly mineReady: boolean;
+  readonly festivalReadyCount: number;
 }
 
 function storageStatus(used: number, cap: number): StorageStatus {
@@ -59,6 +61,7 @@ export function computeHudSnapshot(state: Readonly<GameState>, now: number): Hud
     : 0;
   const fishReady = fishingReadyCount(state.fishing, now);
   const mineReady = isMineReady(state.mine, now);
+  const festivalReadyCount = festivalFulfillableCount(state, now) + festivalClaimableCount(state);
 
   return {
     level: lp.level,
@@ -78,7 +81,8 @@ export function computeHudSnapshot(state: Readonly<GameState>, now: number): Hud
     hasVillagerOffer,
     gondolaFillableCount,
     fishingReadyCount: fishReady,
-    mineReady
+    mineReady,
+    festivalReadyCount
   };
 }
 
@@ -214,7 +218,7 @@ export class HudView {
 
     this.visitorBtn.hidden = !snap.hasVillagerOffer;
 
-    const totalReady = snap.readyGoalsCount + snap.fulfillableOrdersCount + snap.gondolaFillableCount + snap.fishingReadyCount + (snap.mineReady ? 1 : 0) + (snap.hasVillagerOffer ? 1 : 0);
+    const totalReady = snap.readyGoalsCount + snap.fulfillableOrdersCount + snap.gondolaFillableCount + snap.fishingReadyCount + (snap.mineReady ? 1 : 0) + snap.festivalReadyCount + (snap.hasVillagerOffer ? 1 : 0);
     if (totalReady > 0) {
       this.ordersBadgeEl.hidden = false;
       this.ordersBadgeEl.textContent = String(totalReady);

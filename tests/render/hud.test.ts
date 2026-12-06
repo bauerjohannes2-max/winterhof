@@ -50,6 +50,7 @@ describe('hud – computeHudSnapshot', () => {
     expect(snap.gondolaFillableCount).toBe(0);
     expect(snap.fishingReadyCount).toBe(0);
     expect(snap.mineReady).toBe(false);
+    expect(snap.festivalReadyCount).toBe(0);
 
     s.villagerOffer = { npc: 'hilde', item: 'wheat', qty: 1, coins: 10, xp: 5, expiresAt: now + 60_000 };
     s.gondola = {
@@ -78,10 +79,24 @@ describe('hud – computeHudSnapshot', () => {
       tripsCompleted: 0,
       totalFinds: 0
     };
+    s.festival = {
+      cycleIndex: 1,
+      cycleStartedAt: now - 1000,
+      status: 'active',
+      stars: 6,
+      cycleStars: 6,
+      totalStars: 6,
+      tasksDone: 1,
+      tasks: [
+        { id: 'ft1', booth: 'gluhwein', lines: [{ item: 'wheat', qty: 1 }], stars: 3, coins: 15, xp: 10, availableAt: now }
+      ],
+      claimedRewards: []
+    };
     const snap2 = computeHudSnapshot(s, now);
     expect(snap2.hasVillagerOffer).toBe(true);
     expect(snap2.gondolaFillableCount).toBe(1);
     expect(snap2.fishingReadyCount).toBe(1);
     expect(snap2.mineReady).toBe(true);
+    expect(snap2.festivalReadyCount).toBe(2); // 1 Aufgabe + 1 Belohnung (6★ Markt-Bude)
   });
 });

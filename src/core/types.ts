@@ -88,6 +88,8 @@ export interface DecoDef {
   group?: 'path';
   /** Belag einer Wegplatte (ContentPack.paths.surfaces), Pflicht bei group 'path' */
   surface?: string;
+  /** Nur als Belohnung beim Weihnachtsmarkt-Fest erhältlich (nicht direkt kaufbar) */
+  festivalOnly?: boolean;
   xp: number;
   unlockLevel: number;
 }
@@ -287,6 +289,57 @@ export interface MineState {
   totalFinds: number;
 }
 
+/** Weihnachtsmarkt-Fest ab Stufe 20 (docs/INHALTSPLAN.md) */
+export interface FestivalBoothDef {
+  id: string;
+  name: string;
+}
+
+export interface FestivalRewardDef {
+  id: string;
+  name: string;
+  costStars: number;
+  deco?: string;
+  materialsCount?: number;
+  coins?: number;
+  xp: number;
+  repeatable?: boolean;
+}
+
+export interface FestivalRules {
+  unlockLevel: number;
+  cycleSeconds: number;
+  activeSeconds: number;
+  taskSlots: number;
+  skipRefillSeconds: number;
+  coinFactor: number;
+  xpFactor: number;
+  booths: FestivalBoothDef[];
+  rewards: FestivalRewardDef[];
+}
+
+export interface FestivalTask {
+  id: string;
+  booth: string;
+  lines: OrderLine[];
+  stars: number;
+  coins: number;
+  xp: number;
+  availableAt: number;
+}
+
+export interface FestivalState {
+  cycleIndex: number;
+  cycleStartedAt: number;
+  status: 'active' | 'countdown';
+  stars: number;
+  cycleStars: number;
+  totalStars: number;
+  tasksDone: number;
+  tasks: FestivalTask[];
+  claimedRewards: string[];
+}
+
 // ---------------------------------------------------------------- Karte
 export type Footprint = { w: number; h: number };
 
@@ -386,7 +439,7 @@ export interface VillagerOffer {
 export const STAT_KEYS = [
   'harvests', 'planted', 'crafted', 'collected', 'pets', 'fed', 'ordersDone',
   'standSales', 'landsUnlocked', 'chestsOpened', 'villagerDeals', 'storageUpgrades', 'obstaclesCleared',
-  'gondolaCrates', 'gondolaSent', 'fishCaught', 'mineTrips'
+  'gondolaCrates', 'gondolaSent', 'fishCaught', 'mineTrips', 'festivalTasks'
 ] as const;
 export type StatKey = (typeof STAT_KEYS)[number];
 export type Stats = Record<StatKey, number>;
@@ -423,6 +476,7 @@ export interface GameState {
   gondola?: GondolaState | null;
   fishing?: FishingState | null;
   mine?: MineState | null;
+  festival?: FestivalState | null;
 
   daily: { lastDay: string | null; streak: number };
   discovered: ItemId[];
@@ -481,7 +535,10 @@ export type Command =
   | { type: 'collectFishingSpot'; spotId: number }
   | { type: 'unlockFishingSpot'; buyTool?: boolean }
   | { type: 'startMineTrip'; buyMissing?: boolean }
-  | { type: 'collectMineTrip' };
+  | { type: 'collectMineTrip' }
+  | { type: 'fulfillFestivalTask'; taskId: string }
+  | { type: 'skipFestivalTask'; taskId: string }
+  | { type: 'claimFestivalReward'; rewardId: string };
 
 export type GameEvent =
   | { type: 'itemsGained'; items: Inventory; at?: ObjectId }
@@ -530,7 +587,10 @@ export type GameEvent =
   | { type: 'fishCaught'; spotId: number; item: ItemId; treasure: FishingTreasure | null }
   | { type: 'fishingSpotUnlocked'; unlockedSpots: number }
   | { type: 'mineTripStarted'; readyAt: number }
-  | { type: 'mineTripCollected'; items: Inventory; xp: number };
+  | { type: 'mineTripCollected'; items: Inventory; xp: number }
+  | { type: 'festivalTaskDone'; taskId: string; stars: number; coins: number }
+  | { type: 'festivalTaskSkipped'; taskId: string }
+  | { type: 'festivalRewardClaimed'; rewardId: string; deco?: string; items?: Inventory; coins?: number };
 
 export type ErrorCode =
   | 'not_found' | 'invalid' | 'locked' | 'no_coins' | 'missing_items' | 'storage_full'
