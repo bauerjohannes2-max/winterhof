@@ -13,10 +13,10 @@ Jede Oberfläche, Leiste, Schublade und jeder Button von Winterhof gehört sicht
 - **VERBOTEN:** Harte Endlos-Animationen auf der Start-Ansicht (`b05-start.png` muss deterministisch bleiben).
 
 ## 2. Verbindliche Material-Welt („Alpen-Holz & Pergament“)
-- **Tafeln & Karten:** Warmes Pergament (`#fff8e7 → #f6e4bc`) mit dunkelbrauner Tinte (`#3d1d08`) in einem geschnitzten doppelten Walnuss-/Honig-Holzrahmen (`#8e4d1e`, Innenlinie `#d89b5a`, Außenkontur `#3a1906`) und weicher Schneehaube am oberen Rand (`#f6fbff → #c7dcf0`) samt kleinem Stechpalmen-/Beeren-Akzent.
-- **Saftige 3D-Spielbuttons:**
-  - Dicker dunkler Umriss (`2.5px solid #3a1906`), tiefer 3D-Sockel (`box-shadow: 0 4px 0 ...`), gebogener oberer Glanzstreifen (`::before`), fühlbares Eindrücken (`translateY(3px)`).
-  - Vier feste Farbfamilien: **Lebkuchen-Gold** (Primär/Abholen/Bauen), **Tannen-Grün** (Bestätigen/Füttern), **Beeren-Rot** (Abbrechen/Schließen), **Alpen-Holz** (Nebenaktionen).
+- **Tafeln & Karten:** Warmes Pergament (`#fff8e7 → #f6e4bc`) mit dunkelbrauner Tinte (`#3d1d08`) in handgemalten 9-Slice-Alpen-Holz-Rahmen (`assets/ui_panel_9slice.png`).
+- **Handgemalte AAA-Spielbuttons (Entsch. 100):**
+  - Buttons, Tabs und HUD-Elemente nutzen **echte handgemalte 9-Slice-/Sprite-Grafiken** im Hay-Day-/Clash-Stil (`assets/ui/`), keine generischen CSS-Verlaufsboxen.
+  - Vier feste Farbfamilien: **Lebkuchen-Gold** (`btn_gold.png`: Abholen/Belohnungen/Aktiv-Tab), **Tannen-Grün** (`btn_green.png`: Liefern/Bestätigen/Ausbauen), **Beeren-Rot** (`btn_red.png`: Abbrechen/Schließen), **Alpen-Holz** (`btn_wood.png`: Nebenaktionen/Tausch/inaktive Tabs) sowie handgemalte HUD-Pillen/Medaillons (`hud_pill_9slice.png`, `hud_corner_btn.png`, `hud_build_medallion.png`, `btn_close_x.png`) mit fühlbarem Eindrücken (`translateY(2px) scale(0.97)`).
 - **Icons & Vorschauen (`src/render/ui/uiIcons.ts`):**
   - Immer mehrfarbige, konturierte Vektor-Illustrationen oder echte Spiel-Sprite-Thumbnails direkt aus dem geladenen PixiJS-Atlas (`spriteThumbnailUrl`).
   - Bei `tex.rotate === 2` (90°-Atlas-Drehung in PixiJS v8) beim Ausschneiden sauber gegenrotieren.

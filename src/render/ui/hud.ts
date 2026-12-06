@@ -6,7 +6,7 @@
 // - Reine Funktion `computeHudSnapshot` unabhängig vom DOM testbar
 // ============================================================================
 import {
-  allGoals, festivalClaimableCount, festivalFulfillableCount, fishingReadyCount, goalReady, isMineReady,
+  allGoals, CONTENT, festivalClaimableCount, festivalFulfillableCount, fishingReadyCount, goalReady, isMineReady,
   levelProgress, storageUsed, type GameState
 } from '../../core';
 import {
@@ -234,11 +234,15 @@ export class HudView {
 
   showLevelUp(level: number, coinBonus: number): void {
     if (this.suppressed) return;
+    const unlockText = CONTENT.levels.find((l) => l.level === level)?.unlockText;
+    const detail = unlockText
+      ? (coinBonus > 0 ? `+${coinBonus} Münzen · ${unlockText}` : unlockText)
+      : (coinBonus > 0 ? `+${coinBonus} Münzen Bonus` : 'Neue Möglichkeiten auf dem Hof');
     this.levelBanner.hidden = false;
     this.levelBanner.innerHTML = `${starLevelIconSvg(level, 38)}
       <div class="hud-lu-text">
         <strong>Stufe ${level} erreicht!</strong>
-        <span>${coinBonus > 0 ? `+${coinBonus} Münzen Bonus` : 'Neue Möglichkeiten auf dem Hof'}</span>
+        <span>${detail}</span>
       </div>`;
     window.clearTimeout(this.bannerTimer);
     this.bannerTimer = window.setTimeout(() => { this.levelBanner.hidden = true; }, 3400);

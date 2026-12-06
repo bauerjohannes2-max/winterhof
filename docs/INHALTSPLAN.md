@@ -31,7 +31,13 @@ Quellen: Zufallsfund beim Ernten/Abholen/Produzieren, Tagestruhe, volle Bergbahn
 | 16 | Nordhang | unter der Felskante (Stolleneingang) |
 | 21 / 26 | Südhang, Gipfelalm | Karte wird dafür größer |
 
-## Stufen 6–30
+## Version 1.0 (Stufen 1–20 – im Kern komplett, Entsch. 99)
+Die Stufen 1–20 bilden die abgeschlossene **Version 1.0** mit allen 4 Spielsystemen (Bergbahn, Eisfischen, Schneestollen, wiederkehrendes Weihnachtsmarkt-Fest).
+
+## Stufen 21–30 (Update 2.0 – geparkt nach V1.0-Release)
+Stufen 21–30 und die Kartenerweiterung (Südhang, Gipfelalm) bleiben als Ausbauplan für **Update 2.0** nach Fertigstellung und Grafik-Politur von Version 1.0 geparkt.
+
+## Stufen 6–20 (Version 1.0) & 21–30 (Update 2.0)
 | Stufe | Art | Inhalt |
 |---|---|---|
 | 6 | **System + Land** | Baumaterial, Grundstück Ostwiese · Feld **Rotbäckchen-Äpfel** |
@@ -74,7 +80,7 @@ Zusätzlich je Stufe 1–2 Weihnachts-Deko (z. B. Riesen-Nussknacker, Lichter-Re
 ## Reihenfolge beim Einbau
 1. ~~Baumaterial im Kern + Tests, Bachwiese~~ erledigt 23.11.
 2. ~~Stufe 6–12 als Daten + Bot~~ erledigt 23.11.
-3. Bergbahn-Lieferungen.
-4. Stufe 13–19 + Eisfischen + Schneestollen.
-5. Weihnachtsmarkt-Fest, Stufe 20–30, Karte vergrößern.
-6. Wirtschafts-Bot bis Stufe 30 (Vielspieler: Stufe 30 nach etwa 6–8 Wochen).
+3. ~~Bergbahn-Lieferungen~~ erledigt (Baustein 17).
+4. ~~Stufe 13–19 + Eisfischen + Schneestollen~~ erledigt (Bausteine 19–21).
+5. ~~Weihnachtsmarkt-Fest (Stufe 20)~~ erledigt (Baustein 22); **Version 1.0 sauber auf Stufe 1–20 abgeschlossen (Baustein 23, Entsch. 99)**.
+6. **Update 2.0 (geparkt nach V1.0-Release):** Stufe 21–30, Karte vergrößern (Südhang/Gipfelalm) & Wirtschafts-Bot bis Stufe 30.

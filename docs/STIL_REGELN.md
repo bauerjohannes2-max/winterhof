@@ -22,21 +22,21 @@ Geprüft wird automatisch mit `python scripts/pruefe_assets.py`. Es wird nur ver
 | Gruppe | Grundfläche | Höhe in Kacheln |
 |---|---|---|
 | Person | – | 0,8 (das Maß) |
-| Chalet (Haupthaus) | 3×3 | 2,3 |
-| Werkstätten, Hofladen | 2×2 | 1,4–1,9 |
-| Weihnachtsbaum (Wahrzeichen) | 2×2 | 2,8 |
+| Chalet (Haupthaus) | 3×3 | 2,42 |
+| Werkstätten, Hofladen | 2×2 | 1,54–1,98 |
+| Weihnachtsbaum (Wahrzeichen) | 2×2 | 2,15 (Spitze etwa auf Höhe des Chalet-Firsts) |
 | Wunschtafel, Schlitten | 2×1 | 1,3 / 1,0 |
-| Feld | 2×2 | 1,35 (Pflanze 0,5 über dem Acker) |
-| Gehege (6 Tiere) | 3×3 / 4×4 | 1,9 / 2,4 |
+| Feld | 1×1 | 0,58 (Pflanze max 0,42 auf dem Acker) |
+| Gehege (6 Tiere) | 3×3 / 4×4 | 1,85–1,90 / 2,40 |
 | Tiere | – | Huhn 0,36 … Rentier 0,85 |
-| Laterne | 1×1 | 1,4 |
+| Laterne | 1×1 | 1,20 |
 | Wegplatte | 1×1 | flach |
 
 ## 4. Verhältnisse zueinander
 - **Maß ist die Person (0,8 Kachel):** Ein Haus ist etwa 2,4 Personen hoch wie bei Hay Day (VORBILD_ANALYSE §12), nicht 6.
 - Reihenfolge der Tiere: Huhn < Eule < Schaf < Esel < Rentier; alle kleiner als eine Person, das Rentier fast so groß.
-- Laterne ist größer als eine Person (1,75 Personen).
-- Werkstätten sind kleiner als das Chalet, der Weihnachtsbaum ist höher als das Chalet.
+- Laterne ist größer als eine Person (1,5 Personen, `1,20` Kacheln).
+- Werkstätten bleiben klar kleiner als das Chalet; der Weihnachtsbaum steht stattlich auf dem Hof (`2,15` Kacheln, Spitze ungefähr auf Höhe des Chalet-Firsts), ohne das Haupthaus zu erdrücken. Jedes neue/geänderte Objekt wird gegen das Chalet geprüft (`TOP = heightTiles * anchorY` vs. Chalet `1,77`, Entsch. 100).
 - Gebäude bleiben an ihrer Grundfläche, Figuren und Tiere werden nicht über Gebäude gestellt.
 - Alle Personen sind gleich groß, Abwechslung kommt über Kleidung, nicht über Größe.
 
@@ -77,5 +77,5 @@ Gleich bleibt nur die **Handschrift** (Kamera, Licht, Linienstärke, Farbwelt, M
 ## 8. Oberfläche & Buttons (Alpen-Holz & Pergament, kein Vibe-Coding, Entsch. 79)
 - Verbindliche Arbeitsanweisung: `.agents/skills/winterhof-ui-craft/SKILL.md` (und Prüfprotokoll `.agents/skills/winterhof-aaa-gate/SKILL.md`).
 - **Strikte Verbote:** Keine dunkelblauen/schwarzen SaaS-Glasboxen, keine flachen CSS-Rechtecke ohne Tiefe, keine dünnen Strich-Icons, keine rohen Unicode-Emojis, und keine künstlichen gestreckten CSS-/SVG-Schneestreifen auf Tafeln oder Buttons (Entsch. 80).
-- **Materialwelt:** Geschnitztes Alpen-Holz (`#8e4d1e` / `#3a1906`), innen warmes Pergament (`#fff8e7 → #f6e4bc`) mit dunkelbrauner Tinte (`#3d1d08`); echte handgemalte 9-Slice-Rahmen folgen in der Grafik-Runde.
-- **Buttons:** Glänzende 3D-Spielbuttons mit oberem Lichtbogen, kräftigem Umriss, 3D-Sockel und fühlbarem Eindrücken in 4 Farbfamilien (Lebkuchen-Gold, Tannen-Grün, Beeren-Rot, Alpen-Holz); illustrierte Mehrfarb-Icons und echte Atlas-Sprite-Thumbnails (`src/render/ui/uiIcons.ts`).
+- **Materialwelt:** Geschnitztes Alpen-Holz (`#8e4d1e` / `#3a1906`), innen warmes Pergament (`#fff8e7 → #f6e4bc`) mit dunkelbrauner Tinte (`#3d1d08`) und handgemalten 9-Slice-Rahmen.
+- **Buttons (Entsch. 100):** Buttons, Tabs und HUD-Elemente nutzen **handgemalte 9-Slice-/Sprite-Grafiken** per Bildgenerierung im Hay-Day-/Clash-Stil (`assets/ui/`) mit kräftiger Kontur, gemalter Struktur, 3D-Tiefe und spürbarem Eindrücken in 4 Farbfamilien (Lebkuchen-Gold, Tannen-Grün, Beeren-Rot, Alpen-Holz) — keine flachen CSS-Verlaufsboxen als Dauerlösung; illustrierte Mehrfarb-Icons und echte Atlas-Sprite-Thumbnails (`src/render/ui/uiIcons.ts`).

@@ -117,7 +117,7 @@ export class BuildDrawer {
       cards.push({
         target: { action: 'buyField', type: 'field' },
         title: `Ackerfeld (${fCount}/${fCfg.maxCount})`,
-        sub: fMax ? 'Maximum' : state.level < fCfg.unlockLevel ? `Ab Stufe ${fCfg.unlockLevel}` : '2×2 Acker',
+        sub: fMax ? 'Maximum' : state.level < fCfg.unlockLevel ? `Ab Stufe ${fCfg.unlockLevel}` : '1×1 Acker',
         badge: fMax ? 'Voll' : `${fCost} ${coinIconSvg(13)}`,
         locked: fMax || state.level < fCfg.unlockLevel || state.coins < fCost
       });

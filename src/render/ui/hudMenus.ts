@@ -5,8 +5,8 @@
 // - Einstellungen: Hof umbenennen, Ton/Musik-Schalter, Hilfsraster & Hofstatistik
 // ============================================================================
 import {
-  allGoals, CONTENT, festivalPhaseRemainingMs, goalReady, gondolaFilledCount, isGondolaFull, isMineReady, mineMissingCost,
-  sledDogBonusFactor, storageFree, storageOf, storageUpgradeCost, storageUpgradeMaterials, storageUsed,
+  allGoals, CONTENT, festivalPhaseRemainingMs, goalReady, gondolaFilledCount, isGondolaFull, isMineReady, levelProgress,
+  mineMissingCost, sledDogBonusFactor, storageFree, storageOf, storageUpgradeCost, storageUpgradeMaterials, storageUsed,
   type Command, type CommandResult, type GameState, type StorageKind
 } from '../../core';
 import type { HudMenuKind } from './hud';
@@ -803,7 +803,7 @@ export class HudMenus {
           <button type="button" class="ob-btn ${gridOn ? 'gruen' : ''}" data-toggle-grid>${gridOn ? 'An' : 'Aus'}</button>
         </div>
         <div class="hm-stats">
-          <span>Stufe ${state.level}</span> · <span>Landstücke: ${state.ownedPlots.length}</span> · <span>Objekte: ${state.objects.length}</span>${state.stats.gondolaSent > 0 ? ` · <span>Bergbahn: ${state.stats.gondolaSent}</span>` : ''}${state.stats.villagerDeals > 0 ? ` · <span>Hof-Besuche: ${state.stats.villagerDeals}</span>` : ''}
+          <span>Stufe ${state.level}${levelProgress(state.xp).nextXp === null ? ' (Meister)' : ''}</span> · <span>Landstücke: ${state.ownedPlots.length}</span> · <span>Objekte: ${state.objects.length}</span>${state.stats.gondolaSent > 0 ? ` · <span>Bergbahn: ${state.stats.gondolaSent}</span>` : ''}${state.stats.villagerDeals > 0 ? ` · <span>Hof-Besuche: ${state.stats.villagerDeals}</span>` : ''}
         </div>
       </div>`;
 

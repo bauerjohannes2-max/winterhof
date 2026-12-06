@@ -95,7 +95,8 @@ function repair(s: GameState, nowMs: number): GameState {
   };
   out.coins = Math.max(0, Math.floor(Number(out.coins) || 0));
   out.xp = Math.max(0, Math.floor(Number(out.xp) || 0));
-  out.level = Math.max(out.level || 1, levelForXp(out.xp));
+  const maxLevel = CONTENT.levels[CONTENT.levels.length - 1]?.level ?? 20;
+  out.level = Math.min(maxLevel, Math.max(out.level || 1, levelForXp(out.xp)));
   out.clockMaxMs = Math.max(out.clockMaxMs || 0, 0);
   return out;
 }

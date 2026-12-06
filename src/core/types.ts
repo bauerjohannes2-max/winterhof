@@ -137,6 +137,7 @@ export interface LevelDef {
   level: number;
   xpNeeded: number;
   coinBonus: number;
+  unlockText?: string;
 }
 
 export type Condition =

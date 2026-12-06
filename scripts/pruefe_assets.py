@@ -34,8 +34,9 @@ CONTENT = ROOT / 'src' / 'content' / 'winterhof.json'
 QA = ROOT / 'docs' / 'qa'
 MAX_BOTTOM_EMPTY = 0.04
 # Objekte, die ihre ganze Grundfläche füllen: Bildbreite muss zur Raute passen
-FILLS_FOOTPRINT = {'building', 'landmark', 'field', 'pen'}
+FILLS_FOOTPRINT = {'building', 'field', 'pen'}
 WIDTH_RANGE = (0.85, 1.15)
+LANDMARK_WIDTH_RANGE = (0.70, 1.15)
 
 
 def alpha_bbox(img):
@@ -46,6 +47,9 @@ def check(content):
     art, sizes = content['art'], content['sizes']
     min_px = art.get('minSourcePxPerWorldPx', 1.6)
     tile = art['tilePx']
+    chalet_sp = art['sprites'].get('winter_chalet')
+    chalet_sz = sizes.get('chalet')
+    chalet_top = (chalet_sz['heightTiles'] * chalet_sp['anchorY']) if (chalet_sz and chalet_sp) else None
     results = {}
     for key, sp in art['sprites'].items():
         red, yellow = [], []
@@ -70,11 +74,18 @@ def check(content):
             px_per_world = img.height / (h * tile)
             if px_per_world < min_px:
                 yellow.append(f'Auflösung {px_per_world:.2f} px/Weltpunkt (min. {min_px})')
-            if sz['group'] in FILLS_FOOTPRINT and 'w' in sz:
+            if (sz['group'] in FILLS_FOOTPRINT or sz['group'] == 'landmark') and 'w' in sz:
                 width_tiles = (bbox[2] - bbox[0]) / img.height * h          # Bildbreite bei Zielhöhe, nie verzerrt
                 ratio = width_tiles / ((sz['w'] + sz['h']) / 2)
-                if not (WIDTH_RANGE[0] <= ratio <= WIDTH_RANGE[1]):
-                    yellow.append(f'Breite {ratio:.0%} der Grundfläche {sz["w"]}×{sz["h"]} (Soll 85–115 %) – neues Bild nötig')
+                lo, hi = LANDMARK_WIDTH_RANGE if sz['group'] == 'landmark' else WIDTH_RANGE
+                if not (lo <= ratio <= hi):
+                    yellow.append(f'Breite {ratio:.0%} der Grundfläche {sz["w"]}×{sz["h"]} (Soll {int(lo*100)}–{int(hi*100)} %) – neues Bild nötig')
+            if chalet_top is not None and sp.get('size') != 'chalet':
+                top = h * sp['anchorY']
+                if sz['group'] in {'building', 'deco', 'obstacle', 'prop'} and top > chalet_top * 1.02:
+                    yellow.append(f'Maßstab: ragt über das Haupthaus hinaus (TOP {top:.2f} vs. Chalet {chalet_top:.2f})')
+                elif sz['group'] == 'landmark' and top > chalet_top * 1.12:
+                    yellow.append(f'Maßstab: Wahrzeichen viel höher als das Haupthaus (TOP {top:.2f} vs. Chalet {chalet_top:.2f})')
         results[key] = {'red': red, 'yellow': yellow}
     return results
 

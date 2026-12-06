@@ -2479,8 +2479,8 @@
       "capacity": 6,
       "levels": [
         7,
-        14,
-        21
+        13,
+        19
       ],
       "costs": [
         700,
@@ -2495,8 +2495,8 @@
       "capacity": 6,
       "levels": [
         11,
-        18,
-        25
+        15,
+        19
       ],
       "costs": [
         1000,
@@ -2511,8 +2511,8 @@
       "capacity": 6,
       "levels": [
         14,
-        21,
-        28
+        17,
+        20
       ],
       "costs": [
         1400,
@@ -2527,8 +2527,8 @@
       "capacity": 6,
       "levels": [
         18,
-        24,
-        29
+        19,
+        20
       ],
       "costs": [
         2000,
@@ -3495,77 +3495,7 @@
       "xpNeeded": 93670,
       "coinBonus": 110,
       "treeStage": 3,
-      "unlockText": "Freigeschaltet: Weihnachtsmarkt-Fest (Fest-Sterne, Marktbuden & Wahrzeichen-Platz)."
-    },
-    {
-      "level": 21,
-      "xpNeeded": 110110,
-      "coinBonus": 115,
-      "treeStage": 3,
-      "unlockText": "Stufe 21 erreicht."
-    },
-    {
-      "level": 22,
-      "xpNeeded": 128420,
-      "coinBonus": 120,
-      "treeStage": 3,
-      "unlockText": "Stufe 22 erreicht."
-    },
-    {
-      "level": 23,
-      "xpNeeded": 148730,
-      "coinBonus": 125,
-      "treeStage": 3,
-      "unlockText": "Stufe 23 erreicht."
-    },
-    {
-      "level": 24,
-      "xpNeeded": 171140,
-      "coinBonus": 130,
-      "treeStage": 3,
-      "unlockText": "Stufe 24 erreicht."
-    },
-    {
-      "level": 25,
-      "xpNeeded": 195770,
-      "coinBonus": 135,
-      "treeStage": 3,
-      "unlockText": "Stufe 25 erreicht."
-    },
-    {
-      "level": 26,
-      "xpNeeded": 222730,
-      "coinBonus": 140,
-      "treeStage": 3,
-      "unlockText": "Stufe 26 erreicht."
-    },
-    {
-      "level": 27,
-      "xpNeeded": 252140,
-      "coinBonus": 145,
-      "treeStage": 3,
-      "unlockText": "Stufe 27 erreicht."
-    },
-    {
-      "level": 28,
-      "xpNeeded": 284110,
-      "coinBonus": 150,
-      "treeStage": 3,
-      "unlockText": "Stufe 28 erreicht."
-    },
-    {
-      "level": 29,
-      "xpNeeded": 318770,
-      "coinBonus": 155,
-      "treeStage": 3,
-      "unlockText": "Stufe 29 erreicht."
-    },
-    {
-      "level": 30,
-      "xpNeeded": 356230,
-      "coinBonus": 160,
-      "treeStage": 3,
-      "unlockText": "Stufe 30 erreicht."
+      "unlockText": "Weihnachtsmarkt-Fest freigeschaltet! Du hast alle 20 Stufen gemeistert – das Fest kehrt alle 7 Tage zurück."
     }
   ],
   "npcs": [
@@ -4063,7 +3993,7 @@
       "group": "landmark",
       "w": 2,
       "h": 2,
-      "heightTiles": 2.9
+      "heightTiles": 2.15
     },
     "wishlistBoard": {
       "group": "prop",
@@ -4183,7 +4113,7 @@
       "group": "deco",
       "w": 2,
       "h": 2,
-      "heightTiles": 2.4
+      "heightTiles": 1.85
     },
     "snowman": {
       "group": "deco",
@@ -4195,7 +4125,7 @@
       "group": "deco",
       "w": 1,
       "h": 1,
-      "heightTiles": 1.4
+      "heightTiles": 1.2
     },
     "giftpile": {
       "group": "deco",
@@ -4213,7 +4143,7 @@
       "group": "deco",
       "w": 1,
       "h": 1,
-      "heightTiles": 1.6
+      "heightTiles": 1.3
     },
     "bench": {
       "group": "deco",
@@ -4231,13 +4161,13 @@
       "group": "deco",
       "w": 2,
       "h": 1,
-      "heightTiles": 1.7
+      "heightTiles": 1.45
     },
     "giant_candle": {
       "group": "deco",
       "w": 1,
       "h": 1,
-      "heightTiles": 1.5
+      "heightTiles": 1.25
     },
     "nativity_scene": {
       "group": "deco",
@@ -4249,7 +4179,7 @@
       "group": "deco",
       "w": 2,
       "h": 2,
-      "heightTiles": 2.5
+      "heightTiles": 2.1
     },
     "market_stall": {
       "group": "deco",

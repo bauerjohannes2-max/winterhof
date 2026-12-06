@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CONTENT, GameSession, advanceTime, animalCount, applyCommand, canPlace, createNewGame, deserialize, fieldGrowth, getObject,
-  terrainMap, isFieldReady, serialize, storageUsed, storageUpgradeMaterials, unlockedCrops, validateContent, validateLayout,
+  terrainMap, isFieldReady, levelProgress, serialize, storageUsed, storageUpgradeMaterials, unlockedCrops, validateContent, validateLayout,
   type Command, type GameState
 } from '../../src/core';
 
@@ -189,7 +189,7 @@ describe('Tiere im Gehege (Entsch. 44, 45, 48)', () => {
     expect(before - s.coins).toBe(def.costs[1]);
     expect(s.objects.filter((o) => o.kind === 'pen' && o.type === 'chicken_pen').length).toBe(2);
     expect(err(s, { type: 'buyPen', penType: 'chicken_pen', ...at })).toBe('locked');   // 3. Gehege erst ab levels[2]
-    s = { ...s, level: 30 };
+    s = { ...s, level: def.levels[2]! };
     expect(err(s, { type: 'buyPen', penType: 'chicken_pen', ...at })).toBe('blocked');  // Platz belegt
     const third = spot(s, 3, 3)!;
     s = ok(s, { type: 'buyPen', penType: 'chicken_pen', ...third });
@@ -527,5 +527,17 @@ describe('Inhaltsplan', () => {
       ...Object.values(CONTENT.map.plots.levels)
     );
     for (let l = 2; l <= 19; l++) expect(unlocks.includes(l), `Stufe ${l} ohne Neuheit`).toBe(true);
+  });
+
+  it('Version 1.0 endet sauber bei Maximalstufe 20 und behält XP über Stufe 20', () => {
+    expect(CONTENT.levels.map((l) => l.level)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+    expect(levelProgress(400_000)).toEqual({ level: 20, progress: 1, nextXp: null });
+
+    const raw = JSON.parse(serialize(createNewGame(T0))) as Record<string, unknown>;
+    raw.level = 25;
+    raw.xp = 400_000;
+    const loaded = deserialize(JSON.stringify(raw), T0);
+    expect(loaded.state.level).toBe(20);
+    expect(loaded.state.xp).toBe(400_000);
   });
 });

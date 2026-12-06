@@ -170,6 +170,29 @@ export function validateContent(c: ContentPack = CONTENT): string[] {
   for (let i = 1; i < c.levels.length; i++) {
     if (c.levels[i]!.xpNeeded <= c.levels[i - 1]!.xpNeeded) errs.push(`Level ${i + 1}: XP nicht steigend`);
   }
+  const maxLevel = c.levels[c.levels.length - 1]?.level ?? 0;
+  if (maxLevel < 1) {
+    errs.push('levels: mindestens eine Stufe nötig');
+  } else {
+    const checkUnlock = (label: string, lvl: number | undefined) => {
+      if (lvl !== undefined && lvl > maxLevel) errs.push(`${label}: unlockLevel ${lvl} > maxLevel ${maxLevel}`);
+    };
+    for (const [id, it] of Object.entries(c.items)) checkUnlock(`Ware ${id}`, it.unlockLevel);
+    for (const [id, a] of Object.entries(c.animals)) checkUnlock(`Tier ${id}`, a.unlockLevel);
+    for (const [id, p] of Object.entries(c.pens)) {
+      for (const l of p.levels) if (l > maxLevel) errs.push(`Gehege ${id}: Stufe ${l} > maxLevel ${maxLevel}`);
+    }
+    for (const [id, s] of Object.entries(c.stations)) checkUnlock(`Station ${id}`, s.unlockLevel);
+    for (const [id, d] of Object.entries(c.decorations)) checkUnlock(`Deko ${id}`, d.unlockLevel);
+    checkUnlock('Feld', c.field.unlockLevel);
+    checkUnlock('Bergbahn', c.gondola.unlockLevel);
+    checkUnlock('Sternsee', c.fishing.unlockLevel);
+    checkUnlock('Schneestollen', c.mine.unlockLevel);
+    checkUnlock('Fest', c.festival.unlockLevel);
+    for (const [plotKey, lvl] of Object.entries(c.map.plots.levels)) {
+      if (lvl > maxLevel) errs.push(`Landstück ${plotKey}: Stufe ${lvl} > maxLevel ${maxLevel}`);
+    }
+  }
   // Produkt darf nicht mehr wert sein als sein Rohwert * 3 und nicht weniger als Rohwert (Wirtschafts-Leitplanke)
   for (const it of Object.values(c.items)) {
     if (it.category !== 'crafted' || !it.ingredients) continue;
