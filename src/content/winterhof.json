@@ -3958,13 +3958,13 @@
       "group": "building",
       "w": 2,
       "h": 2,
-      "heightTiles": 1.5
+      "heightTiles": 1.85
     },
     "almond_hut": {
       "group": "building",
       "w": 2,
       "h": 2,
-      "heightTiles": 1.5
+      "heightTiles": 1.98
     },
     "wichtel_post": {
       "group": "building",
@@ -4628,13 +4628,13 @@
       "apple_stand": {
         "file": "apple_stand.png",
         "size": "apple_stand",
-        "anchorY": 0.653,
+        "anchorY": 0.72,
         "shadow": "kontakt"
       },
       "almond_hut": {
         "file": "almond_hut.png",
         "size": "almond_hut",
-        "anchorY": 0.653,
+        "anchorY": 0.69,
         "shadow": "kontakt"
       },
       "wreath_shop": {
@@ -4676,13 +4676,13 @@
       "bell_foundry": {
         "file": "bell_foundry.png",
         "size": "bell_foundry",
-        "anchorY": 0.723,
+        "anchorY": 0.72,
         "shadow": "kontakt"
       },
       "pen_chicken": {
         "file": "pen_chicken.png",
         "size": "chicken_pen",
-        "anchorY": 0.591,
+        "anchorY": 0.6,
         "shadow": "kontakt"
       },
       "pen_owl": {
