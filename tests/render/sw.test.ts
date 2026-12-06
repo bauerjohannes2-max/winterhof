@@ -10,6 +10,7 @@ function makeTempDist(): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wh-sw-test-'));
   temps.push(dir);
   fs.mkdirSync(path.join(dir, 'assets', 'gen', 'spiel'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'assets', 'ui'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), '<html></html>');
   fs.writeFileSync(path.join(dir, 'manifest.json'), '{}');
   fs.writeFileSync(path.join(dir, 'assets', 'app-abc123.js'), '// js');
@@ -17,6 +18,8 @@ function makeTempDist(): string {
   fs.writeFileSync(path.join(dir, 'assets', 'splash_art.webp'), 'webp');
   fs.writeFileSync(path.join(dir, 'assets', 'icon-180.png'), 'png');
   fs.writeFileSync(path.join(dir, 'assets', 'icon-512.png'), 'png');
+  fs.writeFileSync(path.join(dir, 'assets', 'ui', 'btn_green.png'), 'png');
+  fs.writeFileSync(path.join(dir, 'assets', 'ui', 'hud_pill_9slice.png'), 'png');
 
   const manifest = {
     bundles: [
@@ -81,6 +84,8 @@ describe('Service Worker Generator (Baustein 14)', () => {
     expect(data.coreUrls).toContain('./index.html');
     expect(data.coreUrls).toContain('./manifest.json');
     expect(data.coreUrls).toContain('./assets/splash_art.webp');
+    expect(data.coreUrls).toContain('./assets/ui/btn_green.png');
+    expect(data.coreUrls).toContain('./assets/ui/hud_pill_9slice.png');
     expect(data.coreUrls).toContain('./assets/app-abc123.js');
     expect(data.coreUrls).toContain('./assets/app-abc123.css');
     expect(data.coreUrls).toContain('./assets/gen/manifest.json?v=b14test');

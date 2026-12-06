@@ -7,7 +7,6 @@
 import {
   CONTENT, goalReady, isFieldReady, type FieldObject, type GameState, type StationObject
 } from '../../core';
-import { crossIconSvg } from './uiIcons';
 
 export type GuideTarget = 'ripe_field' | 'empty_field' | 'pen_chicken' | 'bakery' | 'open_ziele' | 'open_auftraege';
 
@@ -230,7 +229,7 @@ export class StartGuideView {
             <span class="sh-hint">${step.hint}</span>
           </span>
         </button>
-        <button type="button" class="sh-zu" data-sh-zu aria-label="Starthilfe ausblenden">${crossIconSvg(14)}</button>`;
+        <button type="button" class="sh-zu" data-sh-zu aria-label="Starthilfe ausblenden"></button>`;
     }
     this.root.hidden = this.suppressed || this.dismissed;
   }

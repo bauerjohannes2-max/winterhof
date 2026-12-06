@@ -6,7 +6,7 @@
 import {
   CONTENT, craftSeconds, type GameState, type StationObject
 } from '../../core';
-import { clockIconSvg, coinIconSvg, crossIconSvg, moveIconSvg, spriteThumbnailUrl, bakeryIconSvg } from './uiIcons';
+import { clockIconSvg, coinIconSvg, moveIconSvg, spriteThumbnailUrl, bakeryIconSvg } from './uiIcons';
 
 export interface StationRecipeIngredient {
   readonly id: string;
@@ -235,7 +235,7 @@ export class StationPanel {
       <div class="st-titel-wrap">${iconHtml}<div><div class="ob-titel">${def.name}</div><div class="ob-status">${st.queue.length}/${def.queueSlots} in Arbeit · ${readyCount} fertig</div></div></div>
       ${collectBtn}
       <button type="button" class="ob-btn" data-st-move aria-label="Verschieben">${moveIconSvg(20)}<span class="ob-sub">Schieben</span></button>
-      <button type="button" class="hm-zu" data-st-zu aria-label="Schließen">${crossIconSvg(20)}</button>
+      <button type="button" class="hm-zu" data-st-zu aria-label="Schließen"></button>
     </div>
     ${this.feedbackMsg ? `<div class="hm-meldung">${this.feedbackMsg}</div>` : ''}
     <div class="st-schlange">${slotsHtml.join('')}</div>

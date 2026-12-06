@@ -7,7 +7,7 @@ import {
   CONTENT, nextPlotPrice, plotStatus, terrainMap,
   type GameState, type Plot, type PlotStatus
 } from '../../core';
-import { coinIconSvg, crossIconSvg, landPlotIconSvg } from './uiIcons';
+import { coinIconSvg, landPlotIconSvg } from './uiIcons';
 
 export interface PlotMaterialNeed {
   readonly id: string;
@@ -132,7 +132,7 @@ export class PlotBar {
       </div>
       <div class="ob-tasten">
         ${actionHtml}
-        <button type="button" class="hm-zu" data-plot-zu aria-label="Schließen">${crossIconSvg(20)}</button>
+        <button type="button" class="hm-zu" data-plot-zu aria-label="Schließen"></button>
       </div>
     </div>`;
 

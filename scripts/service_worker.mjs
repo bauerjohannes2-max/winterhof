@@ -66,6 +66,15 @@ export function collectBundleData(distDir, buildId) {
     }
   }
 
+  const uiDir = path.join(distDir, 'assets', 'ui');
+  if (fs.existsSync(uiDir)) {
+    for (const entry of fs.readdirSync(uiDir, { withFileTypes: true })) {
+      if (entry.isFile() && /\.(webp|png)$/i.test(entry.name)) {
+        coreSet.add(`./assets/ui/${entry.name}`);
+      }
+    }
+  }
+
   const genDir = path.join(distDir, 'assets', 'gen');
   const manifestPath = path.join(genDir, 'manifest.json');
   const qualityAssets = { '1': [], '2': [] };

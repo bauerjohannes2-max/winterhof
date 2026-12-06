@@ -258,7 +258,9 @@ test('Weihnachtsmarkt-Fest (Stufe 20): Tabs einzeilig, Aufgabe liefern & Fest-De
       tasksDone: 0,
       tasks: [
         { id: 'ft_e2e_1', booth: 'gluhwein', lines: [{ item: 'wheat', qty: 3 }], stars: 3, coins: 24, xp: 15, availableAt: Date.now() - 1000 },
-        { id: 'ft_e2e_2', booth: 'lebkuchen', lines: [{ item: 'berries', qty: 3 }], stars: 2, coins: 22, xp: 14, availableAt: Date.now() - 1000 }
+        { id: 'ft_e2e_2', booth: 'lebkuchen', lines: [{ item: 'berries', qty: 3 }], stars: 2, coins: 22, xp: 14, availableAt: Date.now() - 1000 },
+        { id: 'ft_e2e_3', booth: 'spielzeug', lines: [{ item: 'cinnamon', qty: 9 }], stars: 5, coins: 40, xp: 25, availableAt: Date.now() - 1000 },
+        { id: 'ft_e2e_4', booth: 'sterne', lines: [{ item: 'spices', qty: 9 }], stars: 5, coins: 44, xp: 28, availableAt: Date.now() - 1000 }
       ],
       claimedRewards: []
     };

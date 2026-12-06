@@ -12,7 +12,7 @@ import {
 } from '../../core';
 import type { HudMenuKind } from './hud';
 import {
-  barnIconSvg, coinIconSvg, crossIconSvg, festivalIconSvg, fishingIconSvg, gondolaIconSvg, mineIconSvg,
+  barnIconSvg, coinIconSvg, festivalIconSvg, fishingIconSvg, gondolaIconSvg, mineIconSvg,
   ordersIconSvg, settingsIconSvg, siloIconSvg, spriteThumbnailUrl, starLevelIconSvg, visitorIconSvg
 } from './uiIcons';
 
@@ -154,7 +154,7 @@ export class HudMenus {
     return `<div class="hm-kopf">
       <div class="hm-titel">${iconHtml}<span>${title}</span></div>
       ${tabsHtml}
-      <button type="button" class="hm-zu" data-hm-zu aria-label="Menü schließen">${crossIconSvg(20)}</button>
+      <button type="button" class="hm-zu" data-hm-zu aria-label="Menü schließen"></button>
     </div>
     ${this.feedbackMsg ? `<div class="hm-meldung">${this.feedbackMsg}</div>` : ''}`;
   }

@@ -6,7 +6,7 @@
 import { CONTENT, countObjects, decoPrice, nextPen, type GameState } from '../../core';
 import type { PlaceTarget } from './placementController';
 import {
-  buildMedallionIconSvg, coinIconSvg, crossIconSvg, pathTileIconSvg, spriteThumbnailUrl
+  buildMedallionIconSvg, coinIconSvg, pathTileIconSvg, spriteThumbnailUrl
 } from './uiIcons';
 
 export interface BuildDrawerCallbacks {
@@ -186,7 +186,7 @@ export class BuildDrawer {
         <button type="button" class="bd-tab${this.tab === 'deco' ? ' aktiv' : ''}" data-bd-tab="deco">Deko &amp; Wege</button>
       </div>
       <div class="bd-muenzen">${state.coins} ${coinIconSvg(15)}</div>
-      <button type="button" class="bd-zu" data-bd-zu aria-label="Bau-Schublade schließen">${crossIconSvg(18)}</button>
+      <button type="button" class="bd-zu" data-bd-zu aria-label="Bau-Schublade schließen"></button>
     </div>
     <div class="bd-liste">
       ${cards.length === 0

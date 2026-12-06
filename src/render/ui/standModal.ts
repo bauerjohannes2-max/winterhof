@@ -4,7 +4,7 @@
 // Silo/Scheune mit Wunschpreis einstellen & verdiente Münzen abholen.
 // ============================================================================
 import { CONTENT, type GameState } from '../../core';
-import { clockIconSvg, coinIconSvg, crossIconSvg, standIconSvg } from './uiIcons';
+import { clockIconSvg, coinIconSvg, standIconSvg } from './uiIcons';
 
 /** Berechnet 3 gültige Preisstufen [Normal, Gut, Höchstpreis] im erlaubten Rahmen 1..maxPrice. */
 export function standPriceOptions(itemId: string, qty: number): [number, number, number] {
@@ -116,7 +116,7 @@ export class StandModal {
 
     const head = `<div class="hm-kopf">
       <div class="hm-titel">${standIconSvg(26)}<span>Hofladen</span></div>
-      <button type="button" class="hm-zu" data-hl-zu aria-label="Hofladen schließen">${crossIconSvg(20)}</button>
+      <button type="button" class="hm-zu" data-hl-zu aria-label="Hofladen schließen"></button>
     </div>
     ${this.feedbackMsg ? `<div class="hm-meldung">${this.feedbackMsg}</div>` : ''}`;
 
