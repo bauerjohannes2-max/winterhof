@@ -4149,7 +4149,7 @@
       "group": "deco",
       "w": 2,
       "h": 1,
-      "heightTiles": 0.7
+      "heightTiles": 0.82
     },
     "lightarch": {
       "group": "deco",
@@ -4167,7 +4167,7 @@
       "group": "deco",
       "w": 1,
       "h": 1,
-      "heightTiles": 1.25
+      "heightTiles": 0.98
     },
     "nativity_scene": {
       "group": "deco",
@@ -4748,7 +4748,7 @@
       "deco_bench": {
         "file": "deco_bench.png",
         "size": "bench",
-        "anchorY": 0.58,
+        "anchorY": 0.66,
         "shadow": "fleck"
       },
       "deco_lightarch": {
@@ -4766,7 +4766,7 @@
       "deco_giant_candle": {
         "file": "deco_giant_candle.png",
         "size": "giant_candle",
-        "anchorY": 0.88,
+        "anchorY": 0.78,
         "shadow": "fleck"
       },
       "deco_nativity_scene": {
