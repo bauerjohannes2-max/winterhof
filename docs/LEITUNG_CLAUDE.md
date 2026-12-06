@@ -7,7 +7,7 @@
 - **Hannes:** entscheidet, testet, gibt Live-Freigabe.
 
 ## Wer arbeitet gerade
-- Gemini (Antigravity) – Baustein 25 selbst abgenommen (06.12.2026); prüft als Nächstes Bild-Kontingent für Baustein 24. Claude ruht.
+- frei – Baustein 25 (UI-Feinschliff & 60-Sekunden-Starthilfe) auf `test` abgeschlossen (06.12.2026, Entsch. 102); Baustein 24 (handgemalte AAA-Buttons) & Grafik-Runde Teil 3c warten auf Bild-Kontingent-Reset (~15:32 Uhr). Claude ruht.
 
 ## Entscheidungen (Hannes, 23.11.2026)
 1. Offline-Spiel, aber server-fähig gebaut (Befehle + reiner Logik-Kern).
