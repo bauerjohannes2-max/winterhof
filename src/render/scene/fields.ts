@@ -11,12 +11,18 @@ import {
 import { gridAreaBounds, gridToWorld, TILE_H, TILE_W, worldToGrid, type Point, type Rect } from './iso';
 import { isVisibleInView, placement, spriteDefs } from './objects';
 
-const CROP_ANCHOR_Y = 0.84;
-const STAGE_HEIGHT_TILES: Record<CropStage, number> = {
-  0: 0.17,
-  1: 0.25,
-  2: 0.33,
-  3: 0.42
+const CROP_ANCHOR_Y = 0.80;
+const STAGE_WIDTH_TILES: Record<CropStage, number> = {
+  0: 0.38,
+  1: 0.45,
+  2: 0.53,
+  3: 0.62
+};
+const STAGE_MAX_HEIGHT_TILES: Record<CropStage, number> = {
+  0: 0.34,
+  1: 0.42,
+  2: 0.48,
+  3: 0.56
 };
 /** Nachsicht nach oben für reife Ähren/Büsche beim Antippen */
 const CANOPY_TOLERANCE_TILES = 0.22;
@@ -93,7 +99,13 @@ interface FieldVisual {
   culled: boolean;
 }
 
-const FURROW_GRID = [0.22, 0.50, 0.78] as const;
+const QUINCUNX_SLOTS: readonly [number, number][] = [
+  [0.28, 0.28],
+  [0.27, 0.71],
+  [0.50, 0.50],
+  [0.73, 0.29],
+  [0.72, 0.72]
+];
 
 function hash2(a: number, b: number): number {
   const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453123;
@@ -231,7 +243,7 @@ export class FieldView {
       v.cropWrap.position.set(v.baseX + ox, v.baseY);
       v.cropWrap.scale.set(sx, sy);
 
-      const swayAmp = v.stage === 3 ? 0.052 * this.ambientWeight : 0;
+      const swayAmp = v.stage === 3 ? 0.045 * this.ambientWeight : 0;
       for (const t of v.tufts) {
         t.sprite.rotation = swayAmp > 0 ? Math.sin(this.clock * 2.15 + t.phase) * swayAmp : 0;
         t.sprite.scale.set(t.baseScaleX, t.baseScaleY);
@@ -281,26 +293,29 @@ export class FieldView {
     const key = cropTextureKey(v.crop, stage);
     const tex = Texture.from(key);
     const fp = footprintOf(f);
-    const baseH = STAGE_HEIGHT_TILES[stage] * TILE_W;
+    const baseW = STAGE_WIDTH_TILES[stage] * TILE_W;
+    const maxBaseH = STAGE_MAX_HEIGHT_TILES[stage] * TILE_W;
 
     const slots: { u: number; v: number; r1: number; r2: number }[] = [];
-    for (let iy = 0; iy < FURROW_GRID.length; iy++) {
-      const baseV = FURROW_GRID[iy] ?? 0.5;
-      for (let ix = 0; ix < FURROW_GRID.length; ix++) {
-        const baseU = FURROW_GRID[ix] ?? 0.5;
-        const r1 = hash2(f.gx * 13 + ix, f.gy * 17 + iy);
-        const r2 = hash2(f.gx * 29 + ix, f.gy * 31 + iy);
-        const u = baseU + (r1 - 0.5) * 0.045;
-        const vv = baseV + (r2 - 0.5) * 0.045;
-        slots.push({ u, v: vv, r1, r2 });
-      }
+    for (let i = 0; i < QUINCUNX_SLOTS.length; i++) {
+      const slot = QUINCUNX_SLOTS[i];
+      if (!slot) continue;
+      const [baseU, baseV] = slot;
+      const r1 = hash2(f.gx * 13 + i, f.gy * 17 + i);
+      const r2 = hash2(f.gx * 29 + i, f.gy * 31 + i);
+      const u = baseU + (r1 - 0.5) * 0.07;
+      const vv = baseV + (r2 - 0.5) * 0.07;
+      slots.push({ u, v: vv, r1, r2 });
     }
     slots.sort((a, b) => (a.u + a.v) - (b.u + b.v));
 
     for (const sl of slots) {
       const worldPos = gridToWorld(f.gx + sl.u * fp.w, f.gy + sl.v * fp.h);
       const s = new Sprite({ texture: tex, anchor: { x: 0.5, y: CROP_ANCHOR_Y } });
-      const h = baseH * (0.90 + sl.r1 * 0.22);
+      const scaleVar = 0.93 + sl.r1 * 0.15;
+      const targetW = baseW * scaleVar;
+      const naturalH = (tex.orig.height / tex.orig.width) * targetW;
+      const h = Math.min(naturalH, maxBaseH * scaleVar);
       const w = (tex.orig.width / tex.orig.height) * h;
       s.width = w;
       s.height = h;

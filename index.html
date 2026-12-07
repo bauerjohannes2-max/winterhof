@@ -161,19 +161,29 @@
     }
     .fw-karte::-webkit-scrollbar { display: none; }
     .fw-btn {
-      flex: 0 0 auto; min-width: 60px; min-height: 58px;
-      padding: 7px 14px 10px; box-sizing: border-box;
+      flex: 0 0 auto; min-width: 60px; min-height: 56px;
+      padding: 6px 12px 9px; box-sizing: border-box;
       border: 0 solid transparent; background: transparent; box-shadow: none;
       border-image: url("./assets/ui/btn_wood.png") 26 32 30 32 fill / 12px 14px 14px 14px stretch;
       filter: drop-shadow(0 3px 5px rgba(24, 10, 2, 0.34));
       color: #fff8e7; font-weight: 900; text-shadow: 0 1.5px 0 var(--holz-rand);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    }
+    .fw-btn[data-tool="saat"] {
+      min-width: 78px; min-height: 82px; padding: 5px 9px 10px; gap: 2px;
     }
     .fw-btn[data-tool="sichel"] {
-      flex-direction: row; gap: 8px; padding: 8px 17px 11px;
+      flex-direction: row; gap: 8px; min-height: 58px; padding: 8px 18px 11px; font-size: 14px;
       border-image: url("./assets/ui/btn_gold.png") 26 30 30 30 fill / 12px 14px 14px 14px stretch;
       color: var(--tinte); text-shadow: 0 1px 0 rgba(255, 250, 210, 0.72);
     }
+    .fw-crop-wrap {
+      width: 44px; height: 42px; border-radius: 50%; flex-shrink: 0;
+      background: radial-gradient(circle, rgba(255, 250, 224, 0.94) 25%, rgba(255, 232, 168, 0.45) 72%, rgba(255, 220, 140, 0) 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .fw-crop-img { width: 40px; height: 40px; object-fit: contain; display: block; filter: drop-shadow(0 2px 2px rgba(32, 12, 2, 0.45)); }
+    .wh-tool-img { object-fit: contain; display: block; filter: drop-shadow(0 2px 3px rgba(40, 16, 2, 0.4)); }
     .fw-btn.knapp { opacity: 0.66; filter: saturate(0.75) drop-shadow(0 2px 3px rgba(24, 10, 2, 0.25)); }
     .fw-name { font-size: 11px; font-weight: 900; line-height: 1.1; white-space: nowrap; }
     .fw-meta { font-size: 10px; font-weight: 800; opacity: 0.94; white-space: nowrap; }

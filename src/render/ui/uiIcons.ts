@@ -132,7 +132,12 @@ export function crossIconSvg(size = 22): string {
   </svg>`;
 }
 
-/** Geschwungene glänzende Ernte-Sichel mit gedrechseltem Holzgriff. */
+/** Handgemalte 3D-Erntesichel (assets/ui/icon_sickle.png). */
+export function sickleImgHtml(size = 34): string {
+  return `<img class="wh-tool-img" src="./assets/ui/icon_sickle.png" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`;
+}
+
+/** Geschwungene glänzende Ernte-Sichel mit gedrechseltem Holzgriff (Fallback-Vektor). */
 export function sickleIconSvg(size = 30): string {
   return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
     <path d="M7.5 29.5 L14.5 21.5" stroke="#3a1906" stroke-width="7.5" stroke-linecap="round"/>
@@ -287,15 +292,14 @@ export function pathTileIconSvg(decoType: string): string {
 }
 
 /**
- * Schneidet einmalig ein scharfes 64×64-Vorschaubild direkt aus dem geladenen PixiJS-Atlas aus.
+ * Schneidet einmalig ein scharfes 64×64-Vorschaubild direkt aus einem geladenen PixiJS-Atlas aus.
  * Berücksichtigt `frame`, `source.resolution` und `rotate === 2` (90°-Atlas-Drehung).
  */
-export function spriteThumbnailUrl(type: string): string | null {
-  if (THUMB_CACHE.has(type)) return THUMB_CACHE.get(type) ?? null;
+function renderTextureThumbnail(key: string, cacheKey: string, pad = THUMB_PAD): string | null {
+  if (THUMB_CACHE.has(cacheKey)) return THUMB_CACHE.get(cacheKey) ?? null;
 
-  const key = type === 'field' ? 'snow_field_plot' : spriteFor(type);
   if (!key || typeof document === 'undefined') {
-    THUMB_CACHE.set(type, null);
+    THUMB_CACHE.set(cacheKey, null);
     return null;
   }
 
@@ -304,7 +308,7 @@ export function spriteThumbnailUrl(type: string): string | null {
     const src = tex.source as unknown as { resource?: unknown; resolution?: number };
     const res = src?.resource;
     if (!res) {
-      THUMB_CACHE.set(type, null);
+      THUMB_CACHE.set(cacheKey, null);
       return null;
     }
 
@@ -317,7 +321,7 @@ export function spriteThumbnailUrl(type: string): string | null {
     const visW = tex.orig.width;
     const visH = tex.orig.height;
     if (!(fw > 0) || !(fh > 0) || !(visW > 0) || !(visH > 0)) {
-      THUMB_CACHE.set(type, null);
+      THUMB_CACHE.set(cacheKey, null);
       return null;
     }
 
@@ -326,11 +330,11 @@ export function spriteThumbnailUrl(type: string): string | null {
     canvas.height = THUMB_SIZE;
     const ctx = canvas.getContext('2d');
     if (!ctx) {
-      THUMB_CACHE.set(type, null);
+      THUMB_CACHE.set(cacheKey, null);
       return null;
     }
 
-    const avail = THUMB_SIZE - THUMB_PAD * 2;
+    const avail = THUMB_SIZE - pad * 2;
     const scale = Math.min(avail / visW, avail / visH);
     const drawW = visW * scale;
     const drawH = visH * scale;
@@ -358,10 +362,26 @@ export function spriteThumbnailUrl(type: string): string | null {
     }
 
     const url = canvas.toDataURL('image/png');
-    THUMB_CACHE.set(type, url);
+    THUMB_CACHE.set(cacheKey, url);
     return url;
   } catch {
+    THUMB_CACHE.set(cacheKey, null);
+    return null;
+  }
+}
+
+/** Schneidet einmalig ein 64×64-Objekt-Vorschaubild aus dem geladenen PixiJS-Atlas aus. */
+export function spriteThumbnailUrl(type: string): string | null {
+  const key = type === 'field' ? 'snow_field_plot' : spriteFor(type);
+  if (!key) {
     THUMB_CACHE.set(type, null);
     return null;
   }
+  return renderTextureThumbnail(key, type);
+}
+
+/** Schneidet einmalig das reife Pflanzen-Thumbnail einer Feldfrucht (`feld_<crop>_3`) aus dem `felder`-Atlas aus. */
+export function cropThumbnailUrl(cropId: string): string | null {
+  if (!cropId) return null;
+  return renderTextureThumbnail(`feld_${cropId}_3`, `crop:${cropId}`, 1);
 }

@@ -11,7 +11,7 @@ import {
 import type { Camera } from '../camera/camera';
 import { fieldsAlongSegment } from '../scene/fields';
 import { placement } from '../scene/objects';
-import { moveIconSvg, sickleIconSvg } from './uiIcons';
+import { cropThumbnailUrl, moveIconSvg, sickleImgHtml } from './uiIcons';
 
 export interface FieldToolCallbacks {
   getState(): Readonly<GameState>;
@@ -36,12 +36,15 @@ const CROP_TINTS: Record<string, string> = {
   spices: '#92400e'
 };
 
-function seedSvg(cropId: string, size = 24): string {
-  const col = CROP_TINTS[cropId] ?? '#ffd76a';
-  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
-    <circle cx="14" cy="14" r="10.5" fill="${col}" stroke="#3a1906" stroke-width="2.2"/>
-    <circle cx="11" cy="10.5" r="3" fill="#ffffff" opacity="0.65"/>
-  </svg>`;
+function cropThumbHtml(cropId: string, size = 34, wrapped = true): string {
+  const url = cropThumbnailUrl(cropId);
+  const inner = url
+    ? `<img class="fw-crop-img" src="${url}" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`
+    : `<svg class="fw-crop-img" width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
+      <circle cx="14" cy="14" r="10.5" fill="${CROP_TINTS[cropId] ?? '#ffd76a'}" stroke="#3a1906" stroke-width="2.2"/>
+      <circle cx="11" cy="10.5" r="3" fill="#ffffff" opacity="0.65"/>
+    </svg>`;
+  return wrapped ? `<span class="fw-crop-wrap">${inner}</span>` : inner;
 }
 
 function formatDuration(ms: number): string {
@@ -157,7 +160,7 @@ export class FieldTool {
       this.root.dataset['feldWerkzeug'] = 'sichel';
       this.root.innerHTML = `<div class="fw-karte">
         <button type="button" class="fw-btn" data-tool="sichel" aria-label="Feld ernten – wischen für weitere Felder">
-          ${sickleIconSvg(30)}
+          ${sickleImgHtml(34)}
           <span>Ernten</span>
         </button>
         ${moveBtn}
@@ -177,7 +180,7 @@ export class FieldTool {
           : `<span class="fw-badge preis">${cost}</span>`;
         return `<button type="button" class="fw-btn${canAfford ? '' : ' knapp'}" data-tool="saat" data-crop="${c.id}" aria-label="${c.name} aussäen">
           ${badge}
-          ${seedSvg(c.id)}
+          ${cropThumbHtml(c.id, 40)}
           <span class="fw-name">${c.name}</span>
           <span class="fw-meta">${formatDuration((c.growTime ?? 0) * 1000)}</span>
         </button>`;
@@ -191,13 +194,17 @@ export class FieldTool {
       this.mode = 'wachstum';
       this.root.dataset['feldWerkzeug'] = 'wachstum';
       const name = CONTENT.items[growth.crop]?.name ?? growth.crop;
-      this.root.innerHTML = `<div class="fw-karte fw-wachstum-karte"><div class="fw-info">
-        <div class="fw-info-kopf">
-          <span>${name}</span>
-          <span data-zeit>${formatDuration(growth.remainingMs)}</span>
+      this.root.innerHTML = `<div class="fw-karte fw-wachstum-karte">
+        ${cropThumbHtml(growth.crop, 40)}
+        <div class="fw-info">
+          <div class="fw-info-kopf">
+            <span>${name}</span>
+            <span data-zeit>${formatDuration(growth.remainingMs)}</span>
+          </div>
+          <div class="fw-balken-spur"><div class="fw-balken" style="width:${Math.round(growth.progress * 100)}%"></div></div>
         </div>
-        <div class="fw-balken-spur"><div class="fw-balken" style="width:${Math.round(growth.progress * 100)}%"></div></div>
-      </div>${moveBtn}</div>`;
+        ${moveBtn}
+      </div>`;
       this.timeLabel = this.root.querySelector('[data-zeit]');
       this.progressBar = this.root.querySelector('.fw-balken');
     }
@@ -250,7 +257,7 @@ export class FieldTool {
       const swiped = new Set<string>();
       const touchOffset = e.pointerType === 'touch' ? { x: -16, y: -34 } : { x: 0, y: 0 };
 
-      this.dragger.innerHTML = kind === 'sichel' ? sickleIconSvg(42) : seedSvg(cropId ?? 'wheat', 36);
+      this.dragger.innerHTML = kind === 'sichel' ? sickleImgHtml(48) : cropThumbHtml(cropId ?? 'wheat', 44, false);
       this.dragger.classList.add('aktiv');
       this.dragger.style.left = `${e.clientX + touchOffset.x}px`;
       this.dragger.style.top = `${e.clientY + touchOffset.y}px`;

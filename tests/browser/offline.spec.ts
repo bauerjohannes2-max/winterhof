@@ -26,6 +26,7 @@ test('Service Worker wärmt Cache auf, 2. Start sofort scharf und komplett offli
   expect(cacheReport.whKeys.length).toBe(1);
   expect(cacheReport.urls.some((u) => u.endsWith('/assets/splash_art.webp'))).toBe(true);
   expect(cacheReport.urls.some((u) => u.endsWith('/assets/ui/btn_green.png'))).toBe(true);
+  expect(cacheReport.urls.some((u) => u.endsWith('/assets/ui/icon_sickle.png'))).toBe(true);
   expect(cacheReport.urls.some((u) => u.endsWith('/assets/ui/hud_pill_9slice.png'))).toBe(true);
   expect(cacheReport.urls.some((u) => u.endsWith('/index.html') || u.endsWith('/'))).toBe(true);
   expect(cacheReport.urls.some((u) => u.endsWith('/manifest.json'))).toBe(true);
