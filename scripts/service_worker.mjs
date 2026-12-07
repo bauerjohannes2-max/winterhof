@@ -60,7 +60,7 @@ export function collectBundleData(distDir, buildId) {
   const assetsDir = path.join(distDir, 'assets');
   if (fs.existsSync(assetsDir)) {
     for (const entry of fs.readdirSync(assetsDir, { withFileTypes: true })) {
-      if (entry.isFile() && /\.(js|css|webp|png|json)$/i.test(entry.name)) {
+      if (entry.isFile() && /\.(js|css|webp|png|json|woff2)$/i.test(entry.name)) {
         coreSet.add(`./assets/${entry.name}`);
       }
     }
@@ -71,6 +71,15 @@ export function collectBundleData(distDir, buildId) {
     for (const entry of fs.readdirSync(uiDir, { withFileTypes: true })) {
       if (entry.isFile() && /\.(webp|png)$/i.test(entry.name)) {
         coreSet.add(`./assets/ui/${entry.name}`);
+      }
+    }
+  }
+
+  const fontsDir = path.join(distDir, 'assets', 'fonts');
+  if (fs.existsSync(fontsDir)) {
+    for (const entry of fs.readdirSync(fontsDir, { withFileTypes: true })) {
+      if (entry.isFile() && /\.woff2$/i.test(entry.name)) {
+        coreSet.add(`./assets/fonts/${entry.name}`);
       }
     }
   }

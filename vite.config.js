@@ -45,6 +45,7 @@ function copyStaticFilesPlugin() {
   const staticEntries = [
     'assets/gen',
     'assets/ui',
+    'assets/fonts',
     'assets/splash_art.webp',
     'assets/ui_panel_9slice.png',
     'assets/icon-180.png',

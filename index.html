@@ -8,11 +8,44 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./assets/icon-180.png" />
   <link rel="apple-touch-icon" href="./assets/icon-180.png" />
+  <link rel="preload" href="./assets/fonts/fredoka-700-latin.woff2" as="font" type="font/woff2" crossorigin />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Winterhof" />
   <style>
+    @font-face {
+      font-family: 'Fredoka';
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url('./assets/fonts/fredoka-600-latin-ext.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: 'Fredoka';
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url('./assets/fonts/fredoka-600-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'Fredoka';
+      font-style: normal;
+      font-weight: 700 950;
+      font-display: swap;
+      src: url('./assets/fonts/fredoka-700-latin-ext.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: 'Fredoka';
+      font-style: normal;
+      font-weight: 700 950;
+      font-display: swap;
+      src: url('./assets/fonts/fredoka-700-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
     :root {
       /* Grundfarbe = Mittelwert des Ladebild-Motivs, beim Bauen aus dem Motiv berechnet (vite.config.js) */
       --grundfarbe: __LADE_GRUNDFARBE__;
@@ -42,7 +75,7 @@
       --beere-sockel: #660b0b;
       --schnee-kappe: #f6fbff;
       --schnee-schatten: #c7dcf0;
-      --schrift: ui-rounded, "SF Pro Rounded", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
+      --schrift: "Fredoka", ui-rounded, "SF Pro Rounded", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
     }
     html, body { margin: 0; height: 100%; background: #dfe9f3; overflow: hidden; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     #neu-root { position: fixed; inset: 0; }
@@ -139,11 +172,17 @@
       box-shadow: none;
       filter: drop-shadow(0 6px 14px rgba(24, 10, 2, 0.36));
     }
-    .wh-coin { vertical-align: -3px; display: inline-block; flex: 0 0 auto; }
+    .wh-coin { vertical-align: -3px; display: inline-block; flex: 0 0 auto; object-fit: contain; }
+    .wh-ui-img { display: inline-block; flex: 0 0 auto; object-fit: contain; }
 
-    /* Handgemalte 9-Slice-Spielbuttons (Entsch. 100) mit spürbarem Eindrücken */
-    .fw-btn, .ob-btn, .pl-btn, .bd-tab, .bd-zu, .hm-zu, .sh-zu, .hud-eckbtn, #hud-links, .hud-pille, #starthilfe {
+    /* Handgemalte 9-Slice-Spielbuttons (Entsch. 100 + B27) mit spürbarem Eindrücken */
+    .fw-btn, .ob-btn, .pl-btn, .bd-tab, .bd-zu, .hm-zu, .sh-zu {
       position: relative; overflow: hidden; cursor: pointer; touch-action: none;
+      font-family: var(--schrift);
+      transition: transform 0.08s ease;
+    }
+    .hud-eckbtn, #hud-links, .hud-pille, #starthilfe {
+      position: relative; overflow: visible; cursor: pointer; touch-action: none;
       font-family: var(--schrift);
       transition: transform 0.08s ease;
     }
@@ -164,18 +203,21 @@
       flex: 0 0 auto; min-width: 60px; min-height: 56px;
       padding: 6px 12px 9px; box-sizing: border-box;
       border: 0 solid transparent; background: transparent; box-shadow: none;
-      border-image: url("./assets/ui/btn_wood.png") 26 32 30 32 fill / 12px 14px 14px 14px stretch;
+      border-image: url("./assets/ui/btn_wood.png") 36 46 40 46 fill / 12px 15px 13px 15px stretch;
       filter: drop-shadow(0 3px 5px rgba(24, 10, 2, 0.34));
-      color: #fff8e7; font-weight: 900; text-shadow: 0 1.5px 0 var(--holz-rand);
+      color: #fff9ec; font-weight: 700;
+      -webkit-text-stroke: 2.2px #3a1906; paint-order: stroke fill;
+      text-shadow: 0 2px 0 #2e1103;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     }
     .fw-btn[data-tool="saat"] {
       min-width: 78px; min-height: 82px; padding: 5px 9px 10px; gap: 2px;
     }
     .fw-btn[data-tool="sichel"] {
-      flex-direction: row; gap: 8px; min-height: 58px; padding: 8px 18px 11px; font-size: 14px;
-      border-image: url("./assets/ui/btn_gold.png") 26 30 30 30 fill / 12px 14px 14px 14px stretch;
-      color: var(--tinte); text-shadow: 0 1px 0 rgba(255, 250, 210, 0.72);
+      flex-direction: row; gap: 8px; min-height: 58px; padding: 7px 18px 11px; font-size: 15px;
+      border-image: url("./assets/ui/btn_gold.png") 36 46 40 46 fill / 12px 15px 13px 15px stretch;
+      color: #fffef2; -webkit-text-stroke: 2.6px #6b3002; paint-order: stroke fill;
+      text-shadow: 0 2px 0 #5a2500;
     }
     .fw-crop-wrap {
       width: 44px; height: 42px; border-radius: 50%; flex-shrink: 0;
@@ -185,8 +227,8 @@
     .fw-crop-img { width: 40px; height: 40px; object-fit: contain; display: block; filter: drop-shadow(0 2px 2px rgba(32, 12, 2, 0.45)); }
     .wh-tool-img { object-fit: contain; display: block; filter: drop-shadow(0 2px 3px rgba(40, 16, 2, 0.4)); }
     .fw-btn.knapp { opacity: 0.66; filter: saturate(0.75) drop-shadow(0 2px 3px rgba(24, 10, 2, 0.25)); }
-    .fw-name { font-size: 11px; font-weight: 900; line-height: 1.1; white-space: nowrap; }
-    .fw-meta { font-size: 10px; font-weight: 800; opacity: 0.94; white-space: nowrap; }
+    .fw-name { font-size: 11.5px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+    .fw-meta { font-size: 10.5px; font-weight: 600; opacity: 0.96; white-space: nowrap; -webkit-text-stroke: 1.8px #3a1906; }
     .fw-badge {
       position: absolute; top: 3px; right: 4px; min-width: 20px; height: 20px; padding: 0 5px; z-index: 2;
       border-radius: 10px; background: var(--gold-hell); color: var(--tinte); font-size: 11px; font-weight: 900;
@@ -227,39 +269,45 @@
     .ob-fortschritt { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; font-size: 11px; font-weight: 900; color: var(--tinte); }
     .ob-tasten { display: flex; align-items: center; gap: 7px; }
     .ob-btn {
-      min-width: 60px; min-height: 50px; padding: 7px 14px 10px; box-sizing: border-box;
+      min-width: 62px; min-height: 50px; padding: 6px 14px 10px; box-sizing: border-box;
       border: 0 solid transparent; background: transparent; box-shadow: none;
-      border-image: url("./assets/ui/btn_wood.png") 26 32 30 32 fill / 11px 13px 13px 13px stretch;
+      border-image: url("./assets/ui/btn_wood.png") 36 46 40 46 fill / 12px 15px 13px 15px stretch;
       filter: drop-shadow(0 3px 5px rgba(24, 10, 2, 0.34));
-      color: #fff8e7; font-size: 12px; font-weight: 900; text-shadow: 0 1.5px 0 var(--holz-rand);
+      color: #fff9ec; font-size: 13px; font-weight: 700;
+      -webkit-text-stroke: 2.4px #3a1906; paint-order: stroke fill;
+      text-shadow: 0 2px 0 #2e1103;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     }
     .ob-btn.gold {
-      border-image: url("./assets/ui/btn_gold.png") 26 30 30 30 fill / 11px 13px 13px 13px stretch;
-      color: var(--tinte); text-shadow: 0 1px 0 rgba(255, 250, 210, 0.72);
+      border-image: url("./assets/ui/btn_gold.png") 36 46 40 46 fill / 12px 15px 13px 15px stretch;
+      color: #fffef2; -webkit-text-stroke: 2.4px #6b3002; paint-order: stroke fill;
+      text-shadow: 0 2px 0 #5a2500;
     }
     .ob-btn.gruen {
-      border-image: url("./assets/ui/btn_green.png") 26 30 30 30 fill / 11px 13px 13px 13px stretch;
-      color: #fff; text-shadow: 0 1.5px 0 var(--tannen-sockel);
+      border-image: url("./assets/ui/btn_green.png") 36 46 40 46 fill / 12px 15px 13px 15px stretch;
+      color: #ffffff; -webkit-text-stroke: 2.6px #144406; paint-order: stroke fill;
+      text-shadow: 0 2px 0 #144406;
     }
     .ob-btn.knapp { opacity: 0.68; filter: grayscale(0.55) brightness(0.94) drop-shadow(0 2px 4px rgba(24, 10, 2, 0.25)); }
-    .ob-sub { font-size: 10px; font-weight: 800; opacity: 0.95; white-space: nowrap; }
+    .ob-sub { font-size: 10.5px; font-weight: 600; opacity: 0.97; white-space: nowrap; -webkit-text-stroke: 1.8px #2e1103; }
+    .ob-btn.gold .ob-sub { -webkit-text-stroke-color: #5a2500; }
+    .ob-btn.gruen .ob-sub { -webkit-text-stroke-color: #144406; }
 
     /* Platzier-Leiste (Holzschildchen + Handgemalte 9-Slice-Buttons) */
     #platzier-leiste { display: flex; flex-direction: column; align-items: center; gap: 7px; }
     .pl-status {
-      padding: 6px 16px 8px; font-size: 12.5px; font-weight: 900; white-space: nowrap;
+      padding: 6px 16px 8px; font-size: 13px; font-weight: 700; white-space: nowrap;
       border: 0 solid transparent; background: transparent; box-shadow: none;
       filter: drop-shadow(0 4px 8px rgba(20, 8, 2, 0.38));
-      text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.55);
+      paint-order: stroke fill;
     }
     .pl-status.frei {
-      border-image: url("./assets/ui/btn_green.png") 26 30 30 30 fill / 9px 12px 11px 12px stretch;
-      color: #f6ffed;
+      border-image: url("./assets/ui/btn_green.png") 36 46 40 46 fill / 10px 13px 11px 13px stretch;
+      color: #ffffff; -webkit-text-stroke: 2.4px #144406; text-shadow: 0 2px 0 #144406;
     }
     .pl-status.gesperrt {
-      border-image: url("./assets/ui/btn_red.png") 26 32 30 32 fill / 9px 12px 11px 12px stretch;
-      color: #fff2f2;
+      border-image: url("./assets/ui/btn_red.png") 36 46 40 46 fill / 10px 13px 11px 13px stretch;
+      color: #ffffff; -webkit-text-stroke: 2.4px #590808; text-shadow: 0 2px 0 #590808;
     }
     .pl-tasten { display: flex; align-items: center; gap: 11px; }
     .pl-btn {
@@ -269,45 +317,46 @@
       color: #fff; display: flex; align-items: center; justify-content: center;
     }
     .pl-btn.ok {
-      border-image: url("./assets/ui/btn_green.png") 26 30 30 30 fill / 12px 14px 14px 14px stretch;
+      border-image: url("./assets/ui/btn_green.png") 36 46 40 46 fill / 13px 16px 14px 16px stretch;
     }
     .pl-btn.ok:disabled {
       filter: grayscale(0.85) brightness(0.88) drop-shadow(0 2px 4px rgba(24, 10, 2, 0.28));
       opacity: 0.72; cursor: not-allowed;
     }
     .pl-btn.abbrechen {
-      border-image: url("./assets/ui/btn_red.png") 26 32 30 32 fill / 12px 14px 14px 14px stretch;
+      border-image: url("./assets/ui/btn_red.png") 36 46 40 46 fill / 13px 16px 14px 16px stretch;
     }
     .pl-btn.lager {
-      border-image: url("./assets/ui/btn_gold.png") 26 30 30 30 fill / 12px 14px 14px 14px stretch;
+      border-image: url("./assets/ui/btn_gold.png") 36 46 40 46 fill / 13px 16px 14px 16px stretch;
     }
 
     #halte-ring { position: fixed; z-index: 8; pointer-events: none; width: 56px; height: 56px; }
 
-    /* Signatur-Element: Handgemaltes Werkstatt-Medaillon „Bauen“ unten rechts (Entsch. 100) */
+    /* Signatur-Element: Handgemaltes Werkstatt-Medaillon „Bauen“ unten rechts (Entsch. 100 + B27) */
     #bau-knopf {
       position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
-      z-index: 5; width: 68px; height: 68px; padding: 0; border-radius: 50%;
+      z-index: 5; width: 70px; height: 70px; padding: 0; border-radius: 50%; overflow: visible;
       border: none; background: url("./assets/ui/hud_build_medallion.png") center / contain no-repeat;
       font-family: var(--schrift); cursor: pointer; touch-action: none;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      box-shadow: none; filter: drop-shadow(0 5px 10px rgba(24, 10, 2, 0.40));
+      box-shadow: none; filter: drop-shadow(0 5px 10px rgba(24, 10, 2, 0.42));
       transition: transform 0.08s ease;
     }
     #bau-knopf:active { transform: translateY(2px) scale(0.97); }
-    #bau-knopf svg { margin-top: -5px; filter: drop-shadow(0 1.5px 1px rgba(58, 25, 6, 0.25)); }
+    #bau-knopf img { margin-top: -8px; filter: drop-shadow(0 3px 4px rgba(32, 12, 2, 0.35)); }
     .bau-band {
       position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%);
-      padding: 3px 11px 5px;
+      padding: 2px 11px 4px;
       border: 0 solid transparent; background: transparent; box-shadow: none;
-      border-image: url("./assets/ui/btn_red.png") 26 32 30 32 fill / 7px 10px 9px 10px stretch;
+      border-image: url("./assets/ui/btn_red.png") 36 46 40 46 fill / 7px 10px 8px 10px stretch;
       filter: drop-shadow(0 2px 3px rgba(24, 10, 2, 0.38));
-      color: #fff; font-size: 11px; font-weight: 900; letter-spacing: 0.02em; line-height: 1.1;
-      text-shadow: 0 1px 0 var(--beere-sockel); white-space: nowrap;
+      color: #ffffff; font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; line-height: 1.1;
+      -webkit-text-stroke: 2.2px #590808; paint-order: stroke fill;
+      text-shadow: 0 2px 0 #590808; white-space: nowrap;
     }
 
     /* ============================================================================
-       HUD im Hay-Day-Querformat-Maßstab (Baustein 13, Entsch. 80)
+       HUD im Hay-Day-/CoC-Querformat-Maßstab (Baustein 13 + Baustein 27)
        ============================================================================ */
     #hud {
       position: fixed; inset: 0; z-index: 4; pointer-events: none;
@@ -316,63 +365,100 @@
     #hud-links, #hud-rechts, #hud-unten-links, #hud-levelup { pointer-events: auto; }
 
     #hud-links {
-      position: fixed; top: max(10px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left));
-      min-height: 44px; padding: 4px 16px 4px 6px; box-sizing: border-box;
-      border: 0 solid transparent; background: transparent; box-shadow: none;
-      border-image: url("./assets/ui/hud_pill_9slice.png") 20 44 20 44 fill / 12px 22px 12px 22px stretch;
-      filter: drop-shadow(0 4px 8px rgba(24, 10, 2, 0.34));
-      display: flex; align-items: center; gap: 7px; font: inherit; color: var(--tinte);
+      position: fixed; top: max(10px, env(safe-area-inset-top)); left: max(18px, calc(env(safe-area-inset-left) + 8px));
+      min-height: 44px; padding: 3px 14px 3px 4px; box-sizing: border-box;
+      border: 2.5px solid #2b1103; border-radius: 999px;
+      background: linear-gradient(180deg, #633313 0%, #441f08 62%, #331605 100%);
+      box-shadow: inset 0 2px 3px rgba(255, 200, 130, 0.28), inset 0 -2px 4px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(20, 8, 2, 0.42);
+      display: flex; align-items: center; gap: 7px; font: inherit; color: #fff8e7;
     }
-    .hud-stern { display: flex; align-items: center; justify-content: center; margin: -4px 0 -4px -2px; flex: 0 0 auto; }
-    .hud-lv-info { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 76px; }
-    .hud-hofname { font-size: 12px; font-weight: 900; line-height: 1; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hud-stern { display: flex; align-items: center; justify-content: center; margin: -6px 0 -6px -10px; flex: 0 0 auto; }
+    .hud-star-wrap {
+      position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .hud-star-img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(24, 10, 2, 0.45)); }
+    .hud-star-num {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      padding-top: 2px; font-weight: 700; color: #ffffff;
+      paint-order: stroke fill; text-shadow: 0 2px 0 #3a1700; line-height: 1;
+    }
+    .hud-lv-info { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 78px; }
+    .hud-hofname {
+      font-size: 13px; font-weight: 700; line-height: 1; max-width: 112px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      color: #fff8e7; -webkit-text-stroke: 2.4px #2c1002; paint-order: stroke fill;
+      text-shadow: 0 1.5px 0 #2c1002;
+    }
     .hud-xp-spur {
-      width: 84px; height: 8px; border-radius: 999px; overflow: hidden;
-      background: #5a2c0e; border: 1.5px solid var(--holz-rand);
+      width: 90px; height: 10px; border-radius: 999px; overflow: hidden;
+      background: #260f03; border: 2px solid #200c02; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.6);
     }
-    .hud-xp-balken { display: block; height: 100%; background: linear-gradient(90deg, #62b8ff 0%, #ffd854 100%); transition: width 0.25s ease; }
+    .hud-xp-balken {
+      display: block; height: 100%; transition: width 0.25s ease;
+      background: linear-gradient(180deg, #9be4ff 0%, #3ca9f5 52%, #1e78d6 100%);
+    }
 
     #hud-rechts {
       position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
-      display: flex; align-items: center; gap: 6px;
+      display: flex; align-items: center; gap: 14px;
     }
     .hud-pille {
-      min-height: 44px; padding: 4px 14px; box-sizing: border-box;
-      border: 0 solid transparent; background: transparent; box-shadow: none;
-      border-image: url("./assets/ui/hud_pill_9slice.png") 20 44 20 44 fill / 12px 20px 12px 20px stretch;
-      filter: drop-shadow(0 4px 8px rgba(24, 10, 2, 0.32));
-      display: inline-flex; align-items: center; gap: 5px;
-      font: inherit; color: var(--tinte); font-size: 12.5px; font-weight: 900;
+      min-height: 44px; min-width: 78px; padding: 3px 13px 3px 6px; box-sizing: border-box;
+      border: 2.5px solid #2b1103; border-radius: 999px;
+      background: linear-gradient(180deg, #633313 0%, #441f08 62%, #331605 100%);
+      box-shadow: inset 0 2px 3px rgba(255, 200, 130, 0.28), inset 0 -2px 4px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(20, 8, 2, 0.40);
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      font: inherit; color: #ffffff;
+    }
+    #hud-rechts .hud-pille > .wh-coin, #hud-rechts .hud-pille > .wh-ui-img {
+      margin: -5px 2px -5px -12px; filter: drop-shadow(0 3px 4px rgba(20, 8, 2, 0.45));
+    }
+    .hud-wert {
+      font-size: 14.5px; font-weight: 700; color: #ffffff; letter-spacing: 0.01em;
+      -webkit-text-stroke: 2.8px #2b1003; paint-order: stroke fill;
+      text-shadow: 0 2px 0 #240d02; white-space: nowrap;
     }
     .hud-lager { cursor: pointer; touch-action: none; }
-    .hud-lager[data-stand="warn"] { filter: sepia(0.32) saturate(1.85) hue-rotate(-10deg) drop-shadow(0 4px 8px rgba(24, 10, 2, 0.34)); }
-    .hud-lager[data-stand="full"] { filter: sepia(0.42) saturate(2.3) hue-rotate(-34deg) drop-shadow(0 4px 8px rgba(60, 8, 8, 0.42)); color: #590808; }
+    .hud-lager[data-stand="warn"] {
+      border-color: #f5b31a;
+      box-shadow: 0 0 0 2px rgba(245, 179, 26, 0.45), inset 0 2px 3px rgba(255, 210, 120, 0.35), 0 4px 10px rgba(20, 8, 2, 0.42);
+    }
+    .hud-lager[data-stand="full"] {
+      border-color: #ff6961;
+      background: linear-gradient(180deg, #8b2019 0%, #5b0f0b 100%);
+      box-shadow: 0 0 0 2px rgba(232, 56, 50, 0.45), inset 0 2px 3px rgba(255, 160, 150, 0.3), 0 4px 10px rgba(60, 8, 8, 0.48);
+    }
     .hud-muenzen.puls { transform: scale(1.08); transition: transform 0.16s ease; }
 
     #hud-unten-links {
       position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom));
-      display: flex; align-items: flex-end; gap: 8px;
+      display: flex; align-items: flex-end; gap: 10px;
     }
     .hud-eckbtn {
-      min-width: 58px; min-height: 58px; padding: 6px 10px; box-sizing: border-box;
-      border: none; border-radius: 14px;
+      width: 62px; height: 62px; min-width: 62px; min-height: 62px; padding: 0; box-sizing: border-box;
+      border: none; border-radius: 16px;
       background: url("./assets/ui/hud_corner_btn.png") center / 100% 100% no-repeat;
-      box-shadow: none; filter: drop-shadow(0 4px 8px rgba(24, 10, 2, 0.36));
-      color: #fff8e7; font-size: 11px; font-weight: 900; text-shadow: 0 1px 0 var(--holz-rand);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      box-shadow: none; filter: drop-shadow(0 5px 8px rgba(20, 8, 2, 0.42));
+      color: #ffffff; font-size: 12px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
-    .hud-eckbtn.gold {
-      min-height: 58px; padding: 6px 12px 9px;
-      border: 0 solid transparent; background: transparent;
-      border-image: url("./assets/ui/btn_gold.png") 26 30 30 30 fill / 12px 14px 14px 14px stretch;
-      color: var(--tinte); text-shadow: 0 1px 0 rgba(255, 250, 210, 0.72);
+    .hud-eckbtn > .wh-ui-img {
+      margin-top: -10px; filter: drop-shadow(0 3px 4px rgba(20, 8, 2, 0.42));
     }
-    .hud-eck-label { line-height: 12px; white-space: nowrap; }
+    .hud-eck-label {
+      position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%);
+      line-height: 13px; white-space: nowrap; font-size: 12px; font-weight: 700;
+      color: #ffffff; -webkit-text-stroke: 2.8px #3a1906; paint-order: stroke fill;
+      text-shadow: 0 2px 0 #2b1102;
+    }
     .hud-badge {
-      position: absolute; top: 3px; right: 4px; min-width: 19px; height: 19px; padding: 0 5px; z-index: 2;
-      border-radius: 999px; background: #df3530; color: #fff; font-size: 10.5px; font-weight: 900;
-      border: 2px solid var(--holz-rand); display: flex; align-items: center; justify-content: center;
-      box-sizing: border-box; text-shadow: none;
+      position: absolute; top: -6px; right: -6px; min-width: 23px; height: 23px; padding: 0 5px; z-index: 2;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ff6c63 0%, #df2c26 55%, #a81414 100%);
+      color: #fff; font-size: 11.5px; font-weight: 700;
+      border: 2px solid #fff6e0; box-shadow: 0 2px 4px rgba(20, 8, 2, 0.5);
+      display: flex; align-items: center; justify-content: center;
+      box-sizing: border-box; -webkit-text-stroke: 1.8px #590808; paint-order: stroke fill;
     }
 
     #hud-levelup {
@@ -473,54 +559,57 @@
     }
     #hud-besuch { min-width: 58px; }
 
-    /* 60-Sekunden-Starthilfe (Baustein 25): unaufdringlich in der oberen HUD-Lücke */
+    /* 60-Sekunden-Starthilfe (Baustein 25 + B27): kompakte Pergament-Leiste in der oberen HUD-Lücke */
     #starthilfe {
-      position: fixed; top: max(10px, env(safe-area-inset-top)); left: 176px; right: 274px;
-      margin: 0 auto; width: fit-content; max-width: 390px; z-index: 4;
-      display: flex; align-items: center; gap: 6px; padding: 3px 13px 3px 14px;
-      border: 0 solid transparent; background: transparent; box-shadow: none;
-      border-image: url("./assets/ui/hud_pill_9slice.png") 20 44 20 44 fill / 12px 22px 12px 22px stretch;
-      filter: drop-shadow(0 4px 8px rgba(24, 10, 2, 0.32));
+      position: fixed; top: max(10px, env(safe-area-inset-top)); left: 196px; right: 306px;
+      margin: 0 auto; width: fit-content; max-width: 334px; z-index: 4;
+      display: flex; align-items: center; gap: 5px; padding: 2px 8px 2px 8px;
+      border: 2.5px solid #6b3610; border-radius: 999px;
+      background: linear-gradient(180deg, #fffaf0 0%, #f6e0ae 100%);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 4px 10px rgba(20, 8, 2, 0.36);
       font-family: var(--schrift); color: var(--tinte); box-sizing: border-box;
     }
     .sh-haupt {
-      background: none; border: none; padding: 2px 4px; min-height: 38px; min-width: 0;
-      display: flex; align-items: center; gap: 7px; cursor: pointer; touch-action: none;
+      background: none; border: none; padding: 2px 2px; min-height: 36px; min-width: 0;
+      display: flex; align-items: center; gap: 6px; cursor: pointer; touch-action: none;
       text-align: left; color: var(--tinte); font: inherit; flex: 1 1 auto;
     }
+    .sh-haupt > .wh-ui-img { margin-left: -2px; filter: drop-shadow(0 2px 2px rgba(58, 25, 6, 0.25)); }
     .sh-haupt:active { transform: translateY(1px); }
     .sh-schritt {
-      min-width: 28px; height: 26px; padding: 0 5px; border-radius: 999px; flex-shrink: 0;
+      min-width: 26px; height: 24px; padding: 0 5px; border-radius: 999px; flex-shrink: 0;
       background: linear-gradient(180deg, var(--gold-hell) 0%, var(--gold-mitte) 100%);
-      border: 2px solid var(--holz-rand); font-size: 11px; font-weight: 900;
+      border: 2px solid var(--holz-rand); font-size: 11px; font-weight: 700;
       display: flex; align-items: center; justify-content: center; box-sizing: border-box;
     }
-    .sh-texte { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
-    .sh-titel { font-size: 12px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sh-hint { font-size: 10.5px; font-weight: 800; color: var(--tinte-sanft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sh-texte { display: flex; flex-direction: column; min-width: 0; line-height: 1.12; }
+    .sh-titel { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sh-hint { font-size: 10.5px; font-weight: 600; color: var(--tinte-sanft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sh-zu {
-      width: 31px; height: 31px; min-width: 31px; min-height: 31px; flex-shrink: 0; padding: 0;
+      width: 30px; height: 30px; min-width: 30px; min-height: 30px; flex-shrink: 0; padding: 0;
       border: none; border-radius: 9px; background: url("./assets/ui/btn_close_x.png") center / contain no-repeat;
       box-shadow: none; filter: drop-shadow(0 2px 3px rgba(24, 10, 2, 0.32));
     }
     .hm-tabs .bd-tab {
       display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px 6px; font-size: 11.5px; min-height: 38px; flex-shrink: 0;
-      border-image-width: 9px 11px 11px 11px;
+      border-image-width: 9px 11px 10px 11px; -webkit-text-stroke: 1.6px #3a1906;
     }
+    .hm-tabs .bd-tab.aktiv { -webkit-text-stroke-color: #6b3002; }
     .hm-tabs .bd-tab.gesperrt { opacity: 0.68; }
     .hm-tab-dot {
       display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px;
       padding: 0 4px; border-radius: 999px; background: #df3530; color: #fff; font-size: 10px;
-      font-weight: 900; border: 1.5px solid var(--holz-rand); line-height: 1; text-shadow: none; box-sizing: border-box;
+      font-weight: 700; border: 1.5px solid var(--holz-rand); line-height: 1; text-shadow: none; -webkit-text-stroke: 0; box-sizing: border-box;
     }
     @media (max-width: 900px) {
-      #starthilfe { left: 174px; right: 274px; max-width: 396px; }
+      #starthilfe { left: 192px; right: 302px; max-width: 342px; }
       .sh-titel { font-size: 11.5px; }
       .sh-hint { font-size: 10px; }
       .hm-titel { font-size: 13.5px; gap: 4px; }
-      .hm-titel svg { width: 20px; height: 20px; }
+      .hm-titel svg, .hm-titel .wh-ui-img { width: 22px; height: 22px; }
       .hm-tabs { gap: 3px; }
-      .hm-tabs .bd-tab { padding: 3px 8px 5px; font-size: 10.5px; min-height: 36px; border-image-width: 8px 9px 10px 9px; }
+      .hm-tabs .bd-tab { padding: 3px 8px 5px; font-size: 10.5px; min-height: 36px; border-image-width: 8px 10px 9px 10px; -webkit-text-stroke: 1.4px #3a1906; }
+      .hm-tabs .bd-tab.aktiv { -webkit-text-stroke-color: #6b3002; }
     }
 
     /* Bau-Schublade (Geschnitzte Holz-Werkbank + Pergamentkarten mit echten Sprite-Thumbnails) */
@@ -534,16 +623,17 @@
     .bd-tabs { display: flex; gap: 6px; flex: 1; overflow-x: auto; scrollbar-width: none; padding-bottom: 3px; }
     .bd-tabs::-webkit-scrollbar { display: none; }
     .bd-tab {
-      min-height: 40px; padding: 6px 14px 9px; box-sizing: border-box;
+      min-height: 40px; padding: 5px 14px 8px; box-sizing: border-box;
       border: 0 solid transparent; background: transparent; box-shadow: none;
-      border-image: url("./assets/ui/btn_wood.png") 26 32 30 32 fill / 10px 12px 12px 12px stretch;
+      border-image: url("./assets/ui/btn_wood.png") 36 46 40 46 fill / 10px 13px 11px 13px stretch;
       filter: drop-shadow(0 3px 4px rgba(24, 10, 2, 0.30));
-      color: #fff6df; font-size: 12px; font-weight: 900; white-space: nowrap;
-      text-shadow: 0 1.5px 0 var(--holz-rand);
+      color: #fff9ec; font-size: 12.5px; font-weight: 700; white-space: nowrap;
+      -webkit-text-stroke: 2.2px #3a1906; paint-order: stroke fill;
+      text-shadow: 0 2px 0 #2e1103;
     }
     .bd-tab.aktiv {
-      border-image: url("./assets/ui/btn_gold.png") 26 30 30 30 fill / 10px 12px 12px 12px stretch;
-      color: var(--tinte); text-shadow: 0 1px 0 rgba(255, 250, 210, 0.7);
+      border-image: url("./assets/ui/btn_gold.png") 36 46 40 46 fill / 10px 13px 11px 13px stretch;
+      color: #fffef2; -webkit-text-stroke: 2.2px #6b3002; text-shadow: 0 2px 0 #5a2500;
     }
     .bd-muenzen {
       display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px;

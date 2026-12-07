@@ -41,7 +41,7 @@ export class BuildDrawer {
     this.fab.type = 'button';
     this.fab.id = 'bau-knopf';
     this.fab.setAttribute('aria-label', 'Bauen und Platzieren öffnen');
-    this.fab.innerHTML = `${buildMedallionIconSvg()}<span class="bau-band">Bauen</span>`;
+    this.fab.innerHTML = `${buildMedallionIconSvg(46)}<span class="bau-band">Bauen</span>`;
     document.body.appendChild(this.fab);
 
     this.drawer = document.createElement('div');

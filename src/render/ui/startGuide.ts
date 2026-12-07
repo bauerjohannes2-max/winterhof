@@ -7,6 +7,7 @@
 import {
   CONTENT, goalReady, isFieldReady, type FieldObject, type GameState, type StationObject
 } from '../../core';
+import { bellImgHtml } from './uiIcons';
 
 export type GuideTarget = 'ripe_field' | 'empty_field' | 'pen_chicken' | 'bakery' | 'open_ziele' | 'open_auftraege';
 
@@ -223,6 +224,7 @@ export class StartGuideView {
       this.lastSig = sig;
       this.root.dataset['step'] = step.id;
       this.root.innerHTML = `<button type="button" class="sh-haupt" data-sh-go>
+          ${bellImgHtml(26)}
           <span class="sh-schritt">${step.step}/${step.total}</span>
           <span class="sh-texte">
             <strong class="sh-titel">${step.title}</strong>

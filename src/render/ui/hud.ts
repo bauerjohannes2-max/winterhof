@@ -126,30 +126,30 @@ export class HudView {
       </button>
       <div id="hud-rechts">
         <div class="hud-pille hud-muenzen" data-hud-coinbox aria-label="Münzen">
-          ${coinIconSvg(19)}
+          ${coinIconSvg(34)}
           <span class="hud-wert" data-hud-coins>0</span>
         </div>
         <button type="button" class="hud-pille hud-lager" data-hud="silo" aria-label="Ernte-Silo öffnen">
-          ${siloIconSvg(19)}
+          ${siloIconSvg(34)}
           <span class="hud-wert" data-hud-silo>0/0</span>
         </button>
         <button type="button" class="hud-pille hud-lager" data-hud="scheune" aria-label="Scheune öffnen">
-          ${barnIconSvg(19)}
+          ${barnIconSvg(34)}
           <span class="hud-wert" data-hud-barn>0/0</span>
         </button>
       </div>
       <div id="hud-unten-links">
-        <button type="button" class="hud-eckbtn gold" data-hud="auftraege" aria-label="Aufträge und Ziele öffnen">
-          ${ordersIconSvg(28)}
+        <button type="button" class="hud-eckbtn" data-hud="auftraege" aria-label="Aufträge und Ziele öffnen">
+          ${ordersIconSvg(40)}
           <span class="hud-eck-label">Aufträge</span>
           <span class="hud-badge" data-hud-badge hidden>0</span>
         </button>
         <button type="button" class="hud-eckbtn" data-hud="menue" aria-label="Einstellungen öffnen">
-          ${settingsIconSvg(24)}
+          ${settingsIconSvg(38)}
           <span class="hud-eck-label">Hof</span>
         </button>
-        <button type="button" id="hud-besuch" class="hud-eckbtn gold" data-hud-besuch hidden aria-label="Hof-Besuch ansehen">
-          ${visitorIconSvg(24)}
+        <button type="button" id="hud-besuch" class="hud-eckbtn" data-hud-besuch hidden aria-label="Hof-Besuch ansehen">
+          ${visitorIconSvg(38)}
           <span class="hud-eck-label">Besuch</span>
         </button>
       </div>
@@ -197,7 +197,7 @@ export class HudView {
 
   update(state: Readonly<GameState>, now: number): void {
     const snap = computeHudSnapshot(state, now);
-    this.starEl.innerHTML = starLevelIconSvg(snap.level, 36);
+    this.starEl.innerHTML = starLevelIconSvg(snap.level, 46);
     this.nameEl.textContent = snap.villageName;
     this.xpBarEl.style.width = `${Math.round(snap.xpProgress * 100)}%`;
     this.coinsValEl.textContent = String(snap.coins);
@@ -239,7 +239,7 @@ export class HudView {
       ? (coinBonus > 0 ? `+${coinBonus} Münzen · ${unlockText}` : unlockText)
       : (coinBonus > 0 ? `+${coinBonus} Münzen Bonus` : 'Neue Möglichkeiten auf dem Hof');
     this.levelBanner.hidden = false;
-    this.levelBanner.innerHTML = `${starLevelIconSvg(level, 38)}
+    this.levelBanner.innerHTML = `${starLevelIconSvg(level, 42)}
       <div class="hud-lu-text">
         <strong>Stufe ${level} erreicht!</strong>
         <span>${detail}</span>

@@ -10,43 +10,14 @@ const THUMB_CACHE = new Map<string, string | null>();
 const THUMB_SIZE = 64;
 const THUMB_PAD = 4;
 
-/** Gekreuzter Hammer & Pinsel/Schraubenschlüssel in warmem Holz/Gold fürs Bauen-Medaillon. */
-export function buildMedallionIconSvg(): string {
-  return `<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
-    <defs>
-      <linearGradient id="whWood" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#e39d52"/>
-        <stop offset="100%" stop-color="#8b4618"/>
-      </linearGradient>
-      <linearGradient id="whSteel" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#ffffff"/>
-        <stop offset="55%" stop-color="#d2e1ef"/>
-        <stop offset="100%" stop-color="#8fa8c2"/>
-      </linearGradient>
-    </defs>
-    <!-- Holzstiel -->
-    <g transform="rotate(-42 20 20)">
-      <rect x="17" y="13" width="6.5" height="22" rx="3" fill="url(#whWood)" stroke="#3a1906" stroke-width="2.2"/>
-      <rect x="18.6" y="15" width="1.6" height="17" rx="0.8" fill="#ffd9a0" opacity="0.55"/>
-      <!-- Hammerkopf -->
-      <path d="M9 8.5 Q20 5.5 31 8.5 L30 15.5 Q20 14 10 15.5 Z" fill="url(#whSteel)" stroke="#3a1906" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M12 9.8 Q20 8 28 9.8" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
-      <!-- Goldbeschlag -->
-      <rect x="16.2" y="13.5" width="8" height="3.2" rx="1.4" fill="#ffd754" stroke="#3a1906" stroke-width="1.6"/>
-    </g>
-    <!-- Kleines goldenes Funkeln -->
-    <path d="M31 6 L32.2 9.2 L35.4 10.4 L32.2 11.6 L31 14.8 L29.8 11.6 L26.6 10.4 L29.8 9.2 Z" fill="#fff3a1" stroke="#6f3605" stroke-width="1.2"/>
-  </svg>`;
+/** Gekreuzte 3D-Bauhämmer in poliertem Holz & Stahl fürs Bauen-Medaillon (assets/ui/icon_build.png). */
+export function buildMedallionIconSvg(size = 46): string {
+  return `<img class="wh-ui-img" src="./assets/ui/icon_build.png" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`;
 }
 
-/** Geprägte Goldmünze mit warmem Rand und Glanzreflex. */
+/** Geprägte 3D-Goldmünze (assets/ui/icon_coin.png). */
 export function coinIconSvg(size = 16): string {
-  return `<svg class="wh-coin" width="${size}" height="${size}" viewBox="0 0 20 20" aria-hidden="true">
-    <circle cx="10" cy="10" r="8.2" fill="#f7b31a" stroke="#3a1906" stroke-width="2"/>
-    <circle cx="10" cy="10" r="5.6" fill="#ffe46b" stroke="#b86b04" stroke-width="1.1"/>
-    <path d="M10 6.2 L11 8.7 L13.6 8.9 L11.6 10.6 L12.2 13.1 L10 11.7 L7.8 13.1 L8.4 10.6 L6.4 8.9 L9 8.7 Z" fill="#fff7c7" stroke="#9e5902" stroke-width="0.7"/>
-    <ellipse cx="7.4" cy="6.2" rx="2.2" ry="1.1" transform="rotate(-25 7.4 6.2)" fill="#ffffff" opacity="0.75"/>
-  </svg>`;
+  return `<img class="wh-coin" src="./assets/ui/icon_coin.png" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`;
 }
 
 /** Kräftige goldene 4-Wege-Pfeile mit dunklem Comic-Umriss. */
@@ -161,54 +132,39 @@ export function hollyCornerSvg(): string {
   </svg>`;
 }
 
-/** Kräftiger goldener Erfahrungs-Stern mit Stufenzahl (Hay-Day-HUD). */
-export function starLevelIconSvg(level: number, size = 34): string {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" aria-hidden="true">
-    <path d="M18 2.4 L22.6 11.7 L32.9 13.2 L25.4 20.5 L27.2 30.8 L18 25.9 L8.8 30.8 L10.6 20.5 L3.1 13.2 L13.4 11.7 Z"
-      fill="#ffd54a" stroke="#3a1906" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M18 5.4 L21.4 12.2 L29 13.3 L23.5 18.6 L24.8 26.2 L18 22.6 L11.2 26.2 L12.5 18.6 L7 13.3 L14.6 12.2 Z"
-      fill="#ffe87c" opacity="0.72"/>
-    <text x="18" y="21.5" text-anchor="middle" font-family="ui-rounded, system-ui, sans-serif" font-size="13" font-weight="900" fill="#3a1906">${level}</text>
-  </svg>`;
+/** Handgemalter goldener 3D-Erfahrungs-Stern mit Stufenzahl (assets/ui/icon_star.png). */
+export function starLevelIconSvg(level: number, size = 46): string {
+  const fs = Math.max(11, Math.round(size * 0.40));
+  const stroke = size >= 36 ? 3.4 : 2.2;
+  return `<span class="hud-star-wrap" style="width:${size}px;height:${size}px">`
+    + `<img class="hud-star-img" src="./assets/ui/icon_star.png" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`
+    + `<span class="hud-star-num" style="font-size:${fs}px;-webkit-text-stroke:${stroke}px #4e2202">${level}</span>`
+    + `</span>`;
 }
 
-/** Rot-goldener Ernte-Silo (HUD + Lager-Menü). */
-export function siloIconSvg(size = 20): string {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M6 10 C6 5.5, 18 5.5, 18 10 Z" fill="#d94238" stroke="#3a1906" stroke-width="1.8" stroke-linejoin="round"/>
-    <rect x="6" y="10" width="12" height="11" rx="1.5" fill="#f3dfc0" stroke="#3a1906" stroke-width="1.8"/>
-    <path d="M6 14.5 H18 M6 18 H18" stroke="#8e4d1e" stroke-width="1.4"/>
-    <rect x="10" y="11" width="4" height="3" rx="0.8" fill="#8e4d1e"/>
-  </svg>`;
+/** Handgemaltes 3D-Glöckchen mit Schleife (assets/ui/icon_bell.png). */
+export function bellImgHtml(size = 28): string {
+  return `<img class="wh-ui-img" src="./assets/ui/icon_bell.png" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`;
 }
 
-/** Rote Alpen-Scheune mit weißem Giebel (HUD + Lager-Menü). */
-export function barnIconSvg(size = 20): string {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M3.5 11.5 L12 4.5 L20.5 11.5 L19 11.5 V20.5 H5 V11.5 Z" fill="#cf352e" stroke="#3a1906" stroke-width="1.8" stroke-linejoin="round"/>
-    <path d="M3 11.5 L12 4 L21 11.5" fill="none" stroke="#fff4dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="8.5" y="13" width="7" height="7.5" rx="0.8" fill="#a85e28" stroke="#3a1906" stroke-width="1.4"/>
-    <path d="M8.5 13 L15.5 20.5 M15.5 13 L8.5 20.5" stroke="#fff4dc" stroke-width="1.1"/>
-  </svg>`;
+/** Handgemalter 3D-Ernte-Silo mit Schneehaube (assets/ui/icon_silo.png). */
+export function siloIconSvg(size = 34): string {
+  return `<img class="wh-ui-img" src="./assets/ui/icon_silo.png" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`;
 }
 
-/** Hölzernes Klemmbrett / Wunschzettel für Aufträge & Ziele. */
-export function ordersIconSvg(size = 26): string {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
-    <rect x="5" y="4.5" width="18" height="20" rx="3" fill="#a8622b" stroke="#3a1906" stroke-width="2"/>
-    <rect x="7.5" y="7" width="13" height="15" rx="1.5" fill="#fff6df" stroke="#5c2f10" stroke-width="1.2"/>
-    <rect x="10" y="2.8" width="8" height="3.8" rx="1.4" fill="#ffd754" stroke="#3a1906" stroke-width="1.6"/>
-    <path d="M10 11.5 H18 M10 15 H18 M10 18.5 H15" stroke="#6f4320" stroke-width="1.8" stroke-linecap="round"/>
-  </svg>`;
+/** Handgemalte rote 3D-Alpen-Scheune mit Schneehaube (assets/ui/icon_barn.png). */
+export function barnIconSvg(size = 34): string {
+  return `<img class="wh-ui-img" src="./assets/ui/icon_barn.png" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`;
 }
 
-/** Messing-Zahnrad für Hof-Einstellungen. */
-export function settingsIconSvg(size = 24): string {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
-    <path d="M14 4 L16 6.8 L19.4 6 L20 9.4 L23 11 L21.4 14 L23 17 L20 18.6 L19.4 22 L16 21.2 L14 24 L12 21.2 L8.6 22 L8 18.6 L5 17 L6.6 14 L5 11 L8 9.4 L8.6 6 L12 6.8 Z"
-      fill="#f3b233" stroke="#3a1906" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="14" cy="14" r="4" fill="#fff6df" stroke="#3a1906" stroke-width="1.8"/>
-  </svg>`;
+/** Handgemaltes 3D-Klemmbrett mit rotem Siegel (assets/ui/icon_orders.png). */
+export function ordersIconSvg(size = 38): string {
+  return `<img class="wh-ui-img" src="./assets/ui/icon_orders.png" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`;
+}
+
+/** Handgemaltes goldenes 3D-Zahnrad (assets/ui/icon_settings.png). */
+export function settingsIconSvg(size = 36): string {
+  return `<img class="wh-ui-img" src="./assets/ui/icon_settings.png" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`;
 }
 
 /** Rote Alpen-Bergbahn-Gondel am Seil für die Bergdorf-Lieferungen (Stufe 9). */
@@ -224,15 +180,9 @@ export function gondolaIconSvg(size = 24): string {
   </svg>`;
 }
 
-/** Freundlicher Dorfbewohner-Gruss fuer das Hof-Besucher-Angebot. */
-export function visitorIconSvg(size = 22): string {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="8.5" r="4.2" fill="#ffd9b3" stroke="#3a1906" stroke-width="1.8"/>
-    <path d="M7.8 7.6 C8.5 3.8, 15.5 3.8, 16.2 7.6 Z" fill="#cf352e" stroke="#3a1906" stroke-width="1.6"/>
-    <circle cx="15.5" cy="4.8" r="1.5" fill="#ffffff" stroke="#3a1906" stroke-width="1.2"/>
-    <path d="M5.5 20.5 C5.8 15, 18.2 15, 18.5 20.5 Z" fill="#3a9d23" stroke="#3a1906" stroke-width="1.8" stroke-linejoin="round"/>
-    <path d="M8.8 13.8 H15.2" stroke="#df3530" stroke-width="2.6" stroke-linecap="round"/>
-  </svg>`;
+/** Handgemaltes 3D-Schlittenglöckchen mit Schleife fürs Hof-Besucher-Angebot (assets/ui/icon_bell.png). */
+export function visitorIconSvg(size = 36): string {
+  return bellImgHtml(size);
 }
 
 /** Eisblaues Eisloch mit goldenem Weihnachtskarpfen für das Eisfischen am Sternsee (Stufe 13). */
