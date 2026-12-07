@@ -12,9 +12,13 @@ import {
 } from '../../core';
 import type { HudMenuKind } from './hud';
 import {
-  barnIconSvg, coinIconSvg, festivalIconSvg, fishingIconSvg, gondolaIconSvg, mineIconSvg,
+  barnIconSvg, coinIconSvg, festivalIconSvg, fishingIconSvg, gondolaIconSvg, itemIconHtml, mineIconSvg,
   ordersIconSvg, settingsIconSvg, siloIconSvg, spriteThumbnailUrl, starLevelIconSvg, visitorIconSvg
 } from './uiIcons';
+
+function itemChipHtml(itemId: string, text: string, ok: boolean, iconSize = 20): string {
+  return `<span class="hm-ware ${ok ? 'da' : 'fehlt'}">${itemIconHtml(itemId, iconSize)}<span>${text}</span></span>`;
+}
 
 export interface HudMenusDeps {
   getState(): Readonly<GameState>;
@@ -178,36 +182,40 @@ export class HudMenus {
 
     const rowsHtml = entries.length === 0
       ? '<div class="hm-leer">Noch nichts eingelagert.</div>'
-      : entries.map(([id, q]) => {
+      : `<div class="hm-lager-grid">${entries.map(([id, q]) => {
         const it = CONTENT.items[id];
         const sellOne = Math.max(1, Math.floor((it?.sellPrice ?? 1) * CONTENT.market.sellFactor));
-        return `<div class="hm-zeile">
-          <div class="hm-z-info">
-            <strong>${it?.name ?? id}</strong>
-            <span>Bestand: ${q}×</span>
+        return `<div class="hm-lager-karte">
+          <div class="hm-ico-kreis">
+            ${itemIconHtml(id, 46)}
+            <span class="hm-menge-badge">${q}×</span>
           </div>
+          <strong class="hm-lager-name">${it?.name ?? id}</strong>
           <button type="button" class="ob-btn" data-sell="${id}">
             <span>Verkaufen</span>
             <span class="ob-sub">+${sellOne} ${coinIconSvg(12)}</span>
           </button>
         </div>`;
-      }).join('');
+      }).join('')}</div>`;
 
     const upCost = storageUpgradeCost(state, storage);
     const mats = storageUpgradeMaterials(state, storage);
     const matList = Object.entries(mats);
     const matOk = matList.every(([id, q]) => (state.inventory[id] ?? 0) >= q);
     const canUpgrade = upCost !== null && state.coins >= upCost && matOk;
-    const matTxt = matList.length > 0
-      ? ` · ${matList.map(([id, q]) => `${CONTENT.items[id]?.name ?? id} ${state.inventory[id] ?? 0}/${q}`).join(', ')}`
-      : '';
+    const matChips = matList.map(([id, q]) => {
+      const have = state.inventory[id] ?? 0;
+      const name = CONTENT.items[id]?.name ?? id;
+      return itemChipHtml(id, `${name} ${have}/${q}`, have >= q, 18);
+    }).join('');
 
     const upHtml = upCost === null
       ? '<div class="hm-ausbau-voll">Maximale Größe erreicht</div>'
       : `<div class="hm-ausbau">
-          <div>
+          <div class="hm-ausbau-info">
             <strong>Nächste Größe (+${CONTENT.storage[storage].stepCapacity} Plätze)</strong>
-            <div class="hm-sub">Frei: ${free}${matTxt}</div>
+            <div class="hm-sub">Frei: ${free}</div>
+            ${matChips ? `<div class="hm-waren">${matChips}</div>` : ''}
           </div>
           <button type="button" class="ob-btn gruen${canUpgrade ? '' : ' knapp'}" data-upgrade="${storage}">
             <span>Ausbauen</span>
@@ -266,10 +274,12 @@ export class HudMenus {
             <strong>${visitorIconSvg(20)} Hof-Besuch: ${npcName}</strong>
             <span class="hm-belohnung">${offer.coins} ${coinIconSvg(13)} · +${offer.xp} XP · noch ${formatDuration(offer.expiresAt - now)}</span>
           </div>
-          <div class="hm-waren"><span class="hm-ware ${canSell ? 'da' : 'fehlt'}">${itemName}: ${have}/${offer.qty}</span></div>
-          <div class="hm-k-tasten">
-            <button type="button" class="ob-btn" data-offer-decline><span>Nein, danke</span></button>
-            <button type="button" class="ob-btn gruen${canSell ? '' : ' knapp'}" data-offer-accept><span>Verkaufen</span></button>
+          <div class="hm-besuch-fuss">
+            <div class="hm-waren">${itemChipHtml(offer.item, `${itemName}: ${have}/${offer.qty}`, canSell, 24)}</div>
+            <div class="hm-k-tasten">
+              <button type="button" class="ob-btn" data-offer-decline><span>Nein, danke</span></button>
+              <button type="button" class="ob-btn gruen${canSell ? '' : ' knapp'}" data-offer-accept><span>Verkaufen</span></button>
+            </div>
           </div>
         </div>`;
       }
@@ -286,7 +296,7 @@ export class HudMenus {
         const linesHtml = ord.lines.map((l) => {
           const have = state.inventory[l.item] ?? 0;
           const name = CONTENT.items[l.item]?.name ?? l.item;
-          return `<span class="hm-ware ${have >= l.qty ? 'da' : 'fehlt'}">${name}: ${have}/${l.qty}</span>`;
+          return itemChipHtml(l.item, `${name}: ${have}/${l.qty}`, have >= l.qty, 22);
         }).join('');
         return `<div class="hm-karte">
           <div class="hm-k-kopf">
@@ -305,9 +315,10 @@ export class HudMenus {
       const tipHtml = tipPct > 0
         ? `<div class="hm-meldung">+${tipPct} % Schlittenhunde-Trinkgeld auf alle Wunschzettel aktiv</div>`
         : '';
+      const ordersGrid = cards ? `<div class="hm-auftraege-grid">${cards}</div>` : '<div class="hm-leer">Keine offenen Aufträge.</div>';
 
       this.modal.innerHTML = `${this.headerHtml(ordersIconSvg(24), 'Wunschtafel', tabs)}
-        <div class="hm-inhalt">${tipHtml}${offerHtml}${cards || '<div class="hm-leer">Keine offenen Aufträge.</div>'}</div>`;
+        <div class="hm-inhalt">${tipHtml}${offerHtml}${ordersGrid}</div>`;
 
       this.wireCommon();
       this.modal.querySelector('[data-offer-accept]')?.addEventListener('click', () => {
@@ -421,9 +432,12 @@ export class HudMenus {
       const have = state.inventory[crate.item] ?? 0;
       const ok = have >= crate.qty;
       return `<div class="hm-kiste${crate.filled ? ' voll' : ''}">
-        <div class="hm-kiste-kopf">
-          <strong>${name}</strong>
-          <span class="hm-belohnung">${crate.coins} ${coinIconSvg(12)} · +${crate.xp} XP</span>
+        <div class="hm-kiste-haupt">
+          <div class="hm-ico-kreis klein">${itemIconHtml(crate.item, 38)}</div>
+          <div class="hm-kiste-info">
+            <strong>${name}</strong>
+            <span class="hm-belohnung">${crate.coins} ${coinIconSvg(12)} · +${crate.xp} XP</span>
+          </div>
         </div>
         ${crate.filled
           ? '<span class="hm-ware da">Verladen ✓</span>'
@@ -497,7 +511,7 @@ export class HudMenus {
     const baitTxt = baitEntries.map(([id, q]) => {
       const have = state.inventory[id] ?? 0;
       const name = CONTENT.items[id]?.name ?? id;
-      return `<span class="hm-ware ${have >= q ? 'da' : 'fehlt'}">${name}: ${have}/${q}</span>`;
+      return itemChipHtml(id, `${name}: ${have}/${q}`, have >= q, 18);
     }).join('');
     const augerHave = state.inventory[cfg.spotDrillTool] ?? 0;
     const augerName = CONTENT.items[cfg.spotDrillTool]?.name ?? cfg.spotDrillTool;
@@ -509,14 +523,17 @@ export class HudMenus {
         const fishName = CONTENT.items[spot.catchItem]?.name ?? spot.catchItem;
         const fishXp = CONTENT.items[spot.catchItem]?.xp ?? 0;
         const treasureTag = spot.treasure
-          ? `<span class="hm-see-schatz">${spot.treasure.kind === 'lost_gift' ? 'Verlorenes Geschenk' : 'Flaschenpost'} (+${spot.treasure.coins} ${coinIconSvg(11)})</span>`
+          ? `<span class="hm-see-schatz">${itemIconHtml(spot.treasure.kind === 'lost_gift' ? 'mega_gift' : 'xmas_card', 16)}<span>${spot.treasure.kind === 'lost_gift' ? 'Verlorenes Geschenk' : 'Flaschenpost'} (+${spot.treasure.coins} ${coinIconSvg(11)})</span></span>`
           : '';
         return `<div class="hm-kiste voll">
           <div class="hm-kiste-kopf">
             <strong>Eisloch #${spot.id}</strong>
             <span class="hm-belohnung">+${fishXp} XP</span>
           </div>
-          <div class="hm-see-fang"><strong>${fishName}</strong>${treasureTag}</div>
+          <div class="hm-see-fang-wrap">
+            <div class="hm-ico-kreis klein">${itemIconHtml(spot.catchItem, 40)}</div>
+            <div class="hm-see-fang"><strong>${fishName}</strong>${treasureTag}</div>
+          </div>
           <div class="hm-kiste-fuss">
             <span class="hm-ware da">Angebissen!</span>
             <button type="button" class="ob-btn gold" data-fish-collect="${spot.id}"><span>Einholen</span></button>
@@ -550,9 +567,9 @@ export class HudMenus {
     const canDrillMore = f.unlockedSpots < cfg.maxSpots;
     const drillHtml = canDrillMore
       ? `<div class="hm-ausbau">
-          <div>
+          <div class="hm-ausbau-info">
             <strong>Neues Eisloch #${f.unlockedSpots + 1} (${f.unlockedSpots}/${cfg.maxSpots})</strong>
-            <div class="hm-sub">${augerName}: ${augerHave}/1 · oder Sofortkauf ${cfg.spotInstantCoins} ${coinIconSvg(11)}</div>
+            <div class="hm-sub hm-sub-ico">${itemIconHtml(cfg.spotDrillTool, 18)}<span>${augerName}: ${augerHave}/1 · oder Sofortkauf ${cfg.spotInstantCoins} ${coinIconSvg(11)}</span></div>
           </div>
           <div class="hm-k-tasten">
             ${augerHave >= 1
@@ -562,10 +579,10 @@ export class HudMenus {
         </div>`
       : `<div class="hm-ausbau-voll">Alle ${cfg.maxSpots} Eislöcher am Sternsee geöffnet</div>`;
 
-    this.modal.innerHTML = `${this.headerHtml(fishingIconSvg(24), 'Sternsee', tabs)}
+    this.modal.innerHTML = `${this.headerHtml(fishingIconSvg(26), 'Sternsee', tabs)}
       <div class="hm-kapazitaet">
         <div class="hm-see-kopfzeile">
-          <span>Gefangen: ${f.totalCaught} · Schätze: ${f.treasuresFound} · ${augerName}: ${augerHave}×</span>
+          <span class="hm-sub-ico">Gefangen: ${f.totalCaught} · Schätze: ${f.treasuresFound} · ${itemIconHtml(cfg.spotDrillTool, 16)} ${augerName}: ${augerHave}×</span>
           <div class="hm-waren">${baitTxt}</div>
         </div>
       </div>
@@ -618,18 +635,18 @@ export class HudMenus {
     const costChips = Object.entries(cfg.costItems).map(([id, qty]) => {
       const have = state.inventory[id] ?? 0;
       const name = CONTENT.items[id]?.name ?? id;
-      return `<span class="hm-ware ${have >= qty ? 'da' : 'fehlt'}">${name}: ${have}/${qty}</span>`;
+      return itemChipHtml(id, `${name}: ${have}/${qty}`, have >= qty, 20);
     }).join('');
     const oreStock = cfg.loot.map((l) => {
       const name = CONTENT.items[l.item]?.name ?? l.item;
-      return `<span class="hm-ware da">${name}: ${state.inventory[l.item] ?? 0}×</span>`;
+      return itemChipHtml(l.item, `${name}: ${state.inventory[l.item] ?? 0}×`, true, 18);
     }).join('');
 
     let cardHtml = '';
     if (ready) {
       const lootHtml = Object.entries(m.pendingLoot).map(([id, q]) => {
         const name = CONTENT.items[id]?.name ?? id;
-        return `<span class="hm-ware da">${q}× ${name}</span>`;
+        return itemChipHtml(id, `${q}× ${name}`, true, 22);
       }).join('');
       cardHtml = `<div class="hm-karte bereit">
         <div class="hm-k-kopf">
@@ -667,7 +684,7 @@ export class HudMenus {
       </div>`;
     }
 
-    this.modal.innerHTML = `${this.headerHtml(mineIconSvg(24), 'Schneestollen', tabs)}
+    this.modal.innerHTML = `${this.headerHtml(mineIconSvg(26), 'Schneestollen', tabs)}
       <div class="hm-kapazitaet">
         <div class="hm-see-kopfzeile">
           <span>Fahrten: ${m.tripsCompleted} · Funde gesamt: ${m.totalFinds}</span>
@@ -731,7 +748,7 @@ export class HudMenus {
           const linesHtml = task.lines.map((l) => {
             const have = state.inventory[l.item] ?? 0;
             const name = CONTENT.items[l.item]?.name ?? l.item;
-            return `<span class="hm-ware ${have >= l.qty ? 'da' : 'fehlt'}">${name}: ${have}/${l.qty}</span>`;
+            return itemChipHtml(l.item, `${name}: ${have}/${l.qty}`, have >= l.qty, 20);
           }).join('');
           return `<div class="hm-kiste${canDeliver ? ' voll' : ''}">
             <div class="hm-kiste-kopf">
@@ -755,7 +772,9 @@ export class HudMenus {
       const done = !rw.repeatable && rw.deco === undefined && owned;
       const canClaim = !done && stars >= rw.costStars;
       const thumbUrl = rw.deco ? spriteThumbnailUrl(rw.deco) : null;
-      const thumb = thumbUrl ? `<img class="hm-fest-thumb" src="${thumbUrl}" alt="" />` : '';
+      const thumb = thumbUrl
+        ? `<img class="hm-fest-thumb" src="${thumbUrl}" alt="" />`
+        : `<span class="hm-fest-thumb hm-fest-thumb-ico">${itemIconHtml('mega_gift', 32)}</span>`;
       const infoTxt = rw.deco
         ? `Exklusive Deko · +${rw.xp} XP${owned ? ' (Im Besitz)' : ''}`
         : `${rw.materialsCount ?? 2}× Baumaterial · ${rw.coins ?? 0} Münzen · +${rw.xp} XP`;

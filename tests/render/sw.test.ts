@@ -22,6 +22,8 @@ function makeTempDist(): string {
   fs.writeFileSync(path.join(dir, 'assets', 'icon-512.png'), 'png');
   fs.writeFileSync(path.join(dir, 'assets', 'ui', 'btn_green.png'), 'png');
   fs.writeFileSync(path.join(dir, 'assets', 'ui', 'hud_pill_9slice.png'), 'png');
+  fs.writeFileSync(path.join(dir, 'assets', 'ui', 'items_sheet.webp'), 'webp');
+  fs.writeFileSync(path.join(dir, 'assets', 'ui', 'icon_tab_gondola.png'), 'png');
   fs.writeFileSync(path.join(dir, 'assets', 'fonts', 'fredoka-700-latin.woff2'), 'woff2');
 
   const manifest = {
@@ -89,6 +91,8 @@ describe('Service Worker Generator (Baustein 14)', () => {
     expect(data.coreUrls).toContain('./assets/splash_art.webp');
     expect(data.coreUrls).toContain('./assets/ui/btn_green.png');
     expect(data.coreUrls).toContain('./assets/ui/hud_pill_9slice.png');
+    expect(data.coreUrls).toContain('./assets/ui/items_sheet.webp');
+    expect(data.coreUrls).toContain('./assets/ui/icon_tab_gondola.png');
     expect(data.coreUrls).toContain('./assets/fonts/fredoka-700-latin.woff2');
     expect(data.coreUrls).toContain('./assets/app-abc123.js');
     expect(data.coreUrls).toContain('./assets/app-abc123.css');

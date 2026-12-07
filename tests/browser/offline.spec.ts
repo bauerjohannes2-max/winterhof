@@ -28,6 +28,10 @@ test('Service Worker wärmt Cache auf, 2. Start sofort scharf und komplett offli
   expect(cacheReport.urls.some((u) => u.endsWith('/assets/ui/btn_green.png'))).toBe(true);
   expect(cacheReport.urls.some((u) => u.endsWith('/assets/ui/icon_sickle.png'))).toBe(true);
   expect(cacheReport.urls.some((u) => u.endsWith('/assets/ui/icon_star.png'))).toBe(true);
+  expect(cacheReport.urls.some((u) => u.endsWith('/assets/ui/items_sheet.webp'))).toBe(true);
+  expect(cacheReport.urls.some((u) => u.endsWith('/assets/ui/icon_tab_gondola.png'))).toBe(true);
+  expect(cacheReport.urls.some((u) => u.endsWith('/assets/ui/icon_tab_fishing.png'))).toBe(true);
+  expect(cacheReport.urls.some((u) => u.endsWith('/assets/ui/icon_tab_mine.png'))).toBe(true);
   expect(cacheReport.urls.some((u) => u.includes('fredoka') && u.endsWith('.woff2'))).toBe(true);
   expect(cacheReport.urls.some((u) => u.endsWith('/assets/ui/hud_pill_9slice.png'))).toBe(true);
   expect(cacheReport.urls.some((u) => u.endsWith('/index.html') || u.endsWith('/'))).toBe(true);

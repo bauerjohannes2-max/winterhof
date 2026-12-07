@@ -7,7 +7,7 @@ import {
   CONTENT, nextPlotPrice, plotStatus, terrainMap,
   type GameState, type Plot, type PlotStatus
 } from '../../core';
-import { coinIconSvg, landPlotIconSvg } from './uiIcons';
+import { coinIconSvg, itemIconHtml, landPlotIconSvg } from './uiIcons';
 
 export interface PlotMaterialNeed {
   readonly id: string;
@@ -114,7 +114,7 @@ export class PlotBar {
     this.root.dataset['plotId'] = plot.id;
 
     const matsHtml = sum.materials.map((m) => (
-      `<span class="hm-ware ${m.ok ? 'da' : 'fehlt'}">${m.name} ${m.have}/${m.need}</span>`
+      `<span class="hm-ware ${m.ok ? 'da' : 'fehlt'}">${itemIconHtml(m.id, 18)}<span>${m.name} ${m.have}/${m.need}</span></span>`
     )).join('');
 
     const actionHtml = sum.status === 'buyable'

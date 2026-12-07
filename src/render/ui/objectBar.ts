@@ -10,7 +10,7 @@ import {
 import type { Camera } from '../camera/camera';
 import { placement } from '../scene/objects';
 import { isMovableObject } from '../scene/placement';
-import { coinIconSvg, landPlotIconSvg, moveIconSvg, plusBadgeIconSvg, storeCrateIconSvg } from './uiIcons';
+import { coinIconSvg, itemIconHtml, landPlotIconSvg, moveIconSvg, plusBadgeIconSvg, storeCrateIconSvg } from './uiIcons';
 
 export interface ObjectBarCallbacks {
   getState(): Readonly<GameState>;
@@ -160,13 +160,13 @@ export class ObjectBar {
 
       if (ready > 0 && adef) {
         const prodName = CONTENT.items[adef.produceItem]?.name ?? adef.produceItem;
-        buttons.push(`<button type="button" class="ob-btn gold" data-aktion="abholen"><span>Abholen</span><span class="ob-sub">${ready}× ${prodName}</span></button>`);
+        buttons.push(`<button type="button" class="ob-btn gold" data-aktion="abholen"><span>Abholen</span><span class="ob-sub">${itemIconHtml(adef.produceItem, 16)}<span>${ready}× ${prodName}</span></span></button>`);
       }
       if (hungry > 0 && adef) {
         const feedName = CONTENT.items[adef.feedItem]?.name ?? adef.feedItem;
         const have = state.inventory[adef.feedItem] ?? 0;
         const need = adef.feedQty;
-        buttons.push(`<button type="button" class="ob-btn gruen${have < need ? ' knapp' : ''}" data-aktion="fuettern"><span>Füttern</span><span class="ob-sub">${feedName} ${have}/${need}</span></button>`);
+        buttons.push(`<button type="button" class="ob-btn gruen${have < need ? ' knapp' : ''}" data-aktion="fuettern"><span>Füttern</span><span class="ob-sub">${itemIconHtml(adef.feedItem, 16)}<span>${feedName} ${have}/${need}</span></span></button>`);
       }
       if (ready === 0 && hungry === 0 && producing.length > 0 && adef) {
         const nextEnd = Math.min(...producing.map((a) => a.readyAt));
@@ -194,7 +194,7 @@ export class ObjectBar {
       } else if (obj.ready.length > 0) {
         const first = CONTENT.items[obj.ready[0] ?? '']?.name ?? obj.ready[0] ?? '';
         sub = `${obj.ready.length} fertig`;
-        buttons.push(`<button type="button" class="ob-btn gold" data-aktion="station-abholen"><span>Abholen</span><span class="ob-sub">${obj.ready.length}× ${first}</span></button>`);
+        buttons.push(`<button type="button" class="ob-btn gold" data-aktion="station-abholen"><span>Abholen</span><span class="ob-sub">${itemIconHtml(obj.ready[0] ?? '', 16)}<span>${obj.ready.length}× ${first}</span></span></button>`);
       } else if (obj.queue[0]?.endAt) {
         const job = obj.queue[0];
         const name = CONTENT.items[job.item]?.name ?? job.item;
@@ -248,7 +248,7 @@ export class ObjectBar {
         const lack = cost.missing[def.tool] ?? 0;
         sub = `${def.toolQty}× ${toolName} · +${def.xp} XP`;
         const label = lack > 0 ? `${cost.coins} Münzen` : 'Bereit';
-        buttons.push(`<button type="button" class="ob-btn ${lack > 0 ? 'gold' : 'gruen'}" data-aktion="raeumen" data-buy="${lack > 0 ? '1' : '0'}"><span>Räumen</span><span class="ob-sub">${label}</span></button>`);
+        buttons.push(`<button type="button" class="ob-btn ${lack > 0 ? 'gold' : 'gruen'}" data-aktion="raeumen" data-buy="${lack > 0 ? '1' : '0'}"><span>Räumen</span><span class="ob-sub">${itemIconHtml(def.tool, 16)}<span>${label}</span></span></button>`);
       }
     }
 

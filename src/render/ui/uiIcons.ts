@@ -4,11 +4,60 @@
 // - Echte Spiel-Sprite-Thumbnails aus dem geladenen PixiJS-Atlas (inkl. Trim & rotate=2)
 // ============================================================================
 import { Texture } from 'pixi.js';
+import { CONTENT } from '../../core';
 import { spriteFor } from '../scene/objects';
 
 const THUMB_CACHE = new Map<string, string | null>();
 const THUMB_SIZE = 64;
 const THUMB_PAD = 4;
+
+const ITEM_SHEET_COLS = 9;
+const ITEM_SHEET_ROWS = 8;
+
+const ITEM_SHEET_ORDER: readonly string[] = [
+  // Zeile 0: Bogen 1 – Tierprodukte & Start-Gebäck
+  'egg', 'starmilk', 'wool', 'firewood', 'letter', 'honeycomb', 'sled_charm', 'butterplaetzchen', 'waffles',
+  // Zeile 1: Bogen 2 – Backstube, Punschstand & Konditorei
+  'lebkuchen', 'stollen', 'winter_punch', 'matcha_latte', 'hot_cocoa', 'cinnamon_tea', 'berry_tart', 'tiramisu', 'matcha_tiramisu',
+  // Zeile 2: Bogen 3 – Geschenke, Äpfel, Mandeln & Kränze
+  'wool_scarf', 'cookie_tin', 'mega_gift', 'baked_apple', 'apple_punch', 'candied_almonds', 'marzipan', 'advent_wreath', 'door_wreath',
+  // Zeile 3: Bogen 4 – Wichtelpost, Spielzeug, Kerzen & Schokolade
+  'wishlist', 'xmas_card', 'rocking_horse', 'toy_train', 'nutcracker', 'advent_candle', 'honey_candle', 'orange_chocolate', 'pralines',
+  // Zeile 4: Bogen 5 – Schoko-Nikolaus, Lebkuchen, Glocken & Werkzeuge 1
+  'choco_santa', 'honey_cake', 'printen', 'gingerbread_mansion', 'sleigh_bells', 'little_bell', 'star_lantern', 'shovel', 'pickaxe',
+  // Zeile 5: Bogen 6 – Werkzeuge 2 & Baumaterialien
+  'icepick', 'spade', 'shingle', 'clamp', 'resin', 'land_deed', 'mallet', 'boundary_stake', 'ice_auger',
+  // Zeile 6: Bogen 7 – Grubenlampe, Fische & Erze
+  'mine_lamp', 'carp_xmas', 'trout_alpine', 'char_winter', 'carp_gold', 'coal', 'rock_crystal', 'silver_ore', 'gold_ore',
+  // Zeile 7: Bogen 8 – 6 Wegplatten
+  'path_snow', 'path_gravel', 'path_planks', 'path_cobble', 'path_flagstone', 'path_star'
+];
+
+const ITEM_SHEET_POS: Readonly<Record<string, readonly [number, number]>> = Object.fromEntries(
+  ITEM_SHEET_ORDER.map((id, idx) => [id, [idx % ITEM_SHEET_COLS, Math.floor(idx / ITEM_SHEET_COLS)] as const])
+);
+
+/** Alle Keys im kompakten 9×8-Waren-&-Weg-Sprite-Sheet (`assets/ui/items_sheet.webp`). */
+export function itemSheetKeys(): readonly string[] {
+  return ITEM_SHEET_ORDER;
+}
+
+/** Liefert für jedes der 75 Items & 6 Wegplatten das echte handgemalte 3D-Icon (Sheet oder `felder`-Atlas). */
+export function itemIconHtml(itemId: string, size = 28): string {
+  const pos = ITEM_SHEET_POS[itemId];
+  if (pos) {
+    const px = ((pos[0] / (ITEM_SHEET_COLS - 1)) * 100).toFixed(4);
+    const py = ((pos[1] / (ITEM_SHEET_ROWS - 1)) * 100).toFixed(4);
+    return `<span class="wh-item-ico" data-item-ico="${itemId}" style="width:${size}px;height:${size}px;background-position:${px}% ${py}%" aria-hidden="true"></span>`;
+  }
+  if (CONTENT.items[itemId]?.category === 'crop') {
+    const url = cropThumbnailUrl(itemId);
+    if (url) {
+      return `<img class="wh-item-img" data-item-ico="${itemId}" src="${url}" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`;
+    }
+  }
+  return `<span class="wh-item-ico wh-item-empty" data-item-ico="${itemId}" style="width:${size}px;height:${size}px" aria-hidden="true"></span>`;
+}
 
 /** Gekreuzte 3D-Bauhämmer in poliertem Holz & Stahl fürs Bauen-Medaillon (assets/ui/icon_build.png). */
 export function buildMedallionIconSvg(size = 46): string {
@@ -39,8 +88,12 @@ export function bakeryIconSvg(size = 24): string {
   </svg>`;
 }
 
-/** Rot-weiß gestreifter Hofladen-Stand mit Holztheke. */
+/** Handgemaltes Hofladen-Gebäude-Thumbnail mit Vektor-Fallback. */
 export function standIconSvg(size = 24): string {
+  const thumb = spriteThumbnailUrl('farmStand');
+  if (thumb) {
+    return `<img class="wh-ui-img" src="${thumb}" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`;
+  }
   return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
     <rect x="6" y="13" width="16" height="10" rx="1.5" fill="#b86b31" stroke="#3a1906" stroke-width="2"/>
     <path d="M4.5 12 L7.5 5.5 H20.5 L23.5 12 Z" fill="#df3530" stroke="#3a1906" stroke-width="2" stroke-linejoin="round"/>
@@ -167,17 +220,9 @@ export function settingsIconSvg(size = 36): string {
   return `<img class="wh-ui-img" src="./assets/ui/icon_settings.png" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`;
 }
 
-/** Rote Alpen-Bergbahn-Gondel am Seil für die Bergdorf-Lieferungen (Stufe 9). */
+/** Handgemalte 3D-Alpen-Bergbahn-Gondel (assets/ui/icon_tab_gondola.png). */
 export function gondolaIconSvg(size = 24): string {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
-    <path d="M2 7 L26 4" stroke="#3a1906" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M14 5.5 V10" stroke="#3a1906" stroke-width="2.2" stroke-linecap="round"/>
-    <rect x="6" y="10" width="16" height="13" rx="3.2" fill="#cf352e" stroke="#3a1906" stroke-width="2"/>
-    <path d="M6.5 11.5 C9 9, 19 9, 21.5 11.5" fill="#f7fbff" stroke="#3a1906" stroke-width="1.3"/>
-    <rect x="8.5" y="13.5" width="4.5" height="5" rx="1" fill="#ffe794" stroke="#3a1906" stroke-width="1.2"/>
-    <rect x="15" y="13.5" width="4.5" height="5" rx="1" fill="#ffe794" stroke="#3a1906" stroke-width="1.2"/>
-    <path d="M6 19.8 H22" stroke="#ffd54a" stroke-width="1.8"/>
-  </svg>`;
+  return `<img class="wh-ui-img" src="./assets/ui/icon_tab_gondola.png" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`;
 }
 
 /** Handgemaltes 3D-Schlittenglöckchen mit Schleife fürs Hof-Besucher-Angebot (assets/ui/icon_bell.png). */
@@ -185,32 +230,22 @@ export function visitorIconSvg(size = 36): string {
   return bellImgHtml(size);
 }
 
-/** Eisblaues Eisloch mit goldenem Weihnachtskarpfen für das Eisfischen am Sternsee (Stufe 13). */
+/** Handgemaltes 3D-Eisloch mit Weihnachtskarpfen für den Sternsee (assets/ui/icon_tab_fishing.png). */
 export function fishingIconSvg(size = 24): string {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
-    <ellipse cx="14" cy="18.5" rx="10.5" ry="5.5" fill="#d9f1ff" stroke="#3a1906" stroke-width="2"/>
-    <ellipse cx="14" cy="18.5" rx="7.2" ry="3.2" fill="#2a79b8" stroke="#184770" stroke-width="1.3"/>
-    <path d="M8.5 14.5 C10 8.5, 18.5 8, 20.5 13 C18 15, 11 16, 8.5 14.5 Z" fill="#f7a828" stroke="#3a1906" stroke-width="1.8" stroke-linejoin="round"/>
-    <path d="M20 12.8 L24 10 L23.5 15.5 Z" fill="#f36f21" stroke="#3a1906" stroke-width="1.5" stroke-linejoin="round"/>
-    <circle cx="11.8" cy="12" r="1.1" fill="#3a1906"/>
-    <path d="M12 4.5 V7.2 M10.6 5.8 H13.4" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
-  </svg>`;
+  return `<img class="wh-ui-img" src="./assets/ui/icon_tab_fishing.png" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`;
 }
 
-/** Spitzhacke, warm leuchtende Grubenlampe & Bergkristall für den Schneestollen (Stufe 16). */
+/** Handgemalte 3D-Erzlore für den Schneestollen (assets/ui/icon_tab_mine.png). */
 export function mineIconSvg(size = 24): string {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
-    <path d="M6 22 L15 11" stroke="#9e5a28" stroke-width="3.6" stroke-linecap="round"/>
-    <path d="M6 22 L15 11" stroke="#3a1906" stroke-width="1.2" stroke-linecap="round"/>
-    <path d="M9 7.5 Q16 5.5 22.5 11.5 L20.5 13.5 Q15.5 9.5 10.5 10 Z" fill="#cbd5e1" stroke="#3a1906" stroke-width="1.8" stroke-linejoin="round"/>
-    <rect x="17" y="13.5" width="7" height="9" rx="2" fill="#ffd859" stroke="#3a1906" stroke-width="1.8"/>
-    <rect x="18.6" y="15.5" width="3.8" height="4.5" rx="1" fill="#fff8cf"/>
-    <polygon points="8.5,14 11.5,17.5 8.5,21 5.5,17.5" fill="#7dd3fc" stroke="#1e4d70" stroke-width="1.4" stroke-linejoin="round"/>
-  </svg>`;
+  return `<img class="wh-ui-img" src="./assets/ui/icon_tab_mine.png" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`;
 }
 
-/** Festliche Weihnachtsmarkt-Bude mit goldenem Fest-Stern (Stufe 20). */
+/** Handgemalte Weihnachtsmarkt-Bude aus dem Atlas mit Vektor-Fallback (Stufe 20). */
 export function festivalIconSvg(size = 24): string {
+  const thumb = spriteThumbnailUrl('market_stall');
+  if (thumb) {
+    return `<img class="wh-ui-img" src="${thumb}" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false" />`;
+  }
   return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
     <path d="M4 11.5 L14 5.5 L24 11.5 L22.5 13 H5.5 Z" fill="#cf352e" stroke="#3a1906" stroke-width="1.8" stroke-linejoin="round"/>
     <path d="M6.5 13 V23 H21.5 V13" fill="#a8622b" stroke="#3a1906" stroke-width="1.8" stroke-linejoin="round"/>
@@ -229,10 +264,13 @@ const PATH_PALETTES: Record<string, { top: string; edge: string; speck: string }
   path_star: { top: '#ffd863', edge: '#b5740a', speck: '#fff8cf' }
 };
 
-/** Gemalte isometrische Wegplatten-Kachel für Bau-Karten ohne separates Sprite. */
-export function pathTileIconSvg(decoType: string): string {
+/** Handgemalte 2:1-Wegplatten-Vorschau aus `items_sheet.webp` mit SVG-Fallback für unbekannte Keys. */
+export function pathTileIconSvg(decoType: string, size = 48): string {
+  if (ITEM_SHEET_POS[decoType]) {
+    return itemIconHtml(decoType, size);
+  }
   const pal = PATH_PALETTES[decoType] ?? { top: '#c9884f', edge: '#7d481e', speck: '#f2c799' };
-  return `<svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true">
+  return `<svg width="${size}" height="${size}" viewBox="0 0 44 44" aria-hidden="true">
     <polygon points="22,12 40,22 22,32 4,22" fill="${pal.edge}" stroke="#3a1906" stroke-width="2.2" stroke-linejoin="round" transform="translate(0,4)"/>
     <polygon points="22,10 40,20 22,30 4,20" fill="${pal.top}" stroke="#3a1906" stroke-width="2.2" stroke-linejoin="round"/>
     <circle cx="17" cy="19" r="2.2" fill="${pal.speck}" opacity="0.85"/>

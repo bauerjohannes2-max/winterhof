@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createNewGame, terrainMap } from '../../src/core';
+import { CONTENT, createNewGame, terrainMap } from '../../src/core';
 import { plotPurchaseSummary } from '../../src/render/ui/plotBar';
 import { standPriceOptions } from '../../src/render/ui/standModal';
 import { stationRecipeState } from '../../src/render/ui/stationPanel';
+import { itemIconHtml, itemSheetKeys, pathTileIconSvg } from '../../src/render/ui/uiIcons';
 
 describe('Baustein 15 UI-Logik (Werkstatt, Hofladen, Landkauf)', () => {
   it('berechnet Rezept-Status für Backstube inkl. Zutaten, Freischaltstufe und voller Schlange', () => {
@@ -58,5 +59,35 @@ describe('Baustein 15 UI-Logik (Werkstatt, Hofladen, Landkauf)', () => {
     const notAdjacent = plotPurchaseSummary(state, farPlot);
     expect(notAdjacent.status).toBe('not_adjacent');
     expect(notAdjacent.canBuy).toBe(false);
+  });
+
+  it('deckt alle 75 Items aus winterhof.json sowie alle 6 Wegplatten mit Icons ab', () => {
+    const allItems = Object.values(CONTENT.items);
+    expect(allItems.length).toBe(75);
+    const sheetSet = new Set(itemSheetKeys());
+
+    const crops = allItems.filter((it) => it.category === 'crop');
+    const nonCrops = allItems.filter((it) => it.category !== 'crop');
+    expect(crops.length).toBe(12);
+    expect(nonCrops.length).toBe(63);
+
+    for (const it of nonCrops) {
+      expect(sheetSet.has(it.id), `Item fehlt in items_sheet: ${it.id}`).toBe(true);
+      const html = itemIconHtml(it.id, 32);
+      expect(html).toContain(`data-item-ico="${it.id}"`);
+      expect(html).not.toContain('wh-item-empty');
+    }
+    for (const it of crops) {
+      expect(itemIconHtml(it.id, 32)).toContain(`data-item-ico="${it.id}"`);
+    }
+
+    const paths = Object.values(CONTENT.decorations).filter((d) => d.group === 'path');
+    expect(paths.length).toBe(6);
+    for (const p of paths) {
+      expect(sheetSet.has(p.id), `Wegplatte fehlt in items_sheet: ${p.id}`).toBe(true);
+      const html = pathTileIconSvg(p.id, 46);
+      expect(html).toContain(`data-item-ico="${p.id}"`);
+      expect(html).not.toContain('<svg');
+    }
   });
 });

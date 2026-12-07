@@ -166,11 +166,11 @@ export class BuildDrawer {
 
   private thumbHtml(type: string): string {
     if (CONTENT.decorations[type]?.group === 'path') {
-      return pathTileIconSvg(type);
+      return pathTileIconSvg(type, 46);
     }
     const url = spriteThumbnailUrl(type);
     if (url) return `<img src="${url}" alt="" />`;
-    return pathTileIconSvg(type);
+    return pathTileIconSvg(type, 46);
   }
 
   private render(): void {

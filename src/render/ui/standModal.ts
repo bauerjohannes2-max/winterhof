@@ -4,7 +4,7 @@
 // Silo/Scheune mit Wunschpreis einstellen & verdiente Münzen abholen.
 // ============================================================================
 import { CONTENT, type GameState } from '../../core';
-import { clockIconSvg, coinIconSvg, standIconSvg } from './uiIcons';
+import { clockIconSvg, coinIconSvg, itemIconHtml, standIconSvg } from './uiIcons';
 
 /** Berechnet 3 gültige Preisstufen [Normal, Gut, Höchstpreis] im erlaubten Rahmen 1..maxPrice. */
 export function standPriceOptions(itemId: string, qty: number): [number, number, number] {
@@ -115,7 +115,7 @@ export class StandModal {
     this.nextSellAt = null;
 
     const head = `<div class="hm-kopf">
-      <div class="hm-titel">${standIconSvg(26)}<span>Hofladen</span></div>
+      <div class="hm-titel">${standIconSvg(28)}<span>Hofladen</span></div>
       <button type="button" class="hm-zu" data-hl-zu aria-label="Hofladen schließen"></button>
     </div>
     ${this.feedbackMsg ? `<div class="hm-meldung">${this.feedbackMsg}</div>` : ''}`;
@@ -136,7 +136,8 @@ export class StandModal {
       const itemName = CONTENT.items[slot.item]?.name ?? slot.item;
       if (slot.sold) {
         return `<div class="hl-kiste verkauft">
-          <div class="hl-k-name">${slot.qty}× ${itemName}</div>
+          <div class="hm-ico-kreis">${itemIconHtml(slot.item, 44)}<span class="hm-menge-badge">${slot.qty}×</span></div>
+          <div class="hl-k-name">${itemName}</div>
           <span class="hm-sub">Käufer: ${slot.buyer ?? 'Dorf'}</span>
           <button type="button" class="ob-btn gold" data-stand-collect="${idx}">
             <span>Abholen</span>
@@ -146,7 +147,8 @@ export class StandModal {
       }
       this.nextSellAt = this.nextSellAt === null ? slot.sellAt : Math.min(this.nextSellAt, slot.sellAt);
       return `<div class="hl-kiste aktiv">
-        <div class="hl-k-name">${slot.qty}× ${itemName}</div>
+        <div class="hm-ico-kreis">${itemIconHtml(slot.item, 44)}<span class="hm-menge-badge">${slot.qty}×</span></div>
+        <div class="hl-k-name">${itemName}</div>
         <div class="hl-k-preis">${slot.price} ${coinIconSvg(12)}</div>
         <span class="hm-sub">${clockIconSvg(12)} <span data-stand-zeit="${idx}">${formatDuration(slot.sellAt - now)}</span></span>
       </div>`;
@@ -205,7 +207,7 @@ export class StandModal {
     const itemBtns = items.map(([id, q]) => {
       const name = CONTENT.items[id]?.name ?? id;
       const active = id === this.pickItem ? ' aktiv' : '';
-      return `<button type="button" class="bd-tab${active}" data-hl-item="${id}">${name} (${q})</button>`;
+      return `<button type="button" class="bd-tab hl-item-btn${active}" data-hl-item="${id}">${itemIconHtml(id, 24)}<span>${name} (${q})</span></button>`;
     }).join('');
 
     const qtyBtns = qtyChoices.map((q) => (
@@ -218,7 +220,7 @@ export class StandModal {
     )).join('');
 
     this.modal.innerHTML = `${head}
-      <div class="hm-sub">Platz ${slotIdx + 1}: <strong>${pickedName}</strong></div>
+      <div class="hm-sub hm-sub-ico">Platz ${slotIdx + 1}: ${itemIconHtml(this.pickItem, 22)} <strong>${pickedName}</strong></div>
       <div class="hl-waren-liste">${itemBtns}</div>
       <div class="hl-optionen">
         <div class="hl-opt-gruppe"><span class="hm-sub">Menge:</span><div class="hm-tabs">${qtyBtns}</div></div>

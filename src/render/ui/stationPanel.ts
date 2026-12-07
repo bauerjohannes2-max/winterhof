@@ -6,7 +6,7 @@
 import {
   CONTENT, craftSeconds, type GameState, type StationObject
 } from '../../core';
-import { clockIconSvg, coinIconSvg, moveIconSvg, spriteThumbnailUrl, bakeryIconSvg } from './uiIcons';
+import { bakeryIconSvg, clockIconSvg, coinIconSvg, itemIconHtml, moveIconSvg, spriteThumbnailUrl } from './uiIcons';
 
 export interface StationRecipeIngredient {
   readonly id: string;
@@ -184,7 +184,7 @@ export class StationPanel {
     const readyCount = st.ready.length;
     const readyFirst = readyCount > 0 ? (CONTENT.items[st.ready[0] ?? '']?.name ?? st.ready[0] ?? '') : '';
     const collectBtn = readyCount > 0
-      ? `<button type="button" class="ob-btn gold" data-st-collect><span>Abholen</span><span class="ob-sub">${readyCount}× ${readyFirst}</span></button>`
+      ? `<button type="button" class="ob-btn gold" data-st-collect><span>Abholen</span><span class="ob-sub">${itemIconHtml(st.ready[0] ?? '', 18)}<span>${readyCount}× ${readyFirst}</span></span></button>`
       : '';
 
     const slotsHtml: string[] = [];
@@ -201,19 +201,32 @@ export class StationPanel {
         this.activeEndAt = job.endAt;
         const pct = Math.max(0, Math.min(100, Math.round(((now - job.startAt) / Math.max(1, job.endAt - job.startAt)) * 100)));
         slotsHtml.push(`<div class="st-slot aktiv">
-          <div class="st-slot-name">${name}</div>
-          <div class="st-slot-zeit" data-st-zeit>${formatDuration((job.endAt - now) / 1000)}</div>
+          <div class="st-slot-kopf">
+            ${itemIconHtml(job.item, 30)}
+            <div class="st-slot-meta">
+              <div class="st-slot-name">${name}</div>
+              <div class="st-slot-zeit" data-st-zeit>${formatDuration((job.endAt - now) / 1000)}</div>
+            </div>
+          </div>
           <div class="fw-balken-spur"><div class="fw-balken" style="width:${pct}%"></div></div>
         </div>`);
       } else {
-        slotsHtml.push(`<div class="st-slot wartet"><div class="st-slot-name">${name}</div><span class="hm-sub">Wartet</span></div>`);
+        slotsHtml.push(`<div class="st-slot wartet">
+          <div class="st-slot-kopf">
+            ${itemIconHtml(job.item, 28)}
+            <div class="st-slot-meta">
+              <div class="st-slot-name">${name}</div>
+              <span class="hm-sub">Wartet</span>
+            </div>
+          </div>
+        </div>`);
       }
     }
 
     const recipesHtml = def.recipes.map((itemId) => {
       const r = stationRecipeState(state, st, itemId);
       const ingHtml = r.ingredients.map((ing) => (
-        `<span class="hm-ware ${ing.ok ? 'da' : 'fehlt'}">${ing.name} ${ing.have}/${ing.need}</span>`
+        `<span class="hm-ware ${ing.ok ? 'da' : 'fehlt'}" title="${ing.name}">${itemIconHtml(ing.id, 18)}<span>${ing.have}/${ing.need}</span></span>`
       )).join('');
       const actionBtn = !r.unlocked
         ? `<button type="button" class="ob-btn knapp" disabled><span>Stufe ${r.unlockLevel}</span></button>`
@@ -223,8 +236,11 @@ export class StationPanel {
           </button>`;
       return `<div class="st-rezept${!r.unlocked ? ' gesperrt' : ''}">
         <div class="st-r-kopf">
-          <strong>${r.name}</strong>
-          <span class="st-r-zeit">${clockIconSvg(12)} ${formatDuration(r.seconds)}</span>
+          <div class="hm-ico-kreis klein">${itemIconHtml(r.itemId, 38)}</div>
+          <div class="st-r-titel">
+            <strong>${r.name}</strong>
+            <span class="st-r-zeit">${clockIconSvg(12)} ${formatDuration(r.seconds)}</span>
+          </div>
         </div>
         <div class="hm-waren">${ingHtml || `<span class="hm-sub">${coinIconSvg(11)} Frei</span>`}</div>
         ${actionBtn}
