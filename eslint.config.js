@@ -12,7 +12,7 @@ export default tseslint.config(
     rules: {
       // Kern: kein DOM, keine Grafik, nichts aus der Darstellung.
       'no-restricted-imports': ['error', { patterns: [
-        { group: ['pixi.js', 'pixi.js/*'], message: 'Kern zeichnet nicht.' },
+        { group: ['three', 'three/*'], message: 'Kern zeichnet nicht.' },
         { group: ['**/render/**'], message: 'Kern darf nichts aus der Darstellung holen.' }
       ] }],
       'no-restricted-globals': ['error', 'window', 'document', 'localStorage', 'requestAnimationFrame'],

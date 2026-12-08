@@ -10,8 +10,7 @@ const CORE_STATIC = [
   './manifest.json',
   './assets/splash_art.webp',
   './assets/icon-180.png',
-  './assets/icon-512.png',
-  './assets/gen/manifest.json'
+  './assets/icon-512.png'
 ];
 
 function joinPosix(dir, file) {
@@ -55,7 +54,6 @@ function expandJsonDependencies(genDir, initialRels) {
 
 export function collectBundleData(distDir, buildId) {
   const coreSet = new Set(CORE_STATIC);
-  coreSet.add(`./assets/gen/manifest.json?v=${buildId}`);
 
   const assetsDir = path.join(distDir, 'assets');
   if (fs.existsSync(assetsDir)) {
@@ -89,6 +87,8 @@ export function collectBundleData(distDir, buildId) {
   const qualityAssets = { '1': [], '2': [] };
 
   if (fs.existsSync(manifestPath)) {
+    coreSet.add('./assets/gen/manifest.json');
+    coreSet.add(`./assets/gen/manifest.json?v=${buildId}`);
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     for (const q of ['1', '2']) {
       const seeds = [];

@@ -4,25 +4,25 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "assets": "node ./scripts/schatten_backen.mjs && node ./node_modules/@assetpack/core/bin/index.js",
-    "dev": "npm run assets && node ./node_modules/vite/bin/vite.js --host 127.0.0.1 --port 8085",
-    "build": "npm run assets && node ./node_modules/vite/bin/vite.js build",
+    "dev": "node ./node_modules/vite/bin/vite.js --host 127.0.0.1 --port 8085",
+    "build": "node ./node_modules/vite/bin/vite.js build",
     "preview": "node ./node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 8085",
     "test": "node ./node_modules/vitest/vitest.mjs run",
     "typecheck": "node ./node_modules/typescript/bin/tsc -p tsconfig.json",
     "lint": "node ./node_modules/eslint/bin/eslint.js src/core src/render tests playwright.config.ts",
     "test:browser": "node ./node_modules/@playwright/test/cli.js test",
-    "test:browser:ci": "node ./node_modules/@playwright/test/cli.js test tests/browser/fields.spec.ts tests/browser/interact.spec.ts tests/browser/hud.spec.ts tests/browser/gameplay.spec.ts tests/browser/offline.spec.ts",
+    "test:browser:ci": "node ./node_modules/@playwright/test/cli.js test tests/browser/world3d.spec.ts tests/browser/gameplay3d.spec.ts",
     "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run test:browser",
     "vorschau": "node ./scripts/vorschau.mjs"
   },
   "dependencies": {
-    "pixi.js": "^8.10.2"
+    "three": "^0.174.0"
   },
   "devDependencies": {
-    "@assetpack/core": "^1.7.0",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "@types/three": "^0.174.0",
     "eslint": "^9.39.5",
     "sharp": "^0.34.5",
     "typescript": "^5.6.3",

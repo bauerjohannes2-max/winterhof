@@ -116,4 +116,18 @@ describe('Service Worker Generator (Baustein 14)', () => {
     expect(swSource).toContain('winterhof-b14test');
     expect(() => new Function(swSource)).not.toThrow();
   });
+
+  it('funktioniert im 3D-Build auch ohne assets/gen und assets/ui fehlerfrei', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wh-sw-3d-'));
+    temps.push(dir);
+    fs.mkdirSync(path.join(dir, 'assets', 'fonts'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), '<html></html>');
+    fs.writeFileSync(path.join(dir, 'manifest.json'), '{}');
+    fs.writeFileSync(path.join(dir, 'assets', 'splash_art.webp'), 'webp');
+    fs.writeFileSync(path.join(dir, 'assets', 'icon-180.png'), 'png');
+    fs.writeFileSync(path.join(dir, 'assets', 'icon-512.png'), 'png');
+    const data = collectBundleData(dir, '3dtest');
+    expect(data.coreUrls).not.toContain('./assets/gen/manifest.json');
+    expect(data.qualityAssets).toEqual({ '1': [], '2': [] });
+  });
 });

@@ -47,768 +47,312 @@
       unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
     }
     :root {
-      /* Grundfarbe = Mittelwert des Ladebild-Motivs, beim Bauen aus dem Motiv berechnet (vite.config.js) */
       --grundfarbe: __LADE_GRUNDFARBE__;
       --nacht: #16294a;
-      --gold: #ffd76a;
-      --gruen: #7fd35a;
-      --holz-hell: #c88342;
-      --holz-mitte: #8e4d1e;
-      --holz-dunkel: #54280d;
-      --holz-rand: #3a1906;
-      --pergament-hell: #fff8e7;
-      --pergament-mitte: #f6e4bc;
-      --pergament-rand: #d9b678;
-      --tinte: #3d1d08;
-      --tinte-sanft: #6f4320;
-      --gold-hell: #ffeb7a;
-      --gold-mitte: #f5a61a;
-      --gold-tief: #c76f05;
-      --gold-sockel: #7e3d03;
-      --tannen-hell: #96ec54;
-      --tannen-mitte: #49b827;
-      --tannen-tief: #2a7f14;
-      --tannen-sockel: #184c08;
-      --beere-hell: #ff7c72;
-      --beere-mitte: #df3530;
-      --beere-tief: #a81818;
-      --beere-sockel: #660b0b;
-      --schnee-kappe: #f6fbff;
-      --schnee-schatten: #c7dcf0;
+      --gruen: #52b838;
+      --gruen-tief: #338220;
+      --gold: #f4b223;
+      --gold-tief: #b87408;
+      --creme: rgba(255, 251, 242, 0.95);
+      --creme-rand: #d9bf94;
+      --tinte: #3c2612;
+      --tinte-sanft: #7a5c3c;
       --schrift: "Fredoka", ui-rounded, "SF Pro Rounded", "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
     }
-    html, body { margin: 0; height: 100%; background: #dfe9f3; overflow: hidden; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; height: 100%; background: #cde7f8;
+      overflow: hidden; overscroll-behavior: none; touch-action: none;
+      -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+      font-family: var(--schrift);
+    }
     #neu-root { position: fixed; inset: 0; }
-    #neu-root canvas { display: block; }
+    #neu-root canvas { display: block; width: 100%; height: 100%; }
+    [hidden] { display: none !important; }
 
-    /* Ladebild (Baustein 3): Motiv, Schriftzug oben, Tipp + Balken unten im Daumenbereich.
-       Wie Hay Day/Clash erscheint es als EIN fertiges Bild: Motiv, Schriftzug, Tipp und Balken werden erst gemeinsam
-       eingeblendet, wenn das Motiv dekodiert ist (Startskript unten). Vorher steht ab dem ersten Bild eine weiche
-       Mini-Vorschau des Motivs (rund 1 KB, beim Bauen ins HTML gesetzt) – nie eine leere Fläche, nie Text ohne Bild. */
+    /* Ladebild */
     #laden {
-      position: fixed; inset: 0; z-index: 10; overflow: hidden;
-      background: var(--grundfarbe);
-      font-family: var(--schrift); color: #fff;
-      transition: opacity 0.35s ease;
+      position: fixed; inset: 0; z-index: 20; overflow: hidden;
+      background: var(--grundfarbe); color: #fff; transition: opacity 0.35s ease;
     }
     #laden.fertig { opacity: 0; pointer-events: none; }
-    #laden::before { /* Mini-Vorschau, beim Bauen schon weichgezeichnet: exakt dieselbe Lage wie das scharfe Motiv (kein Sprung) */
+    #laden::before {
       content: ""; position: absolute; inset: 0;
       background: url("__LADE_VORSCHAU__") center / cover no-repeat;
     }
-    /* Scharfstellen wie ein Kamera-Fokus: 0,7 s, weich an- und auslaufend. will-change legt die Ebenen auf die Grafikkarte,
-       so läuft das Überblenden auch flüssig, während das Spiel-Skript im Hintergrund startet. */
-    #laden-bild, #laden-inhalt { position: absolute; inset: 0; opacity: 0; will-change: opacity; transition: opacity 0.7s cubic-bezier(0.45, 0, 0.55, 1); }
-    /* Motiv steht unsichtbar (1 %) schon bereit: so ist es fertig gezeichnet, bevor das Überblenden beginnt (sonst hakt das erste Bild) */
-    #laden-bild { opacity: 0.01; }
+    #laden-bild, #laden-inhalt {
+      position: absolute; inset: 0; opacity: 0; will-change: opacity;
+      transition: opacity 0.7s cubic-bezier(0.45, 0, 0.55, 1);
+    }
+    #laden-bild { opacity: 0.01; width: 100%; height: 100%; object-fit: cover; object-position: center; }
     #laden.sofort #laden-bild, #laden.sofort #laden-inhalt { transition: none; }
     #laden.bereit #laden-bild, #laden.bereit #laden-inhalt { opacity: 1; }
-    #laden-bild { width: 100%; height: 100%; object-fit: cover; object-position: center; }
     #laden-bild.fehlt { display: none; }
     #laden-inhalt {
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
       padding: max(14px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
       box-sizing: border-box;
     }
-    #laden-inhalt::before { /* unten abdunkeln, damit Tipp und Balken auf jedem Motiv lesbar sind */
+    #laden-inhalt::before {
       content: ""; position: absolute; inset: 55% 0 0 0; pointer-events: none;
       background: linear-gradient(to bottom, rgba(10, 22, 44, 0), rgba(10, 22, 44, 0.78));
     }
     #laden-logo {
-      position: relative;
-      margin: 0; font-size: clamp(34px, 9vh, 64px); font-weight: 900; letter-spacing: 0.02em; line-height: 1;
-      color: #fff;
-      -webkit-text-stroke: 2px var(--nacht); paint-order: stroke fill;
+      position: relative; margin: 0;
+      font-size: clamp(34px, 9vh, 64px); font-weight: 900; letter-spacing: 0.02em; line-height: 1;
+      color: #fff; -webkit-text-stroke: 2px var(--nacht); paint-order: stroke fill;
       text-shadow: 0 4px 0 var(--nacht), 0 8px 18px rgba(0, 0, 0, 0.35);
     }
     #laden-unten { position: relative; z-index: 1; width: min(560px, 82vw); text-align: center; }
     #laden-tipp {
-      margin: 0 0 10px; min-height: 2.6em; font-size: clamp(15px, 4.2vh, 18px); font-weight: 700; line-height: 1.3;
+      margin: 0 0 10px; min-height: 2.6em;
+      font-size: clamp(15px, 4.2vh, 18px); font-weight: 700; line-height: 1.3;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 10px rgba(0, 0, 0, 0.45);
     }
     #laden-spur {
       height: 18px; border-radius: 9px; overflow: hidden;
-      background: rgba(10, 22, 44, 0.75); border: 2px solid #fff; box-shadow: 0 3px 0 rgba(10, 22, 44, 0.6);
+      background: rgba(10, 22, 44, 0.75); border: 2px solid #fff;
+      box-shadow: 0 3px 0 rgba(10, 22, 44, 0.6);
     }
     #laden-balken {
-      height: 100%; transform-origin: left center; transform: scaleX(0); transition: transform 0.2s ease-out;
-      background: linear-gradient(to bottom, #a8ec7d, var(--gruen) 55%, #4fae35);
+      height: 100%; transform-origin: left center; transform: scaleX(0);
+      transition: transform 0.2s ease-out;
+      background: linear-gradient(to bottom, #a8ec7d, #7fd35a 55%, #4fae35);
     }
 
-    /* Nur Querformat: hochkant zeigt sofort den Hinweis, das Spiel pausiert (ui/orientation.ts) */
+    /* Hochkant-Hinweis */
     #hochkant {
-      position: fixed; inset: 0; z-index: 20; display: none;
+      position: fixed; inset: 0; z-index: 30; display: none;
       flex-direction: column; align-items: center; justify-content: center; gap: 22px;
-      background: var(--nacht); color: #fff; font-family: var(--schrift); text-align: center; padding: 24px; box-sizing: border-box;
+      background: var(--nacht); color: #fff; text-align: center; padding: 24px; box-sizing: border-box;
     }
     #hochkant p { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.35; }
     #hochkant-handy {
       width: 54px; height: 92px; border: 5px solid #fff; border-radius: 12px; position: relative;
       animation: drehen 2.4s ease-in-out infinite;
     }
-    #hochkant-handy::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: 14px; height: 4px; margin-left: -7px; border-radius: 2px; background: #fff; }
+    #hochkant-handy::after {
+      content: ""; position: absolute; left: 50%; bottom: 6px;
+      width: 14px; height: 4px; margin-left: -7px; border-radius: 2px; background: #fff;
+    }
     @keyframes drehen { 0%, 25% { transform: rotate(0deg); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
-    @media (prefers-reduced-motion: reduce) { #hochkant-handy { animation: none; transform: rotate(-90deg); } #laden, #laden-bild, #laden-inhalt, #laden-balken { transition: none; } }
     @media (orientation: portrait) { #hochkant { display: flex; } }
 
-    /* ============================================================================
-       Alpen-Holz & Pergament (Entscheidung 79 + 80, ruhig & hochwertig nach Hay Day)
-       Keine künstlichen CSS-Schneestreifen; saubere Konturen, warme Holz- & Emaille-Buttons.
-       ============================================================================ */
-    #feld-werkzeug, #objekt-leiste, #platzier-leiste {
-      position: fixed; z-index: 6; font-family: var(--schrift); color: var(--tinte);
-      transition: opacity 0.14s ease, transform 0.14s ease;
+    /* Einheitliches modernes HUD (Baustein 3D-4) */
+    #hud3d { position: fixed; inset: 0; z-index: 8; pointer-events: none; }
+    .hud-top {
+      position: absolute;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
     }
-    #feld-werkzeug { z-index: 5; pointer-events: none; }
-    #feld-werkzeug[hidden], #objekt-leiste[hidden], #platzier-leiste[hidden], #bau-knopf[hidden], #bau-schublade[hidden], #halte-ring[hidden], .pl-btn[hidden], #hud[hidden], #hud-besuch[hidden], #hud-modal-hintergrund[hidden], #hud-levelup[hidden], .hud-badge[hidden], #werkstatt-panel[hidden], #hofladen-hintergrund[hidden], #land-leiste[hidden], #starthilfe[hidden] { display: none; }
-    #feld-werkzeug.ziehen, #platzier-leiste.ziehen { opacity: 0.16; pointer-events: none; }
-
-    /* Ruhiges, hochwertiges 9-Slice-Alpen-Holz-&-Pergament-Brett (Entsch. 88) */
-    .fw-karte, .ob-karte, #bau-schublade, #hud-modal, #werkstatt-panel, #hofladen-modal {
-      position: relative;
-      background: transparent;
-      border: 10px solid transparent;
-      border-image: url("./assets/ui_panel_9slice.png") 38 fill / 16px stretch;
-      box-shadow: none;
-      filter: drop-shadow(0 6px 14px rgba(24, 10, 2, 0.36));
-    }
-    .wh-coin { vertical-align: -3px; display: inline-block; flex: 0 0 auto; object-fit: contain; }
-    .wh-ui-img { display: inline-block; flex: 0 0 auto; object-fit: contain; }
-    .wh-item-ico {
-      display: inline-block; flex: 0 0 auto;
-      background-image: url("./assets/ui/items_sheet.webp");
-      background-size: 900% 800%; background-repeat: no-repeat;
-      filter: drop-shadow(0 1.5px 2px rgba(28, 10, 2, 0.28));
-    }
-    .wh-item-img {
-      display: inline-block; flex: 0 0 auto; object-fit: contain;
-      filter: drop-shadow(0 1.5px 2px rgba(28, 10, 2, 0.28));
-    }
-    .wh-item-empty {
-      background-image: none; border-radius: 50%; background: rgba(180, 130, 70, 0.25);
-    }
-
-    /* Handgemalte 9-Slice-Spielbuttons (Entsch. 100 + B27) mit spürbarem Eindrücken */
-    .fw-btn, .ob-btn, .pl-btn, .bd-tab, .bd-zu, .hm-zu, .sh-zu {
-      position: relative; overflow: hidden; cursor: pointer; touch-action: none;
-      font-family: var(--schrift);
-      transition: transform 0.08s ease;
-    }
-    .hud-eckbtn, #hud-links, .hud-pille, #starthilfe {
-      position: relative; overflow: visible; cursor: pointer; touch-action: none;
-      font-family: var(--schrift);
-      transition: transform 0.08s ease;
-    }
-    .fw-btn:active:not(:disabled), .ob-btn:active:not(:disabled), .pl-btn:active:not(:disabled),
-    .bd-tab:active, .bd-zu:active, .hm-zu:active, .sh-zu:active, .hud-eckbtn:active, #hud-links:active, .hud-lager:active {
-      transform: translateY(2px) scale(0.97);
-    }
-
-    /* Feld-Werkzeug (Baustein 9 + Handgemalte Buttons) */
-    .fw-karte {
-      pointer-events: auto; display: flex; align-items: center; gap: 8px;
-      padding: 10px 12px; border-radius: 20px;
-      max-width: min(490px, calc(100vw - 24px)); overflow-x: auto; scrollbar-width: none;
-      touch-action: none;
-    }
-    .fw-karte::-webkit-scrollbar { display: none; }
-    .fw-btn {
-      flex: 0 0 auto; min-width: 60px; min-height: 56px;
-      padding: 6px 12px 9px; box-sizing: border-box;
-      border: 0 solid transparent; background: transparent; box-shadow: none;
-      border-image: url("./assets/ui/btn_wood.png") 36 46 40 46 fill / 12px 15px 13px 15px stretch;
-      filter: drop-shadow(0 3px 5px rgba(24, 10, 2, 0.34));
-      color: #fff9ec; font-weight: 700;
-      -webkit-text-stroke: 2.2px #3a1906; paint-order: stroke fill;
-      text-shadow: 0 2px 0 #2e1103;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    }
-    .fw-btn[data-tool="saat"] {
-      min-width: 78px; min-height: 82px; padding: 5px 9px 10px; gap: 2px;
-    }
-    .fw-btn[data-tool="sichel"] {
-      flex-direction: row; gap: 8px; min-height: 58px; padding: 7px 18px 11px; font-size: 15px;
-      border-image: url("./assets/ui/btn_gold.png") 36 46 40 46 fill / 12px 15px 13px 15px stretch;
-      color: #fffef2; -webkit-text-stroke: 2.6px #6b3002; paint-order: stroke fill;
-      text-shadow: 0 2px 0 #5a2500;
-    }
-    .fw-crop-wrap {
-      width: 44px; height: 42px; border-radius: 50%; flex-shrink: 0;
-      background: radial-gradient(circle, rgba(255, 250, 224, 0.94) 25%, rgba(255, 232, 168, 0.45) 72%, rgba(255, 220, 140, 0) 100%);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .fw-crop-img { width: 40px; height: 40px; object-fit: contain; display: block; filter: drop-shadow(0 2px 2px rgba(32, 12, 2, 0.45)); }
-    .wh-tool-img { object-fit: contain; display: block; filter: drop-shadow(0 2px 3px rgba(40, 16, 2, 0.4)); }
-    .fw-btn.knapp { opacity: 0.66; filter: saturate(0.75) drop-shadow(0 2px 3px rgba(24, 10, 2, 0.25)); }
-    .fw-name { font-size: 11.5px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
-    .fw-meta { font-size: 10.5px; font-weight: 600; opacity: 0.96; white-space: nowrap; -webkit-text-stroke: 1.8px #3a1906; }
-    .fw-badge {
-      position: absolute; top: 3px; right: 4px; min-width: 20px; height: 20px; padding: 0 5px; z-index: 2;
-      border-radius: 10px; background: var(--gold-hell); color: var(--tinte); font-size: 11px; font-weight: 900;
-      display: flex; align-items: center; justify-content: center; border: 2px solid var(--holz-rand);
-      box-sizing: border-box; text-shadow: none; box-shadow: 0 2px 0 rgba(58, 25, 6, 0.4);
-    }
-    .fw-badge.preis { background: #ffe48f; }
-    .fw-info {
-      pointer-events: auto; min-width: 158px; padding: 8px 12px; border-radius: 14px;
-      background: rgba(255, 248, 231, 0.96); border: 2px solid var(--pergament-rand); color: var(--tinte);
-    }
-    .fw-info-kopf { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; font-weight: 900; margin-bottom: 6px; color: var(--tinte); }
-    .fw-balken-spur {
-      height: 11px; border-radius: 6px; background: #5a2c0e; overflow: hidden;
-      border: 2px solid var(--holz-rand); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.45);
-    }
-    .fw-balken { height: 100%; background: linear-gradient(180deg, var(--tannen-hell) 0%, var(--tannen-mitte) 100%); transition: width 0.25s linear; }
-    #feld-zieher {
-      position: fixed; z-index: 6; pointer-events: none; width: 52px; height: 52px;
-      margin: -26px 0 0 -26px; display: none; align-items: center; justify-content: center;
-      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
-      transition: transform 0.08s ease-out;
-    }
-    #feld-zieher.aktiv { display: flex; }
-    #feld-zieher.schwung { transform: rotate(-28deg) scale(1.18); }
-    .fw-btn.fw-move { min-width: 52px; padding: 6px 8px; }
-    .fw-wachstum-karte { gap: 10px; }
-    .fw-wachstum-karte .fw-info { padding: 4px 6px; background: none; border: none; box-shadow: none; min-width: 126px; }
-
-    /* Objekt-Aktionsleiste (Alpen-Pergament + 3D-Tasten) */
-    .ob-karte {
-      display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 20px;
-      max-width: min(470px, calc(100vw - 24px)); color: var(--tinte);
-    }
-    .ob-kopf { min-width: 98px; }
-    .ob-titel { font-size: 14px; font-weight: 900; line-height: 1.15; color: var(--tinte); }
-    .ob-status { font-size: 11px; font-weight: 800; color: var(--tinte-sanft); margin-top: 2px; }
-    .ob-fortschritt { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; font-size: 11px; font-weight: 900; color: var(--tinte); }
-    .ob-tasten { display: flex; align-items: center; gap: 7px; }
-    .ob-btn {
-      min-width: 62px; min-height: 50px; padding: 6px 14px 10px; box-sizing: border-box;
-      border: 0 solid transparent; background: transparent; box-shadow: none;
-      border-image: url("./assets/ui/btn_wood.png") 36 46 40 46 fill / 12px 15px 13px 15px stretch;
-      filter: drop-shadow(0 3px 5px rgba(24, 10, 2, 0.34));
-      color: #fff9ec; font-size: 13px; font-weight: 700;
-      -webkit-text-stroke: 2.4px #3a1906; paint-order: stroke fill;
-      text-shadow: 0 2px 0 #2e1103;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    }
-    .ob-btn.gold {
-      border-image: url("./assets/ui/btn_gold.png") 36 46 40 46 fill / 12px 15px 13px 15px stretch;
-      color: #fffef2; -webkit-text-stroke: 2.4px #6b3002; paint-order: stroke fill;
-      text-shadow: 0 2px 0 #5a2500;
-    }
-    .ob-btn.gruen {
-      border-image: url("./assets/ui/btn_green.png") 36 46 40 46 fill / 12px 15px 13px 15px stretch;
-      color: #ffffff; -webkit-text-stroke: 2.6px #144406; paint-order: stroke fill;
-      text-shadow: 0 2px 0 #144406;
-    }
-    .ob-btn.knapp { opacity: 0.68; filter: grayscale(0.55) brightness(0.94) drop-shadow(0 2px 4px rgba(24, 10, 2, 0.25)); }
-    .ob-sub {
-      display: inline-flex; align-items: center; gap: 4px;
-      font-size: 10.5px; font-weight: 600; opacity: 0.97; white-space: nowrap; -webkit-text-stroke: 1.8px #2e1103;
-    }
-    .ob-btn.gold .ob-sub { -webkit-text-stroke-color: #5a2500; }
-    .ob-btn.gruen .ob-sub { -webkit-text-stroke-color: #144406; }
-
-    /* Platzier-Leiste (Holzschildchen + Handgemalte 9-Slice-Buttons) */
-    #platzier-leiste { display: flex; flex-direction: column; align-items: center; gap: 7px; }
-    .pl-status {
-      padding: 6px 16px 8px; font-size: 13px; font-weight: 700; white-space: nowrap;
-      border: 0 solid transparent; background: transparent; box-shadow: none;
-      filter: drop-shadow(0 4px 8px rgba(20, 8, 2, 0.38));
-      paint-order: stroke fill;
-    }
-    .pl-status.frei {
-      border-image: url("./assets/ui/btn_green.png") 36 46 40 46 fill / 10px 13px 11px 13px stretch;
-      color: #ffffff; -webkit-text-stroke: 2.4px #144406; text-shadow: 0 2px 0 #144406;
-    }
-    .pl-status.gesperrt {
-      border-image: url("./assets/ui/btn_red.png") 36 46 40 46 fill / 10px 13px 11px 13px stretch;
-      color: #ffffff; -webkit-text-stroke: 2.4px #590808; text-shadow: 0 2px 0 #590808;
-    }
-    .pl-tasten { display: flex; align-items: center; gap: 11px; }
-    .pl-btn {
-      min-width: 60px; min-height: 54px; padding: 6px 12px 9px; box-sizing: border-box;
-      border: 0 solid transparent; background: transparent; box-shadow: none;
-      filter: drop-shadow(0 4px 8px rgba(24, 10, 2, 0.38));
-      color: #fff; display: flex; align-items: center; justify-content: center;
-    }
-    .pl-btn.ok {
-      border-image: url("./assets/ui/btn_green.png") 36 46 40 46 fill / 13px 16px 14px 16px stretch;
-    }
-    .pl-btn.ok:disabled {
-      filter: grayscale(0.85) brightness(0.88) drop-shadow(0 2px 4px rgba(24, 10, 2, 0.28));
-      opacity: 0.72; cursor: not-allowed;
-    }
-    .pl-btn.abbrechen {
-      border-image: url("./assets/ui/btn_red.png") 36 46 40 46 fill / 13px 16px 14px 16px stretch;
-    }
-    .pl-btn.lager {
-      border-image: url("./assets/ui/btn_gold.png") 36 46 40 46 fill / 13px 16px 14px 16px stretch;
-    }
-
-    #halte-ring { position: fixed; z-index: 8; pointer-events: none; width: 56px; height: 56px; }
-
-    /* Signatur-Element: Handgemaltes Werkstatt-Medaillon „Bauen“ unten rechts (Entsch. 100 + B27) */
-    #bau-knopf {
-      position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
-      z-index: 5; width: 70px; height: 70px; padding: 0; border-radius: 50%; overflow: visible;
-      border: none; background: url("./assets/ui/hud_build_medallion.png") center / contain no-repeat;
-      font-family: var(--schrift); cursor: pointer; touch-action: none;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      box-shadow: none; filter: drop-shadow(0 5px 10px rgba(24, 10, 2, 0.42));
-      transition: transform 0.08s ease;
-    }
-    #bau-knopf:active { transform: translateY(2px) scale(0.97); }
-    #bau-knopf img { margin-top: -8px; filter: drop-shadow(0 3px 4px rgba(32, 12, 2, 0.35)); }
-    .bau-band {
-      position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%);
-      padding: 2px 11px 4px;
-      border: 0 solid transparent; background: transparent; box-shadow: none;
-      border-image: url("./assets/ui/btn_red.png") 36 46 40 46 fill / 7px 10px 8px 10px stretch;
-      filter: drop-shadow(0 2px 3px rgba(24, 10, 2, 0.38));
-      color: #ffffff; font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; line-height: 1.1;
-      -webkit-text-stroke: 2.2px #590808; paint-order: stroke fill;
-      text-shadow: 0 2px 0 #590808; white-space: nowrap;
-    }
-
-    /* ============================================================================
-       HUD im Hay-Day-/CoC-Querformat-Maßstab (Baustein 13 + Baustein 27)
-       ============================================================================ */
-    #hud {
-      position: fixed; inset: 0; z-index: 4; pointer-events: none;
-      font-family: var(--schrift); color: var(--tinte);
-    }
-    #hud-links, #hud-rechts, #hud-unten-links, #hud-levelup { pointer-events: auto; }
-
-    #hud-links {
-      position: fixed; top: max(10px, env(safe-area-inset-top)); left: max(18px, calc(env(safe-area-inset-left) + 8px));
-      min-height: 44px; padding: 3px 14px 3px 4px; box-sizing: border-box;
-      border: 2.5px solid #2b1103; border-radius: 999px;
-      background: linear-gradient(180deg, #633313 0%, #441f08 62%, #331605 100%);
-      box-shadow: inset 0 2px 3px rgba(255, 200, 130, 0.28), inset 0 -2px 4px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(20, 8, 2, 0.42);
-      display: flex; align-items: center; gap: 7px; font: inherit; color: #fff8e7;
-    }
-    .hud-stern { display: flex; align-items: center; justify-content: center; margin: -6px 0 -6px -10px; flex: 0 0 auto; }
-    .hud-star-wrap {
-      position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .hud-star-img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(24, 10, 2, 0.45)); }
-    .hud-star-num {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      padding-top: 2px; font-weight: 700; color: #ffffff;
-      paint-order: stroke fill; text-shadow: 0 2px 0 #3a1700; line-height: 1;
-    }
-    .hud-lv-info { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 78px; }
-    .hud-hofname {
-      font-size: 13px; font-weight: 700; line-height: 1; max-width: 112px;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-      color: #fff8e7; -webkit-text-stroke: 2.4px #2c1002; paint-order: stroke fill;
-      text-shadow: 0 1.5px 0 #2c1002;
-    }
-    .hud-xp-spur {
-      width: 90px; height: 10px; border-radius: 999px; overflow: hidden;
-      background: #260f03; border: 2px solid #200c02; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.6);
-    }
-    .hud-xp-balken {
-      display: block; height: 100%; transition: width 0.25s ease;
-      background: linear-gradient(180deg, #9be4ff 0%, #3ca9f5 52%, #1e78d6 100%);
-    }
-
-    #hud-rechts {
-      position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
-      display: flex; align-items: center; gap: 14px;
-    }
-    .hud-pille {
-      min-height: 44px; min-width: 78px; padding: 3px 13px 3px 6px; box-sizing: border-box;
-      border: 2.5px solid #2b1103; border-radius: 999px;
-      background: linear-gradient(180deg, #633313 0%, #441f08 62%, #331605 100%);
-      box-shadow: inset 0 2px 3px rgba(255, 200, 130, 0.28), inset 0 -2px 4px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(20, 8, 2, 0.40);
-      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-      font: inherit; color: #ffffff;
-    }
-    #hud-rechts .hud-pille > .wh-coin, #hud-rechts .hud-pille > .wh-ui-img {
-      margin: -5px 2px -5px -12px; filter: drop-shadow(0 3px 4px rgba(20, 8, 2, 0.45));
-    }
-    .hud-wert {
-      font-size: 14.5px; font-weight: 700; color: #ffffff; letter-spacing: 0.01em;
-      -webkit-text-stroke: 2.8px #2b1003; paint-order: stroke fill;
-      text-shadow: 0 2px 0 #240d02; white-space: nowrap;
-    }
-    .hud-lager { cursor: pointer; touch-action: none; }
-    .hud-lager[data-stand="warn"] {
-      border-color: #f5b31a;
-      box-shadow: 0 0 0 2px rgba(245, 179, 26, 0.45), inset 0 2px 3px rgba(255, 210, 120, 0.35), 0 4px 10px rgba(20, 8, 2, 0.42);
-    }
-    .hud-lager[data-stand="full"] {
-      border-color: #ff6961;
-      background: linear-gradient(180deg, #8b2019 0%, #5b0f0b 100%);
-      box-shadow: 0 0 0 2px rgba(232, 56, 50, 0.45), inset 0 2px 3px rgba(255, 160, 150, 0.3), 0 4px 10px rgba(60, 8, 8, 0.48);
-    }
-    .hud-muenzen.puls { transform: scale(1.08); transition: transform 0.16s ease; }
-
-    #hud-unten-links {
-      position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom));
-      display: flex; align-items: flex-end; gap: 10px;
-    }
-    .hud-eckbtn {
-      width: 62px; height: 62px; min-width: 62px; min-height: 62px; padding: 0; box-sizing: border-box;
-      border: none; border-radius: 16px;
-      background: url("./assets/ui/hud_corner_btn.png") center / 100% 100% no-repeat;
-      box-shadow: none; filter: drop-shadow(0 5px 8px rgba(20, 8, 2, 0.42));
-      color: #ffffff; font-size: 12px; font-weight: 700;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-    }
-    .hud-eckbtn > .wh-ui-img {
-      margin-top: -10px; filter: drop-shadow(0 3px 4px rgba(20, 8, 2, 0.42));
-    }
-    .hud-eck-label {
-      position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%);
-      line-height: 13px; white-space: nowrap; font-size: 12px; font-weight: 700;
-      color: #ffffff; -webkit-text-stroke: 2.8px #3a1906; paint-order: stroke fill;
-      text-shadow: 0 2px 0 #2b1102;
-    }
-    .hud-badge {
-      position: absolute; top: -6px; right: -6px; min-width: 23px; height: 23px; padding: 0 5px; z-index: 2;
+    .hud-res { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+    .hud-pill {
+      pointer-events: auto;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 4px 12px 4px 5px;
       border-radius: 999px;
-      background: linear-gradient(180deg, #ff6c63 0%, #df2c26 55%, #a81414 100%);
-      color: #fff; font-size: 11.5px; font-weight: 700;
-      border: 2px solid #fff6e0; box-shadow: 0 2px 4px rgba(20, 8, 2, 0.5);
-      display: flex; align-items: center; justify-content: center;
-      box-sizing: border-box; -webkit-text-stroke: 1.8px #590808; paint-order: stroke fill;
+      background: var(--creme);
+      border: 2px solid var(--creme-rand);
+      box-shadow: 0 3px 0 rgba(70, 44, 18, 0.22), 0 6px 14px rgba(18, 30, 44, 0.16);
+      color: var(--tinte); font-family: var(--schrift);
+      transition: transform 0.12s ease;
+    }
+    .hud-btn-pill { cursor: pointer; }
+    .hud-btn-pill:active { transform: translateY(2px) scale(0.97); }
+    .hud-pill.voll { border-color: #d94436; background: #fff0ee; }
+    .hud-pill.pop { animation: hud-pop 0.28s ease; }
+    @keyframes hud-pop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+    .hud-ico {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+    }
+    .hud-ico-gold { background: linear-gradient(to bottom, #fff2b8, #f7d360); border: 1.5px solid #d49418; }
+    .hud-ico-red { background: linear-gradient(to bottom, #ffe4df, #f5b6ab); border: 1.5px solid #cc5a4b; }
+    .hud-val { font-size: 15px; font-weight: 800; line-height: 1; white-space: nowrap; }
+    .hud-lvl-col { display: flex; flex-direction: column; gap: 3px; min-width: 72px; }
+    .hud-xp-track {
+      height: 6px; border-radius: 99px; background: #e8d8b8; overflow: hidden;
+      border: 1px solid #c9ab78;
+    }
+    .hud-xp-fill {
+      height: 100%; width: 0%; border-radius: 99px;
+      background: linear-gradient(to right, #78d955, #47ad2c);
+      transition: width 0.25s ease;
     }
 
-    #hud-levelup {
-      position: fixed; top: max(62px, calc(env(safe-area-inset-top) + 56px)); left: 50%; transform: translateX(-50%);
-      padding: 8px 20px; box-sizing: border-box;
-      border: 0 solid transparent; background: transparent; box-shadow: none;
-      border-image: url("./assets/ui/hud_pill_9slice.png") 20 44 20 44 fill / 12px 24px 12px 24px stretch;
-      filter: drop-shadow(0 6px 14px rgba(24, 10, 2, 0.42));
-      display: flex; align-items: center; gap: 10px; z-index: 8; cursor: pointer;
+    .hud-bottom-right {
+      position: absolute;
+      right: max(14px, env(safe-area-inset-right));
+      bottom: max(12px, env(safe-area-inset-bottom));
+      display: flex; align-items: center; gap: 8px;
     }
-    .hud-lu-text { display: flex; flex-direction: column; font-size: 13px; line-height: 1.2; }
-    .hud-lu-text span { font-size: 11px; font-weight: 800; color: var(--tinte-sanft); }
+    .hud-circle {
+      pointer-events: auto; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 50%; font-family: var(--schrift);
+      transition: transform 0.1s ease;
+    }
+    .hud-circle:active { transform: translateY(2px) scale(0.95); }
+    .hud-circle-soft {
+      width: 42px; height: 42px;
+      background: var(--creme); border: 2px solid var(--creme-rand);
+      box-shadow: 0 3px 0 rgba(70, 44, 18, 0.22), 0 6px 14px rgba(18, 30, 44, 0.18);
+    }
+    .hud-circle-green {
+      width: 54px; height: 54px;
+      background: linear-gradient(to bottom, #72d650, var(--gruen));
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 0 var(--gruen-tief), 0 8px 18px rgba(18, 30, 44, 0.28);
+    }
+    .hud-circle-green.aktiv {
+      background: linear-gradient(to bottom, #ffd149, var(--gold));
+      box-shadow: 0 4px 0 var(--gold-tief), 0 8px 18px rgba(18, 30, 44, 0.28);
+    }
 
-    /* HUD-Menü-Modal (Silo/Scheune, Aufträge/Ziele, Einstellungen) */
-    #hud-modal-hintergrund {
-      position: fixed; inset: 0; z-index: 9;
-      background: rgba(16, 10, 4, 0.48);
-      display: flex; align-items: center; justify-content: center;
-      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-      box-sizing: border-box; font-family: var(--schrift); color: var(--tinte);
+    /* Schlankes Silo-/Scheunen-Popover */
+    .lager-pop {
+      pointer-events: auto;
+      position: absolute;
+      top: calc(max(10px, env(safe-area-inset-top)) + 48px);
+      right: max(12px, env(safe-area-inset-right));
+      width: min(320px, calc(100vw - 24px));
+      padding: 10px 12px; border-radius: 18px;
+      background: var(--creme); border: 2px solid var(--creme-rand);
+      box-shadow: 0 4px 0 rgba(70, 44, 18, 0.22), 0 12px 26px rgba(18, 30, 44, 0.24);
+      color: var(--tinte); box-sizing: border-box;
     }
-    #hud-modal {
-      width: min(720px, 100%); max-height: calc(100vh - 20px);
-      border-radius: 22px; padding: 12px 14px; box-sizing: border-box;
-      display: flex; flex-direction: column; gap: 9px;
-    }
-    .hm-kopf { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
-    .hm-titel { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 900; margin-right: auto; white-space: nowrap; }
-    .hm-tabs { display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-    .hm-tabs::-webkit-scrollbar { display: none; }
-    @media (max-height: 460px) {
-      #hud-modal { padding: 9px 12px; gap: 6px; }
-      .hm-inhalt { max-height: 55vh; }
-    }
-    .hm-zu {
-      width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; flex-shrink: 0;
-      border: none; border-radius: 12px; background: url("./assets/ui/btn_close_x.png") center / contain no-repeat;
-      box-shadow: none; filter: drop-shadow(0 3px 5px rgba(24, 10, 2, 0.35));
-    }
-    .hm-meldung {
-      padding: 6px 10px; border-radius: 10px; background: #fff3c7; border: 1.5px solid #d49635;
-      font-size: 12px; font-weight: 800; color: var(--tinte);
-    }
-    .hm-kapazitaet { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 900; }
-    .hm-inhalt { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; max-height: 48vh; }
-    .hm-zeile, .hm-karte, .hm-ausbau {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 8px 11px; border-radius: 14px;
-      background: rgba(255, 253, 246, 0.85); border: 2px solid #dfbe84;
-    }
-    .hm-karte { flex-direction: column; align-items: stretch; gap: 7px; }
-    .hm-karte.bereit { background: #fff8d6; border-color: #d99b1e; }
-    .hm-k-kopf { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
-    .hm-belohnung { font-size: 12px; font-weight: 900; color: #7a431b; display: inline-flex; align-items: center; gap: 4px; }
-    .hm-waren { display: flex; flex-wrap: wrap; gap: 6px; }
-    .hm-ware {
+    .lager-kopf { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 15px; }
+    .lager-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .lager-chip {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 3px 9px 3px 6px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      padding: 4px 9px; border-radius: 12px;
+      background: #fff8ea; border: 1.5px solid #e4cca2; font-size: 13px; font-weight: 700;
     }
-    .hm-ware.da { background: #dcf7d0; color: #195308; border: 1px solid #8bd46f; }
-    .hm-ware.fehlt { background: #ffe4e2; color: #8c1717; border: 1px solid #f09c97; }
-    .hm-k-tasten { display: flex; justify-content: flex-end; gap: 8px; }
-    .hm-z-info { display: flex; flex-direction: column; font-size: 13px; }
-    .hm-z-info span, .hm-sub { font-size: 11px; font-weight: 700; color: var(--tinte-sanft); }
-    .hm-sub-ico { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    .hm-ico-kreis {
-      position: relative; width: 58px; height: 58px; border-radius: 50%; flex-shrink: 0;
-      background: radial-gradient(circle, #ffffff 15%, #f2ddb1 100%);
-      border: 2px solid #cfa058;
-      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.9), 0 2px 4px rgba(58, 25, 6, 0.16);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .hm-ico-kreis.klein { width: 46px; height: 46px; }
-    .hm-menge-badge {
-      position: absolute; right: -4px; bottom: -4px; min-width: 22px; height: 20px; padding: 0 5px;
-      border-radius: 999px; background: linear-gradient(180deg, var(--gold-hell) 0%, var(--gold-mitte) 100%);
-      border: 2px solid var(--holz-rand); color: var(--tinte); font-size: 11px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center; box-sizing: border-box;
-      box-shadow: 0 1.5px 0 rgba(58, 25, 6, 0.38);
-    }
-    .hm-lager-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
-    .hm-lager-karte {
-      padding: 8px 8px 7px; border-radius: 15px; background: rgba(255, 253, 246, 0.92); border: 2px solid #dfbe84;
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 5px; text-align: center;
-      box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 rgba(168, 114, 52, 0.25);
-    }
-    .hm-lager-karte .ob-btn { width: 100%; min-height: 44px; padding: 4px 8px 7px; font-size: 12px; }
-    .hm-lager-name { font-size: 12px; font-weight: 800; line-height: 1.15; color: var(--tinte); }
-    .hm-ausbau-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-    .hm-auftraege-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; }
-    .hm-ausbau { background: #faecc6; border-color: #c9923d; }
-    .hm-ausbau-voll, .hm-leer, .hm-stats { font-size: 12px; font-weight: 800; color: var(--tinte-sanft); text-align: center; padding: 8px; }
-    .hm-name-form { display: flex; align-items: center; gap: 6px; }
-    .hm-input {
-      width: 130px; min-height: 44px; padding: 4px 10px; border-radius: 12px;
-      border: 2px solid #9c612c; background: #fffdf8; color: var(--tinte); font: inherit; font-size: 13px; font-weight: 800;
-    }
-    .hm-besuch { background: linear-gradient(180deg, #fff9dc 0%, #fae7b2 100%); border-color: #d4962a; }
-    .hm-besuch .hm-k-kopf strong { display: inline-flex; align-items: center; gap: 6px; }
-    .hm-besuch-fuss { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .hm-gondel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px; }
-    .hm-fest-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; }
-    .hm-fest-grid .hm-kiste-fuss { flex-wrap: nowrap; }
-    .hm-fest-grid .hm-belohnung { white-space: nowrap; }
-    .hm-kiste {
-      padding: 8px 10px; border-radius: 14px; background: rgba(255, 253, 246, 0.9); border: 2px solid #dfbe84;
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .hm-kiste.voll { background: #eafbe0; border-color: #79c456; }
-    .hm-kiste-haupt { display: flex; align-items: center; gap: 8px; }
-    .hm-kiste-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 12.5px; }
-    .hm-kiste-kopf { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12.5px; }
-    .hm-kiste-fuss { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .hm-kiste-fuss .ob-btn { min-height: 44px; padding: 4px 12px; }
-    .hm-licht-gruppe { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
-    .hm-licht-gruppe .ob-btn { min-height: 44px; padding: 4px 10px; font-size: 11.5px; }
-    .hm-see-kopfzeile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
-    .hm-see-fang-wrap { display: flex; align-items: center; gap: 8px; }
-    .hm-see-fang { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; }
-    .hm-see-schatz {
-      display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
-      padding: 2px 7px; border-radius: 999px; background: #fff3bd; border: 1px solid #d49a1a;
-      font-size: 11px; font-weight: 900; color: #6e3d05;
-    }
-    .hm-fest-sektion { font-size: 12px; font-weight: 900; color: #7a431b; padding: 2px 2px 0; }
-    .hm-fest-belohnung { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .hm-fest-bel-info { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .hm-fest-thumb {
-      width: 38px; height: 38px; object-fit: contain; border-radius: 10px;
-      background: radial-gradient(circle, #ffffff 10%, #eed7a8 100%); border: 1.5px solid #dfbe84; padding: 2px; flex-shrink: 0;
-    }
-    .hm-fest-thumb-ico { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
-    #hud-besuch { min-width: 58px; }
+    .lager-leer { font-size: 13px; color: var(--tinte-sanft); font-weight: 600; }
 
-    /* 60-Sekunden-Starthilfe (Baustein 25 + B27): kompakte Pergament-Leiste in der oberen HUD-Lücke */
-    #starthilfe {
-      position: fixed; top: max(10px, env(safe-area-inset-top)); left: 196px; right: 306px;
-      margin: 0 auto; width: fit-content; max-width: 334px; z-index: 4;
-      display: flex; align-items: center; gap: 5px; padding: 2px 8px 2px 8px;
-      border: 2.5px solid #6b3610; border-radius: 999px;
-      background: linear-gradient(180deg, #fffaf0 0%, #f6e0ae 100%);
-      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 4px 10px rgba(20, 8, 2, 0.36);
-      font-family: var(--schrift); color: var(--tinte); box-sizing: border-box;
+    /* Flache Hay-Day-Kontextleiste unten mittig */
+    #kontext-leiste {
+      position: fixed; z-index: 9; left: 50%; transform: translateX(-50%);
+      bottom: max(12px, env(safe-area-inset-bottom));
+      max-width: min(720px, calc(100vw - 146px));
+      padding: 8px 12px; border-radius: 20px;
+      background: var(--creme); border: 2px solid var(--creme-rand);
+      box-shadow: 0 4px 0 rgba(70, 44, 18, 0.24), 0 10px 24px rgba(18, 30, 44, 0.22);
+      color: var(--tinte); box-sizing: border-box;
     }
-    .sh-haupt {
-      background: none; border: none; padding: 2px 2px; min-height: 36px; min-width: 0;
-      display: flex; align-items: center; gap: 6px; cursor: pointer; touch-action: none;
-      text-align: left; color: var(--tinte); font: inherit; flex: 1 1 auto;
+    .kb-row { display: flex; align-items: center; gap: 10px; }
+    .kb-title { display: flex; flex-direction: column; gap: 2px; min-width: 88px; flex-shrink: 0; }
+    .kb-title strong { font-size: 14.5px; line-height: 1.1; white-space: nowrap; }
+    .kb-sub { font-size: 11.5px; font-weight: 600; color: var(--tinte-sanft); white-space: nowrap; }
+    .kb-sub.ok { color: #2b7a1a; }
+    .kb-sub.err { color: #c43026; }
+    .kb-scroll {
+      display: flex; align-items: center; gap: 7px; overflow-x: auto; scrollbar-width: none; padding: 2px 1px;
     }
-    .sh-haupt > .wh-ui-img { margin-left: -2px; filter: drop-shadow(0 2px 2px rgba(58, 25, 6, 0.25)); }
-    .sh-haupt:active { transform: translateY(1px); }
-    .sh-schritt {
-      min-width: 26px; height: 24px; padding: 0 5px; border-radius: 999px; flex-shrink: 0;
-      background: linear-gradient(180deg, var(--gold-hell) 0%, var(--gold-mitte) 100%);
-      border: 2px solid var(--holz-rand); font-size: 11px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; box-sizing: border-box;
-    }
-    .sh-texte { display: flex; flex-direction: column; min-width: 0; line-height: 1.12; }
-    .sh-titel { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sh-hint { font-size: 10.5px; font-weight: 600; color: var(--tinte-sanft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sh-zu {
-      width: 30px; height: 30px; min-width: 30px; min-height: 30px; flex-shrink: 0; padding: 0;
-      border: none; border-radius: 9px; background: url("./assets/ui/btn_close_x.png") center / contain no-repeat;
-      box-shadow: none; filter: drop-shadow(0 2px 3px rgba(24, 10, 2, 0.32));
-    }
-    .hm-tabs .bd-tab {
-      display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px 6px; font-size: 11.5px; min-height: 38px; flex-shrink: 0;
-      border-image-width: 9px 11px 10px 11px; -webkit-text-stroke: 1.6px #3a1906;
-    }
-    .hm-tabs .bd-tab.aktiv { -webkit-text-stroke-color: #6b3002; }
-    .hm-tabs .bd-tab.gesperrt { opacity: 0.68; }
-    .hm-tab-dot {
-      display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px;
-      padding: 0 4px; border-radius: 999px; background: #df3530; color: #fff; font-size: 10px;
-      font-weight: 700; border: 1.5px solid var(--holz-rand); line-height: 1; text-shadow: none; -webkit-text-stroke: 0; box-sizing: border-box;
-    }
-    @media (max-width: 900px) {
-      #starthilfe { left: 192px; right: 302px; max-width: 342px; }
-      .sh-titel { font-size: 11.5px; }
-      .sh-hint { font-size: 10px; }
-      .hm-titel { font-size: 13.5px; gap: 4px; }
-      .hm-titel svg, .hm-titel .wh-ui-img { width: 22px; height: 22px; }
-      .hm-tabs { gap: 3px; }
-      .hm-tabs .bd-tab { padding: 3px 8px 5px; font-size: 10.5px; min-height: 36px; border-image-width: 8px 10px 9px 10px; -webkit-text-stroke: 1.4px #3a1906; }
-      .hm-tabs .bd-tab.aktiv { -webkit-text-stroke-color: #6b3002; }
-    }
-
-    /* Bau-Schublade (Geschnitzte Holz-Werkbank + Pergamentkarten mit echten Sprite-Thumbnails) */
-    #bau-schublade {
-      position: fixed; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
-      bottom: max(12px, env(safe-area-inset-bottom)); z-index: 7;
-      max-width: 790px; margin: 0 auto; padding: 12px 14px 10px; border-radius: 22px;
-      font-family: var(--schrift); color: var(--tinte);
-    }
-    .bd-kopf { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .bd-tabs { display: flex; gap: 6px; flex: 1; overflow-x: auto; scrollbar-width: none; padding-bottom: 3px; }
-    .bd-tabs::-webkit-scrollbar { display: none; }
-    .bd-tab {
-      min-height: 40px; padding: 5px 14px 8px; box-sizing: border-box;
-      border: 0 solid transparent; background: transparent; box-shadow: none;
-      border-image: url("./assets/ui/btn_wood.png") 36 46 40 46 fill / 10px 13px 11px 13px stretch;
-      filter: drop-shadow(0 3px 4px rgba(24, 10, 2, 0.30));
-      color: #fff9ec; font-size: 12.5px; font-weight: 700; white-space: nowrap;
-      -webkit-text-stroke: 2.2px #3a1906; paint-order: stroke fill;
-      text-shadow: 0 2px 0 #2e1103;
-    }
-    .bd-tab.aktiv {
-      border-image: url("./assets/ui/btn_gold.png") 36 46 40 46 fill / 10px 13px 11px 13px stretch;
-      color: #fffef2; -webkit-text-stroke: 2.2px #6b3002; text-shadow: 0 2px 0 #5a2500;
-    }
-    .bd-muenzen {
-      display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px;
-      background: linear-gradient(180deg, #6d3a15 0%, #4b2309 100%); border: 2px solid var(--holz-rand);
-      color: #ffea88; font-size: 13px; font-weight: 900; white-space: nowrap;
-      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35);
-    }
-    .bd-zu {
-      width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; flex-shrink: 0;
-      border: none; border-radius: 12px; background: url("./assets/ui/btn_close_x.png") center / contain no-repeat;
-      box-shadow: none; filter: drop-shadow(0 3px 5px rgba(24, 10, 2, 0.35));
-    }
-    .bd-liste { display: flex; gap: 9px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; }
-    .bd-liste::-webkit-scrollbar { display: none; }
-    .bd-karte {
-      position: relative; flex: 0 0 auto; width: 102px; min-height: 106px; padding: 6px 6px 8px; border-radius: 16px;
-      border: 2.5px solid var(--holz-mitte);
-      background: linear-gradient(180deg, #fffdf5 0%, #f5e1b6 100%);
-      color: var(--tinte); font: inherit; text-align: center; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 3px;
-      box-shadow: inset 0 1px 0 #ffffff, 0 3px 0 #b98245, 0 5px 10px rgba(48, 22, 4, 0.22);
+    .kb-scroll::-webkit-scrollbar { display: none; }
+    .kb-actions { display: flex; align-items: center; gap: 7px; }
+    .kb-btn {
+      flex: 0 0 auto; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 40px; padding: 6px 12px; border-radius: 13px;
+      font-family: var(--schrift); font-size: 13.5px; font-weight: 800;
+      border: 1.5px solid transparent;
       transition: transform 0.08s ease;
     }
-    .bd-karte:active:not(:disabled) { transform: translateY(2px); }
-    .bd-karte.knapp { cursor: not-allowed; background: linear-gradient(180deg, #f3ead4 0%, #e4d1aa 100%); }
-    .bd-karte.knapp .bd-name, .bd-karte.knapp .bd-sub { opacity: 0.72; }
-    .bd-karte.knapp .bd-badge { background: linear-gradient(180deg, #d7ceb8 0%, #b5aa92 100%); box-shadow: 0 1.5px 0 #7b7260; }
-    .bd-thumb {
-      width: 52px; height: 48px; border-radius: 12px;
-      background: radial-gradient(circle, #ffffff 10%, #eed7a8 100%);
-      border: 1.5px solid #dfbe84;
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    .kb-btn:active:not(:disabled) { transform: translateY(2px); }
+    .kb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .kb-green {
+      background: linear-gradient(to bottom, #6dd14b, var(--gruen));
+      border-color: #2f7a1b; color: #fff;
+      box-shadow: 0 3px 0 var(--gruen-tief);
+      text-shadow: 0 1px 1px rgba(18, 56, 8, 0.45);
     }
-    .bd-thumb img { width: 46px; height: 46px; object-fit: contain; display: block; }
-    .bd-name { font-size: 11px; font-weight: 900; line-height: 1.1; color: var(--tinte); }
-    .bd-sub { font-size: 9.5px; font-weight: 800; color: var(--tinte-sanft); line-height: 1.1; }
-    .bd-badge {
-      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
-      padding: 2px 8px; border-radius: 999px;
-      background: linear-gradient(180deg, var(--gold-hell) 0%, var(--gold-mitte) 100%);
-      border: 1.5px solid var(--holz-rand); color: var(--tinte);
-      font-size: 10.5px; font-weight: 900; box-shadow: 0 1.5px 0 var(--gold-sockel);
+    .kb-gold {
+      background: linear-gradient(to bottom, #ffd14d, var(--gold));
+      border-color: #a86804; color: #3d2104;
+      box-shadow: 0 3px 0 var(--gold-tief);
     }
-    .bd-leer { padding: 16px 10px; font-size: 13px; font-weight: 800; color: var(--tinte-sanft); }
+    .kb-cream {
+      background: #fff9ed; border-color: #d6ba8b; color: var(--tinte);
+      box-shadow: 0 2.5px 0 #c6a674;
+    }
+    .kb-recipe { padding: 5px 10px; }
+    .kb-rec-info { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; line-height: 1.1; }
+    .kb-rec-info small { font-weight: 600; opacity: 0.78; }
+    .kb-ings { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; }
+    .kb-ing { display: inline-flex; align-items: center; gap: 2px; }
+    .kb-ing.miss { color: #b82920; }
+    .kb-cost { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; opacity: 0.9; }
+    .kb-slot-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 99px; background: #fff3d4; border: 1.5px solid #e0af42;
+      font-size: 12px; font-weight: 800; color: #5c3a04; white-space: nowrap;
+    }
+    .kb-prog { width: 108px; height: 7px; border-radius: 99px; background: #e8d8b8; overflow: hidden; }
+    .kb-prog-fill { height: 100%; background: linear-gradient(to right, #72d650, #47ad2c); }
+    .kb-timer { font-size: 14px; font-weight: 800; color: var(--tinte); min-width: 36px; text-align: center; }
+    .kb-close {
+      flex: 0 0 auto; cursor: pointer;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: #f3e4c8; border: 1.5px solid #cfa972; color: var(--tinte);
+      font-family: var(--schrift); font-size: 14px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
 
-    /* Werkstatt-Produktions-Panel, Hofladen-Modal & Landkauf-Leiste (Baustein 15) */
-    #werkstatt-panel {
-      position: fixed; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
-      bottom: max(12px, env(safe-area-inset-bottom)); z-index: 7;
-      max-width: 780px; margin: 0 auto; padding: 8px 12px; border-radius: 20px;
-      font-family: var(--schrift); color: var(--tinte);
-      display: flex; flex-direction: column; gap: 6px; max-height: calc(100vh - 70px); box-sizing: border-box;
-    }
-    .st-kopf { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .st-titel-wrap { display: flex; align-items: center; gap: 8px; margin-right: auto; }
-    .st-thumb {
-      width: 36px; height: 36px; object-fit: contain; border-radius: 10px;
-      background: radial-gradient(circle, #ffffff 10%, #eed7a8 100%); border: 1.5px solid #dfbe84; padding: 2px;
-    }
-    .st-schlange { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-    .st-schlange::-webkit-scrollbar, .st-rezepte::-webkit-scrollbar, .hl-waren-liste::-webkit-scrollbar { display: none; }
-    .st-slot {
-      flex: 1 0 100px; min-height: 36px; padding: 4px 8px; border-radius: 11px;
-      background: rgba(255, 253, 246, 0.85); border: 2px solid #dfbe84;
-      display: flex; flex-direction: column; justify-content: center; gap: 2px; font-size: 11px;
-    }
-    .st-slot.aktiv { background: #fff8d6; border-color: #d99b1e; }
-    .st-slot.leer { text-align: center; color: var(--tinte-sanft); font-weight: 800; border-style: dashed; }
-    .st-slot-kopf { display: flex; align-items: center; gap: 6px; }
-    .st-slot-meta { display: flex; flex-direction: column; min-width: 0; }
-    .st-slot-name { font-weight: 900; line-height: 1.1; }
-    .st-slot-zeit { font-size: 10px; font-weight: 800; color: var(--tinte-sanft); }
-    .st-rezepte { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-    .st-rezept {
-      flex: 0 0 auto; min-width: 158px; max-width: 196px; padding: 5px 7px; border-radius: 14px;
-      background: rgba(255, 253, 246, 0.92); border: 2px solid #d4a45e;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
-    }
-    .st-rezept .hm-waren { gap: 4px; }
-    .st-rezept .hm-ware { padding: 2px 6px; font-size: 10.5px; }
-    .st-rezept .ob-btn { min-height: 44px; padding: 4px 8px; }
-    .st-rezept.gesperrt { opacity: 0.72; }
-    .st-r-kopf { display: flex; align-items: center; gap: 7px; font-size: 11.5px; }
-    .st-r-titel { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-    .st-r-titel strong { line-height: 1.12; }
-    .st-r-zeit { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 800; color: var(--tinte-sanft); white-space: nowrap; }
-
-    #hofladen-hintergrund {
-      position: fixed; inset: 0; z-index: 9; background: rgba(16, 10, 4, 0.48);
+    /* Fliegende Icons ins HUD */
+    .fly-chip {
+      position: fixed; z-index: 15; pointer-events: none;
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(255, 252, 242, 0.95);
+      border: 2px solid #eab338;
+      box-shadow: 0 3px 8px rgba(24, 34, 48, 0.25);
       display: flex; align-items: center; justify-content: center;
-      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-      box-sizing: border-box; font-family: var(--schrift); color: var(--tinte);
+      transform: translate(-50%, -50%);
     }
-    #hofladen-modal {
-      width: min(620px, 100%); max-height: calc(100vh - 24px);
-      border-radius: 22px; padding: 12px 14px; box-sizing: border-box;
-      display: flex; flex-direction: column; gap: 10px;
+    .fly-label {
+      position: fixed; z-index: 15; pointer-events: none;
+      transform: translate(-50%, 0);
+      padding: 2px 8px; border-radius: 99px;
+      background: rgba(255, 250, 232, 0.94); border: 1.5px solid #d4a442;
+      color: var(--tinte); font-size: 13px; font-weight: 800;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      animation: fly-up 0.8s ease-out forwards;
     }
-    .hl-gitter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; overflow-y: auto; max-height: 62vh; }
-    .hl-kiste {
-      padding: 7px; border-radius: 15px; background: rgba(255, 253, 246, 0.9); border: 2px solid #dfbe84;
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px; text-align: center;
+    @keyframes fly-up {
+      0% { opacity: 0; transform: translate(-50%, 4px) scale(0.85); }
+      20% { opacity: 1; transform: translate(-50%, -6px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -36px) scale(0.96); }
     }
-    .hl-kiste.verkauft { background: #fff8d6; border-color: #d99b1e; }
-    .hl-k-name { font-size: 12.5px; font-weight: 900; line-height: 1.15; }
-    .hl-k-preis { font-size: 12px; font-weight: 900; color: #7a431b; display: inline-flex; align-items: center; gap: 4px; }
-    .hl-waren-liste { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
-    .hl-item-btn { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; min-height: 44px; padding: 4px 11px 7px; }
-    .hl-optionen { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .hl-opt-gruppe { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    #land-leiste {
-      position: fixed; left: 50%; transform: translateX(-50%);
-      bottom: max(12px, env(safe-area-inset-bottom)); z-index: 7;
-      max-width: calc(100vw - 24px); font-family: var(--schrift); color: var(--tinte);
+    @media (max-height: 460px) {
+      .hud-pill { padding: 3px 10px 3px 4px; gap: 5px; }
+      .hud-ico { width: 24px; height: 24px; }
+      .hud-val { font-size: 13.5px; }
+      #kontext-leiste {
+        left: max(10px, env(safe-area-inset-left));
+        right: calc(max(14px, env(safe-area-inset-right)) + 112px);
+        transform: none;
+        max-width: none;
+        width: auto;
+        padding: 6px 10px; border-radius: 16px;
+        bottom: max(8px, env(safe-area-inset-bottom));
+      }
+      .kb-btn { min-height: 36px; padding: 5px 10px; font-size: 12.5px; }
     }
-    .land-info { display: flex; flex-direction: column; gap: 5px; min-width: 150px; }
-
-    @media (prefers-reduced-motion: reduce) { #objekt-leiste, #platzier-leiste, #feld-werkzeug { transition: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      #hochkant-handy { animation: none; transform: rotate(-90deg); }
+      #laden, #laden-bild, #laden-inhalt, #laden-balken { transition: none; }
+    }
   </style>
 </head>
 <body>
   <div id="neu-root"></div>
   <div id="laden" role="progressbar" aria-label="Winterhof lädt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-    <!-- Motiv als Bild im HTML (früh entdeckt, höchste Priorität; web.dev „Fetch Priority“). Platzhalter bis zur Grafik-Runde. -->
     <img id="laden-bild" src="./assets/splash_art.webp" alt="" fetchpriority="high" decoding="async" />
     <div id="laden-inhalt">
       <h1 id="laden-logo">Winterhof</h1>
@@ -818,11 +362,8 @@
       </div>
     </div>
   </div>
-  <!-- Tipps aus winterhof.json → loadingTips, beim Bauen eingesetzt (vite.config.js), damit der Tipp schon beim Einblenden steht -->
   <script type="application/json" id="laden-tipps"><!--LADE-TIPPS--></script>
   <script>
-    // Ladebild zeigen, sobald das Motiv dekodiert ist: alles erscheint gemeinsam, nie Text vor dem Bild.
-    // Klassisches Inline-Skript, läuft sofort (vor dem Spiel-Skript). Fällt das Motiv aus: nach Fehler bzw. 4 s auf der Grundfarbe.
     (function () {
       var laden = document.getElementById('laden');
       var bild = document.getElementById('laden-bild');
@@ -831,7 +372,7 @@
       try { tipps = JSON.parse(document.getElementById('laden-tipps').textContent || '[]'); } catch (e) { tipps = []; }
       if (tipps.length) {
         var i = 0;
-        try {   // jeder Start zeigt den nächsten Tipp
+        try {
           var n = Number(localStorage.getItem('winterhof_tipp') || '0');
           i = Number.isInteger(n) && n >= 0 ? n % tipps.length : 0;
           localStorage.setItem('winterhof_tipp', String(i + 1));
@@ -845,7 +386,6 @@
         gezeigt = true;
         var swAktiv = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
         if (swAktiv && performance.now() < 2000) {
-          // Ab dem 2. Start liegt das Motiv im Service-Worker-Cache: ohne Weichfokus sofort scharf zeigen (Entsch. 21)
           laden.classList.add('sofort');
           laden.dataset.sofort = '1';
           laden.dataset.seit = String(Math.round(performance.now()));
@@ -854,12 +394,11 @@
           if (balkenSofort && !balkenSofort.style.transform) balkenSofort.style.transform = 'scaleX(0.1)';
           return;
         }
-        // zwei Bilder abwarten: das dekodierte Motiv wird erst (unsichtbar) gezeichnet, dann beginnt das Überblenden ohne Haken
         requestAnimationFrame(function () {
           requestAnimationFrame(function () {
             laden.dataset.seit = String(Math.round(performance.now()));
             laden.classList.add('bereit');
-            var balken = document.getElementById('laden-balken');   // erste Etappe (Motiv) geschafft
+            var balken = document.getElementById('laden-balken');
             if (balken && !balken.style.transform) balken.style.transform = 'scaleX(0.1)';
           });
         });
